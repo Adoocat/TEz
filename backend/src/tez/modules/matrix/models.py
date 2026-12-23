@@ -18,7 +18,7 @@ from tez.modules.matrix.values import DataType
 
 class CellOrigin(StrEnum):
     MANUAL = "manual"
-    # An AI suggestion the user accepted (Phase 5); never written without that.
+    # An AI suggestion the user accepted (Phase 6, ADR 0038); never written without that.
     AI_ACCEPTED = "ai_accepted"
 
 

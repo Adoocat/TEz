@@ -85,7 +85,7 @@ Her entegrasyon kurulumda onay kutusuyla seçilir (VS Code kurulumundaki gibi), 
 - **Windows 11 sağ tık menüsü:** Klasik kayıt defteri girdileri "Daha fazla seçenek göster" altında kalır. Üst menüde görünmek için `IExplorerCommand` + paket kimliği (sparse package) gerekir; ilk sürümde klasik menü, sonra değerlendirme.
 - **Kod imzalama:** İmzasız uygulamada SmartScreen ve Gatekeeper uyarı verir; macOS'ta dosya ilişkilendirme imzasız uygulamada güvenilmez olabilir. Maliyeti erken netleşmeli.
 - **CLI başlatma süresi:** PyInstaller tek dosya modu her çağrıda açılma gecikmesi ekler. Tek klasör (onedir) modu + tembel import; hedef ilk çıktı < 1 sn.
-- **Aşama etkisi:** Başlatıcı, tek örnek ve başsız çekirdek komutlar Aşama 1'e eklendi (görev 22–23); PATH, sağ tık menüsü ve dosya ilişkilendirme kurulum paketiyle Aşama 6'da.
+- **Aşama etkisi:** Başlatıcı, tek örnek ve başsız çekirdek komutlar Aşama 1'e eklendi (görev 22–23); PATH, sağ tık menüsü ve dosya ilişkilendirme kurulum paketiyle Aşama 5'te (ADR 0038).
 
 ### Bu bölüm için sorular
 
@@ -139,7 +139,7 @@ Model 5 gruptan \~35 tablodan oluşuyor; Aşama 1 yalnızca ilk iki grubun çeki
 
 | Tablo | Önemli alanlar | Not |
 | --- | --- | --- |
-| `text_chunk` | attachment\_id, page\_index, section\_id?, ord, text, char\_start, char\_end | FTS5 `chunk_fts` bunun üzerinde; Aşama 5'te sqlite-vec `chunk_vec` |
+| `text_chunk` | attachment\_id, page\_index, section\_id?, ord, text, char\_start, char\_end | FTS5 `chunk_fts` bunun üzerinde; Aşama 6'da sqlite-vec `chunk_vec` |
 | `document_section` | attachment\_id, type (abstract/intro/method/results/discussion/other), heading, page\_start, page\_end |  |
 | `extracted_asset` | attachment\_id, kind (table/figure), label, caption, page\_index, bbox\_json, anchor\_id, file\_rel\_path, data\_json, extractor, extractor\_version | çıkarıcı sürümü saklanır: yeniden işleme kararı için |
 | `reference_entry` | attachment\_id, ord, raw\_text, parsed\_json, matched\_paper\_id?, match\_score | kaynakçanın tek tek girdileri |
@@ -198,7 +198,7 @@ tez/
 │  │     │  ├─ dedup.py
 │  │     │  ├─ service.py · repository.py · router.py · schemas.py
 │  │     ├─ files/              # PDF depolama, Unpaywall
-│  │     ├─ importers/          # bibtex, ris, (Aşama 6) zotero
+│  │     ├─ importers/          # bibtex, ris, (Aşama 5) zotero
 │  │     ├─ screening/ · notes/ · matrix/ · extraction/ · citations/ · ai/ · export/
 │  │     └─ reviews/
 │  └─ tests/
@@ -209,7 +209,7 @@ tez/
 │  ├─ architecture.md
 │  └─ adr/                      # mimari karar kayıtları (0001-sqlite-vec.md …)
 ├─ scripts/                     # gen-api-client, build-sidecar, seed-demo-library
-└─ .github/workflows/           # ci.yml (lint + test), release.yml (Aşama 6)
+└─ .github/workflows/           # ci.yml (lint + test), release.yml (Aşama 5)
 ```
 
 **Modül iç deseni:** `router` (HTTP) → `service` (iş kuralı) → `repository` (SQL). Modüller birbirinin tablolarına değil servislerine erişir; harici sistemler (`providers/`, LLM, GROBID) birer adaptör arkasındadır. Bu, her modülü sahte (fake) bağımlılıkla tek başına test etmeyi sağlar.
@@ -273,7 +273,7 @@ Aşama 1, 24 küçük adımdan oluşur; her adım tek bir PR'dır ve yanındaki 
 - [ ] **22 · Tek örnek ve argüman iletimi:** Tauri single-instance ve deep-link eklentileri; `tez`, `tez <pdf>`, `tez <klasör>` ve `tez://` çağrıları çalışan pencereye iletilir; `.tez/instance.json` keşif dosyası. *Kabul:* uygulama açıkken ve kapalıyken aynı komut aynı sonucu verir, ikinci pencere açılmaz.
 - [ ] **23 · Başsız CLI çekirdeği:** Typer ile `tez search`, `tez import`, `tez add`, `tez export`; `--json`, `--library`, çıkış kodları. Çalışan örnek varsa onun API'sine, yoksa kilidi alıp doğrudan veritabanına. *Kabul:* uçtan uca testler iki modda da geçer; `--help` Türkçe ve İngilizce.
 
-Aşama 1'e bilerek alınmayanlar: PDF tam metin indeksleme (Aşama 3), kayıtlı sorgu uyarıları ve kartopu (Aşama 4), Zotero, PATH kurulumu, sağ tık menüsü ve dosya ilişkilendirme (Aşama 6, kurulum paketiyle).
+Aşama 1'e bilerek alınmayanlar: PDF tam metin indeksleme (Aşama 3), kayıtlı sorgu uyarıları ve kartopu (Aşama 4), Zotero, PATH kurulumu, sağ tık menüsü ve dosya ilişkilendirme (Aşama 5, kurulum paketiyle; ADR 0038).
 
 ## Aşama 1 sonrası kararlar: her alana açık TEz
 
@@ -309,7 +309,7 @@ Dosya yolu yedek değil, birinci sınıf yoldur. Kazıma (scraping) yok: kullan�
 | Kayıtlı harici arama (dosya yolundaki her veritabanı için): sorgu ve veritabanı review'da saklanır; "Siteyi aç" siteyi kullanıcının tarayıcısında açar ve sorguyu panoya kopyalar. Aynı arama yeniden içe aktarılınca "son içe aktarmadan beri N yeni kayıt" farkı gösterilir, eleme kuyruğuna yalnız yeniler girer; her içe aktarma yine ayrı `search_run` | 2, ön ayarlarla | `search_query`'ye harici veritabanı bilgisi (migration) |
 | Harici aramalar için yenileme hatırlatması ("YÖK Tez'de son arama 32 gün önce, yenilensin mi?"); ağa çıkmaz, yalnız son içe aktarma tarihine bakar | 4, kayıtlı sorgu uyarılarıyla | Kayıtlı harici arama |
 | Tezler API'li kaynaklardan: OpenAlex'in tez (`dissertation`) türü ve CORE'un topladığı üniversite açık arşivleri; Aşama 4 uyarıları tezler için de otomatik çalışır. YÖK Tez'in yerini tutmaz, boşluğu kısmen kapatır | OpenAlex: 2 (yayın türü filtresiyle); CORE: kendi sağlayıcı sırasında | Örnek sorgularla Türk tezleri kapsamının ölçülmesi |
-| Word içinde yazarken atıf eklentisi | Kapsam dışı | Zotero'ya aktarım (Aşama 6) bu yolu karşılar |
+| Word içinde yazarken atıf eklentisi | Kapsam dışı | Zotero'ya aktarım (Aşama 5) bu yolu karşılar |
 
 ### TR Dizin ve YÖK Tez: yalnız dosya yolu
 
@@ -369,7 +369,7 @@ Aşama 2'ye bilerek alınmayanlar: DOAJ, ERIC, CORE ve DergiPark sağlayıcılar
 
 Nov 25, 2026 · Onaylandı. Kapsam: kritik yolun son halkası (okuma → not → matris). 2. aşamadaki gibi her adım tek PR'dır ve numaralar devam eder.
 
-**Alınan kararlar (Nov 25, 2026):** Docling ile otomatik tablo çıkarma ve OCR bu aşamada yok (paket boyutu); tablolar ve şekiller elle seçilen alandan gelir, taranmış PDF'te bilgi şeridi çıkar. GROBID yalnız `localhost` adresinde (1. kural). Not düzenleyici CodeMirror 6 + önizleme; WYSIWYG yok. YZ öğeleri Aşama 5'e kadar gizli.
+**Alınan kararlar (Nov 25, 2026):** Docling ile otomatik tablo çıkarma ve OCR bu aşamada yok (paket boyutu); tablolar ve şekiller elle seçilen alandan gelir, taranmış PDF'te bilgi şeridi çıkar. GROBID yalnız `localhost` adresinde (1. kural). Not düzenleyici CodeMirror 6 + önizleme; WYSIWYG yok. YZ öğeleri Aşama 6'ya kadar gizli (ADR 0038).
 
 ### 0. Risk denemesi
 
@@ -407,6 +407,64 @@ Nov 25, 2026 · Onaylandı. Kapsam: kritik yolun son halkası (okuma → not →
 ### F. Kapanış
 
 - [x] **57 · Kapanış:** uçtan uca deneme (Aşama 2'de denenmeyen akışlar dahil), demo verisi, README. *Kabul:* arama → eleme → okuma → matris tek oturumda tamamlanır.
+
+## Aşama 4 görevleri
+
+Dec 23, 2026 · Onaylandı. Kapsam: kritik yol (arama → eleme → okuma → matris) Aşama 3'te tamamlandı. Aşama 4 taramayı **genişletir ve güncel tutar**: kütüphane içi atıf ağı, kayıtlı aramaların uyarıları, geri çekilme kontrolü ve her alandan yeni API kaynakları. Her adım yine tek PR'dır ve numaralar devam eder.
+
+**Alınan kararlar (Dec 23, 2026):**
+
+- Uyarılar yalnız uygulama açıkken çalışır: açılışta ve açıkken belli aralıkla, vadesi gelen kayıtlı aramalar işçide yeniden çalıştırılır. Arka planda servis veya işletim sistemi zamanlayıcısı yok (1. kural; Aşama 5'te yeniden değerlendirilir).
+- Uyarı sonucu yeni bir `search_run`'dır (3. kural). Yeni kayıtlar review'a kendiliğinden girmez; kullanıcı "Review'a ekle" deyince girer. Eklenmeyenler PRISMA'da "review'a alınmayan" olarak sayılır.
+- Atıf ağı yalnız kütüphane içi kenarlardan oluşur (`citation_edge`). Kenarlar OpenAlex, Semantic Scholar ve GROBID kaynakçasından gelir; her kenar kaynağını saklar.
+- Atıf grafiği Sigma.js + graphology ile çizilir (ikisi de MIT). Yerleşim ve kümeler Web Worker'da hesaplanır.
+- Yeni kaynakların her biri ayrı onay, güncel belge kontrolü, ADR ve CLAUDE.md 1. kuraldaki ağ listesinin güncellenmesini gerektirir (ADR 0019).
+
+### 0. Aşama 3 denemesi
+
+- [ ] **58 · Aşama 3 elle denemesi:** masaüstü (Tauri, WebView2) uygulamasında ve gerçek bir yerel GROBID ile okuma → not → matris → galeri akışı denenir. Bulunan kusurlar düzeltilir, README ekran görüntüleri demo incelemesinden yenilenir. *Kabul:* deneme notu ve düzeltilen kusurlar `docs/progress.md`'de; kalan kusurlar "Sonraya"da. GROBID'in kaydedilmiş gerçek yanıtı test verisine eklenir.
+
+### A. Atıf ağı
+
+- [ ] **59 · Atıf kenarları:** `citation_edge` (migration). İşçide `citations.refresh` işi çalışır. Kütüphanedeki makalelerin kaynakçaları OpenAlex ve Semantic Scholar'dan, GROBID'le okunmuşsa `reference_entry`'den alınır. Yalnız iki ucu da kütüphanede olan kenarlar saklanır. Yeni makale eklenince kenarları güncellenir. *Kabul:* üç kaynaktan gelen aynı kenar tek satır olur ve kaynakları listelenir. Kütüphane dışına giden atıf saklanmaz. Testler kaydedilmiş yanıtla, ağa çıkmaz.
+- [ ] **60 · Atıf grafiği ekranı:** `/graph` (tasarım 5.8). Düğüm boyutu kütüphane içi atıf sayısını, rengi kümeyi gösterir; kenarlar atıf yönündedir. Merkezi makaleler etiketlidir; seçili düğüm denetçide açılır. Süzme: yıl aralığı, koleksiyon, yalnız dahil edilenler (review). Kümeler Louvain ile türetilir, saklanmaz. *Kabul:* 2000 düğüm ve 20.000 kenarda kaydırma ve yakınlaştırma akıcı (ölçüm E2E'de). Düğümden makale ve okuyucu açılır.
+- [ ] **61 · Denetçide "Atıflar" sekmesi:** bir makalenin kaynakları ve ona atıf yapanlar listelenir; her satır "kütüphanede / değil" diye işaretlenir. "Tümünü tarama listesine ekle" o makaleyi tohum alan bir kartopu turu başlatır (Görev 36). *Kabul:* kütüphanede olan kaynak makaleye gider; kartopu turu `search_run` olarak loglanır.
+
+### B. Takip
+
+- [ ] **62 · Kayıtlı API aramaları ve yeni makale uyarısı:** arama ekranında "Sorguyu kaydet" ve "Yeni makale uyarısı" (sıklık: haftalık varsayılan). Vadesi gelen arama işçide çalışır, her kaynak yeni bir `search_run` yazar. Yalnız daha önce görülmemiş kayıtlar "Yeni" sayılır. Kenar çubuğunda kayıtlı aramalar ve yeni sayısı rozeti; sonuç listesinde "Review'a ekle". `search_query.alert_enabled` ve `alert_last_run_at` kullanılır. *Kabul:* kaydedilmiş yanıtlarla iki çalıştırma arasındaki fark doğru. Uygulama kapalıyken geçen vade açılışta bir kez çalışır. PRISMA yeni `search_run`'ı sayar.
+- [ ] **63 · Harici arama hatırlatması:** kayıtlı harici aramalar (Görev 27) için "son içe aktarma N gün önce" hatırlatması. Ağa çıkmaz; eşik review başına ayarlanır. Uyarılarla aynı bildirim yerinde gösterilir. *Kabul:* tarih eşiği testleri; hatırlatma "Yeni dışa aktarımı içe aktar" diyaloğunu açar.
+- [ ] **64 · Geri çekilme ve düzeltme kontrolü:** kütüphanedeki DOI'li makaleler Crossref'in güncelleme bilgisi ve OpenAlex'in `is_retracted` alanıyla denetlenir (`paper_relation`: `retraction_of`, `erratum_of`). Kontrol işçide çalışır, istek üzerine ve haftalık. Denetçide uyarı şeridi gösterilir (tasarım 4.4). Dışa aktarma ekranında "Geri çekilme kontrolü" sonuç listesi çıkar (tasarım 5.10). Dahil edilen çalışma geri çekilmişse review panelinde uyarı görünür. *Kabul:* kaydedilmiş gerçek yanıtlarla geri çekilmiş, düzeltilmiş ve temiz makale. Durum bir kez işaretlenince sonraki aramada kaybolmaz.
+
+### C. Yeni kaynaklar
+
+Sıra ADR 0019'dan. Her biri ayrı PR, ayrı onay ve ADR'dir. Koşulları uygun çıkmayan kaynak eklenmez, kararı ADR'ye yazılır.
+
+- [ ] **65 · DOAJ:** açık erişimli dergiler, her alandan. *Kabul:* kaydedilmiş gerçek yanıtlarla sağlayıcı testleri; sorgu çevirisi; tekilleştirmede DOI.
+- [ ] **66 · ERIC:** eğitim bilimleri. *Kabul:* aynı.
+- [ ] **67 · CORE:** üniversite açık arşivleri ve tezler; yayın türü eşlemesi (Görev 28). *Kabul:* aynı; "yalnız tezler" filtresi CORE'a da gider.
+- [ ] **68 · DergiPark:** Türk dergileri. Önce kullanım koşulları ve OAI-PMH belgesi kontrol edilir. Uygunsa sağlayıcı olur, değilse dosya yolu ön ayarı olarak eklenir (Görev 26). *Kabul:* ADR'de koşul kararı; seçilen yolun testleri.
+
+### D. Kütüphane
+
+- [ ] **69 · Akıllı koleksiyonlar:** `smart_collection` (Aşama 1'den beri şemada): kütüphane filtreleri (yıl, okuma durumu, etiket, PDF, yayın türü, eklenme tarihi, geri çekilme) ad verilip saklanır. Kenar çubuğunda görünürler, sayıları türetilir. Filtre JSON'u sürümlüdür. *Kabul:* her filtre türü için sorgu testleri; eski sürüm filtre okunur.
+
+### E. Kapanış
+
+- [ ] **70 · Kapanış:** uçtan uca deneme yapılır: kayıtlı arama → uyarı → yeni kayıt elemeye → atıf grafiğinde görünür. Demo kütüphanesine atıf kenarları eklenir, README güncellenir. *Kabul:* akış tek oturumda E2E'de tamamlanır.
+
+Aşama 4'e bilerek alınmayanlar: kart ve zaman çizelgesi görünümleri (tasarım 4.3), sütun gizleme ve sıralama; işletim sistemi zamanlayıcısıyla arka planda uyarı (Aşama 5); tablolardan hücre verisi çıkarma ve OCR (Docling, paket boyutu kararıyla).
+
+## Sonraki aşamalar
+
+Dec 23, 2026 · Onaylandı (ADR 0038). Özgün plandaki sıra: 5 = yapay zekâ, 6 = kurulum paketi ve sistem entegrasyonu. Karar: **5 ile 6'nın yeri değişti.** Gerekçe: CLAUDE.md'deki hedef "önce kişisel kullanım, sonra lab arkadaşları". Riskler tablosundaki en büyük risk de aracın tezi geciktirmesi. Uygulama bugün yalnız geliştirme ortamında (`pnpm dev`) çalışıyor. Kurulabilir bir Windows paketi gerçek kullanımı ve lab arkadaşlarının geri bildirimini YZ'den önce başlatır. YZ en açık uçlu aşama; gerçek kullanım verisiyle daha iyi tasarlanır.
+
+| Aşama | Kapsam (ana hatlar) | Görevlendirme |
+| --- | --- | --- |
+| 5 · Kurulum ve günlük kullanım | Windows kurulum paketi (PyInstaller onedir + Tauri, NSIS), karşılama ekranı ve kütüphane seçici (açık soru 1), kurulum sihirbazı (tasarım 4.1), `tez` PATH'te, "Open with TEz", `tez://` kaydı, otomatik yedek, tanılama paketi (log dışa aktarma), Windows CI, otomatik güncelleme, kod imzalama kararı. Zotero içe/dışa aktarma. Sonra macOS ve Linux | Aşama 4 bitince ayrıntılı görev listesi |
+| 6 · Yapay zekâ | Sağlayıcıdan bağımsız LLM arayüzü (kapalı / yerel Ollama / bulut, varsayılan kapalı), sqlite-vec ile anlamsal arama, kaynaklı cevaplar (alıntı birebir doğrulanır, 2. kural), matris hücresi önerileri ve onay kuyruğu, eleme ön skoru, araştırma boşlukları. Tez köprüsü: notlar ve matris satırlarından bölüm taslağı (tasarım 5.10), Markdown/Word çıktısı | Aşama 5 bitince ayrıntılı görev listesi |
+
+Yedinci bir aşama gerekmiyor: tasarımda bu iki aşamaya sığmayan büyük bir özellik kalmadı. Tarayıcı bağlayıcısı (ADR 0019) Aşama 6 sonrası ayrı bir karar olarak kalıyor.
 
 ## Riskler, eksikler ve alternatifler
 
@@ -453,11 +511,11 @@ Sorular yanıtlanana kadar geliştirme bu varsayılanlarla ilerler; bir varsayı
 | Tez alanı (sahibinin) | LLM destekli kod inceleme; yalnızca demo kütüphanesini ve ilk denemeleri belirler, ürünün kapsamını değil | Örnek veri |
 | Tarama yöntemi | Varsayılan PRISMA 2020; Kitchenham SLR seçenek; kartopu (Wohlin) her yöntemle (ADR 0019) | Eleme aşamaları ve review formu (Aşama 2) |
 | Çalışma biçimi | Tek kullanıcı: masaüstü + yerel web modu (`tez serve`); çok kullanıcılı sunucu yok | Kimlik doğrulama yok, yalnız token |
-| İşletim sistemi | Geliştirme Windows'ta, CI Ubuntu'da; paketler Aşama 6'da Windows → macOS → Linux | S1 denemesi Windows'ta |
+| İşletim sistemi | Geliştirme Windows'ta, CI Ubuntu'da; paketler Aşama 5'te Windows → macOS → Linux | S1 denemesi Windows'ta |
 | Lisans | MIT; PyMuPDF ve Marker yok, yerine pypdfium2 ve Docling | Bağımlılık seçimi |
-| LLM | Aşama 5'e kadar karar gerekmez; arayüz sağlayıcıdan bağımsız | Aşama 5 |
+| LLM | Aşama 6'ya kadar karar gerekmez; arayüz sağlayıcıdan bağımsız | Aşama 6 |
 | GROBID | İsteğe bağlı harici servis, Aşama 3'te Docker ile | Aşama 3 |
 | Lab işbirliği | Herkesin ayrı kütüphanesi; şemada `reviewer` alanı hazır | Yok |
 | Zaman | Aşamalar takvimle değil görev sırasıyla ilerler | Planlama |
-| Open with TEz türleri | PDF, `.bib`, `.ris`, klasör | Aşama 6 |
+| Open with TEz türleri | PDF, `.bib`, `.ris`, klasör | Aşama 5 |
 | CLI dili | İnsan okunur çıktı sistem dilinde, `--json` alan adları İngilizce | Görev 23 |
