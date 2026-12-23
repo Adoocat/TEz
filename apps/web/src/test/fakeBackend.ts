@@ -34,6 +34,7 @@ type StructureView = components["schemas"]["StructureView"];
 type MatrixRowView = components["schemas"]["RowView"];
 type MatrixColumnView = components["schemas"]["ColumnView"];
 type MatrixCellView = components["schemas"]["CellView"];
+type CitationGraph = components["schemas"]["CitationGraph"];
 
 export interface FakeBackend {
   fetch: FetchLike;
@@ -93,6 +94,9 @@ export interface FakeBackend {
   /** By attachment: what GROBID read (Task 56). A POST makes the next GET answer `structureNext`. */
   structures: Record<string, StructureView>;
   structureNext: StructureView | null;
+  /** What GET /citations/graph answers (Task 60), and the query string of each such request. */
+  citationGraph: CitationGraph;
+  citationGraphQueries: string[];
   /** What the next POST /pdfs answers, in order; "added" when empty. */
   pdfReplies: (
     | { status: "added" | "duplicate" }
@@ -140,6 +144,8 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
     assets: [],
     structures: {},
     structureNext: null,
+    citationGraph: { nodes: [], edges: [] },
+    citationGraphQueries: [],
     notes: [],
     noteFailures: [],
     suggestions: [],
@@ -424,6 +430,11 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
         return json(backend.findResults[q] ?? { text: "ready", pages: [], total: 0 });
       }
       if (route === "GET /assets") return json(backend.assets);
+      if (route === "GET /citations/graph") {
+        backend.citationGraphQueries.push(new URL(request.url, "http://test").search);
+        return json(backend.citationGraph);
+      }
+      if (route === "POST /citations/refresh") return json({ job_id: "job-citations" }, 202);
       const structureOf = /^\/attachments\/([^/]+)\/structure$/.exec(path)?.[1];
       if (structureOf && request.method === "POST") {
         if (!backend.settings.grobid_url) {

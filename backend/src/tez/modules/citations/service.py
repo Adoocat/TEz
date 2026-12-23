@@ -24,10 +24,18 @@ from tez.core.errors import ErrorCode, TezError
 from tez.modules.citations import edges
 from tez.modules.citations.models import CitationCheck, CitationEdge, EdgeSource
 from tez.modules.citations.queue import refresh_all
-from tez.modules.citations.schemas import CitationEdgeView, RefreshStarted
+from tez.modules.citations.schemas import (
+    CitationEdgeView,
+    CitationGraph,
+    GraphEdge,
+    GraphNode,
+    RefreshStarted,
+)
 from tez.modules.jobs.registry import JobContext
+from tez.modules.library import organize
 from tez.modules.library.models import IdentifierScheme
-from tez.modules.library.paper_service import PaperService
+from tez.modules.library.paper_service import PaperCard, PaperService
+from tez.modules.screening import service as screening_service
 from tez.modules.search import service as search_service
 from tez.modules.search.dedup import PaperIndex
 from tez.modules.search.providers.base import ProviderResult
@@ -232,3 +240,58 @@ def edge_list(db: Database, paper_id: str | None = None) -> list[CitationEdgeVie
             )
             for edge in session.scalars(query)
         ]
+
+
+def _label(card: PaperCard | None, title: str, year: int | None) -> str:
+    author = card.first_author if card is not None else None
+    name = (author.family or author.display_name) if author is not None else title[:30]
+    return f"{name} {year}" if year is not None else name
+
+
+def graph(
+    db: Database,
+    *,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    collection_id: str | None = None,
+    review_id: str | None = None,
+) -> CitationGraph:
+    """Library papers that pass the filters, and the citations among them.
+
+    A year range leaves out papers without a year; `review_id` keeps the papers included in
+    that review, at either stage.
+    """
+    rows = organize.list_papers(db, collection_id=collection_id)
+    if year_from is not None:
+        rows = [r for r in rows if r.year is not None and r.year >= year_from]
+    if year_to is not None:
+        rows = [r for r in rows if r.year is not None and r.year <= year_to]
+    if review_id is not None:
+        included = screening_service.included_papers(db, review_id)
+        rows = [r for r in rows if r.id in included]
+    shown = {r.id for r in rows}
+    with db.session() as session:
+        cards = PaperService(session).cards(shown)
+        pairs = session.execute(select(CitationEdge.citing_paper_id, CitationEdge.cited_paper_id))
+        all_edges = [(citing, cited) for citing, cited in pairs]
+    cited_by: dict[str, int] = {}
+    for _, cited in all_edges:
+        cited_by[cited] = cited_by.get(cited, 0) + 1
+    rows.sort(key=lambda r: r.id)
+    return CitationGraph(
+        nodes=[
+            GraphNode(
+                id=r.id,
+                title=r.title,
+                label=_label(cards.get(r.id), r.title, r.year),
+                year=r.year,
+                cited_by=cited_by.get(r.id, 0),
+            )
+            for r in rows
+        ],
+        edges=[
+            GraphEdge(source=citing, target=cited)
+            for citing, cited in all_edges
+            if citing in shown and cited in shown
+        ],
+    )

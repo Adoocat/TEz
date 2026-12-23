@@ -21,10 +21,14 @@ from tez.modules.citations import edges, service
 from tez.modules.citations.models import CitationCheck, EdgeSource
 from tez.modules.citations.queue import REFRESH_JOB
 from tez.modules.jobs.models import ProcessingJob
+from tez.modules.library import organize
 from tez.modules.library.models import IdentifierScheme
 from tez.modules.library.paper_service import PaperService
 from tez.modules.library.repository import LibraryRepository
 from tez.modules.library.service import Library, open_library
+from tez.modules.reviews.models import Decision, RecordOrigin, ReviewMethod, ScreeningStage
+from tez.modules.reviews.repository import ReviewsRepository
+from tez.modules.screening.service import ScreeningService
 from tez.modules.search.providers.base import DEFAULT_LIMIT, OnWait, ProviderResult
 from tez.modules.search.schemas import NormalizedRecord
 from tez.modules.settings.secrets import MemorySecretStore
@@ -213,3 +217,50 @@ def test_the_api_lists_edges_and_queues_a_full_refresh(library: Library) -> None
     assert listed.json() == [edge] and one.json() == [edge]
     assert queued.status_code == 202
     assert again.json()["job_id"] == queued.json()["job_id"]  # one at a time
+
+
+def test_the_graph_keeps_the_papers_passing_the_filters(library: Library) -> None:
+    # Task 60: nodes sized by library citations (counted in the whole library), edges among
+    # the papers shown, filtered by years, a collection or a review's included papers.
+    ids: dict[str, str] = {}
+    for title, year in (("storks", 2019), ("herons", 2021), ("egrets", 2024), ("cranes", None)):
+        ids[title] = paper(library, title)
+        with library.db.write_session() as session:
+            made = LibraryRepository(session).get_paper(ids[title])
+            assert made is not None
+            made.year = year
+    with library.db.write_session() as session:
+        edges.set_cited(session, ids["herons"], EdgeSource.OPENALEX, [ids["storks"]])
+        edges.set_cited(session, ids["egrets"], EdgeSource.OPENALEX, [ids["storks"], ids["herons"]])
+        edges.set_cited(session, ids["cranes"], EdgeSource.OPENALEX, [ids["storks"]])
+
+    whole = service.graph(library.db)
+    assert {n.id: n.cited_by for n in whole.nodes} == {
+        ids["storks"]: 3,
+        ids["herons"]: 1,
+        ids["egrets"]: 0,
+        ids["cranes"]: 0,
+    }
+    assert len(whole.edges) == 4
+    assert {n.label for n in whole.nodes} >= {"storks 2019", "cranes"}
+
+    recent = service.graph(library.db, year_from=2020, year_to=2024)
+    assert {n.id for n in recent.nodes} == {ids["herons"], ids["egrets"]}
+    assert [(e.source, e.target) for e in recent.edges] == [(ids["egrets"], ids["herons"])]
+    assert {n.cited_by for n in recent.nodes} == {1, 0}  # still counted in the whole library
+
+    shelf = organize.create_collection(library.db, "Shelf", None)
+    organize.add_to_collection(library.db, shelf.id, [ids["storks"], ids["cranes"]])
+    in_shelf = service.graph(library.db, collection_id=shelf.id)
+    assert [(e.source, e.target) for e in in_shelf.edges] == [(ids["cranes"], ids["storks"])]
+
+    with library.db.write_session() as session:
+        reviews = ReviewsRepository(session)
+        review = reviews.add_review("SLR", method=ReviewMethod.PRISMA2020).id
+        for title in ("storks", "egrets"):
+            reviews.add_record(review, ids[title], RecordOrigin.DATABASE, "search-1")
+        ScreeningService(session).decide(
+            review, ids["storks"], ScreeningStage.TITLE_ABSTRACT, Decision.INCLUDE
+        )
+    included = service.graph(library.db, review_id=review)
+    assert [n.id for n in included.nodes] == [ids["storks"]] and included.edges == []

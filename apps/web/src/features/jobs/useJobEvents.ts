@@ -32,8 +32,13 @@ export function useJobEvents(): void {
             for await (const message of parseSse(response.body)) {
               if (message.event !== "job") continue;
               lastEventId = message.id ?? lastEventId;
-              update(JSON.parse(message.data) as JobView);
+              const job = JSON.parse(message.data) as JobView;
+              update(job);
               void queryClient.invalidateQueries({ queryKey: ["jobs"] });
+              // Citations looked up: the graph has new edges (Task 60).
+              if (job.type === "citations.refresh" && job.status === "done") {
+                void queryClient.invalidateQueries({ queryKey: ["citations"] });
+              }
             }
           }
         } catch {

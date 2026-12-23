@@ -2143,6 +2143,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/citations/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Citation Graph
+         * @description The citation graph: library papers passing the filters and the citations among them.
+         */
+        get: operations["citation_graph_citations_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/citations/refresh": {
         parameters: {
             query?: never;
@@ -2605,6 +2625,16 @@ export interface components {
             cited_paper_id: string;
             /** Sources */
             sources: components["schemas"]["EdgeSource"][];
+        };
+        /**
+         * CitationGraph
+         * @description The papers that pass the filters and the citations among them.
+         */
+        CitationGraph: {
+            /** Nodes */
+            nodes: components["schemas"]["GraphNode"][];
+            /** Edges */
+            edges: components["schemas"]["GraphEdge"][];
         };
         /** CollectionCreate */
         CollectionCreate: {
@@ -3215,6 +3245,29 @@ export interface components {
             truncated: boolean;
             /** Elapsed Ms */
             elapsed_ms: number;
+        };
+        /** GraphEdge */
+        GraphEdge: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /**
+         * GraphNode
+         * @description A library paper in the citation graph.
+         */
+        GraphNode: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Label */
+            label: string;
+            /** Year */
+            year: number | null;
+            /** Cited By */
+            cited_by: number;
         };
         /**
          * GreyEntry
@@ -13198,6 +13251,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CitationEdgeView"][];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    citation_graph_citations_graph_get: {
+        parameters: {
+            query?: {
+                year_from?: number | null;
+                year_to?: number | null;
+                collection_id?: string | null;
+                review_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitationGraph"];
                 };
             };
             /** @description Missing or invalid token */
