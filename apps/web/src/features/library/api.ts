@@ -12,13 +12,15 @@ export type ChangeCount = components["schemas"]["ChangeCount"];
 export type PaperDetail = components["schemas"]["PaperDetail"];
 export type FulltextPaper = components["schemas"]["FulltextPaper"];
 export type SnippetPart = components["schemas"]["SnippetPart"];
+export type SmartCollectionView = components["schemas"]["SmartCollectionView"];
+export type SmartFilter = components["schemas"]["SmartFilter"];
 
 export const readingStatuses: ReadingStatus[] = ["unread", "reading", "read"];
 // Tag colours are design-token names (--color-highlight-<name>), never raw values.
 export const tagColors = ["yellow", "green", "blue", "pink", "purple"] as const;
 
 export interface PaperScope {
-  kind: "all" | "collection" | "tag";
+  kind: "all" | "collection" | "tag" | "smart";
   id?: string;
 }
 
@@ -26,6 +28,7 @@ export const libraryKeys = {
   all: ["library"] as const,
   collections: ["library", "collections"] as const,
   tags: ["library", "tags"] as const,
+  smart: ["library", "smart"] as const,
   papers: (scope: PaperScope) => ["library", "papers", scope.kind, scope.id ?? ""] as const,
 };
 
@@ -62,10 +65,60 @@ export function useLibraryPapers(scope: PaperScope) {
             query: {
               ...(scope.kind === "collection" && scope.id ? { collection_id: scope.id } : {}),
               ...(scope.kind === "tag" && scope.id ? { tag_id: scope.id } : {}),
+              ...(scope.kind === "smart" && scope.id ? { smart_collection_id: scope.id } : {}),
             },
           },
         }),
       ),
+  });
+}
+
+/** Saved library filters with their derived counts (Task 69). */
+export function useSmartCollections() {
+  const api = useApi();
+  return useQuery({
+    queryKey: libraryKeys.smart,
+    queryFn: async () => unwrap(await api.GET("/smart-collections")),
+  });
+}
+
+export function useCreateSmartCollection() {
+  const api = useApi();
+  const invalidate = useInvalidateLibrary();
+  return useMutation({
+    mutationFn: async (body: { name: string; filter: SmartFilter }) =>
+      unwrap(await api.POST("/smart-collections", { body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRenameSmartCollection() {
+  const api = useApi();
+  const invalidate = useInvalidateLibrary();
+  return useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) =>
+      unwrap(
+        await api.PATCH("/smart-collections/{smart_collection_id}", {
+          params: { path: { smart_collection_id: id } },
+          body: { name },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteSmartCollection() {
+  const api = useApi();
+  const invalidate = useInvalidateLibrary();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      unwrapEmpty(
+        await api.DELETE("/smart-collections/{smart_collection_id}", {
+          params: { path: { smart_collection_id: id } },
+        }),
+      );
+    },
+    onSuccess: invalidate,
   });
 }
 

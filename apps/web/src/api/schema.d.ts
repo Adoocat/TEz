@@ -284,6 +284,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/smart-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Smart Collections
+         * @description Saved library filters, by name, with the papers each keeps counted now (Task 69).
+         */
+        get: operations["list_smart_collections_smart_collections_get"];
+        put?: never;
+        /** Create Smart Collection */
+        post: operations["create_smart_collection_smart_collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/smart-collections/{smart_collection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Smart Collection */
+        delete: operations["delete_smart_collection_smart_collections__smart_collection_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Smart Collection */
+        patch: operations["update_smart_collection_smart_collections__smart_collection_id__patch"];
+        trace?: never;
+    };
     "/jobs": {
         parameters: {
             query?: never;
@@ -3640,6 +3679,7 @@ export interface components {
             pdf: "none" | "pending" | "ok" | "needs_ocr" | "failed";
             /** Added At */
             added_at: string | null;
+            retraction_status: components["schemas"]["RetractionStatus"];
         };
         /**
          * LinkSuggestion
@@ -4733,6 +4773,66 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** SmartCollectionCreate */
+        SmartCollectionCreate: {
+            /** Name */
+            name: string;
+            filter: components["schemas"]["SmartFilter"];
+        };
+        /**
+         * SmartCollectionPatch
+         * @description Only the fields sent change.
+         */
+        SmartCollectionPatch: {
+            /** Name */
+            name?: string | null;
+            filter?: components["schemas"]["SmartFilter"] | null;
+        };
+        /**
+         * SmartCollectionView
+         * @description A saved library filter (Task 69); its paper count is derived, never stored.
+         */
+        SmartCollectionView: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Filter Version */
+            filter_version: number;
+            filter: components["schemas"]["SmartFilter"] | null;
+            /** Paper Count */
+            paper_count: number | null;
+            /** Error Code */
+            error_code?: string | null;
+        };
+        /**
+         * SmartFilter
+         * @description What a smart collection keeps. Every field left out keeps every paper.
+         */
+        SmartFilter: {
+            /** Year From */
+            year_from?: number | null;
+            /** Year To */
+            year_to?: number | null;
+            reading_status?: components["schemas"]["ReadingStatus"] | null;
+            /** Tag Id */
+            tag_id?: string | null;
+            /**
+             * Pdf
+             * @default any
+             * @enum {string}
+             */
+            pdf: "any" | "has" | "none";
+            /** Publication Type */
+            publication_type?: ("journal" | "conference" | "preprint" | "book" | "chapter" | "thesis" | "thesis_masters" | "thesis_doctoral" | "report" | "other") | null;
+            /** Added Within Days */
+            added_within_days?: number | null;
+            /**
+             * Retracted Only
+             * @default false
+             */
+            retracted_only: boolean;
+        };
         /** SnippetPart */
         SnippetPart: {
             /** Text */
@@ -5309,6 +5409,7 @@ export interface operations {
             query?: {
                 collection_id?: string | null;
                 tag_id?: string | null;
+                smart_collection_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -6277,6 +6378,240 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeCount"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_smart_collections_smart_collections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartCollectionView"][];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_smart_collection_smart_collections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SmartCollectionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartCollectionView"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_smart_collection_smart_collections__smart_collection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                smart_collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_smart_collection_smart_collections__smart_collection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                smart_collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SmartCollectionPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartCollectionView"];
                 };
             };
             /** @description Missing or invalid token */

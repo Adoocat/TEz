@@ -36,6 +36,7 @@ type MatrixColumnView = components["schemas"]["ColumnView"];
 type MatrixCellView = components["schemas"]["CellView"];
 type CitationGraph = components["schemas"]["CitationGraph"];
 type PaperCitations = components["schemas"]["PaperCitations"];
+type SmartCollectionView = components["schemas"]["SmartCollectionView"];
 
 export interface FakeBackend {
   fetch: FetchLike;
@@ -98,6 +99,9 @@ export interface FakeBackend {
   /** What GET /citations/graph answers (Task 60), and the query string of each such request. */
   citationGraph: CitationGraph;
   citationGraphQueries: string[];
+  /** Saved library filters (Task 69); a smart scope lists `smartPapers[id]`. */
+  smartCollections: SmartCollectionView[];
+  smartPapers: Record<string, string[]>;
   /** What GET /citations/papers/{id} answers (Task 61); nothing found when missing. */
   paperCitations: Record<string, PaperCitations>;
   /** What the next POST /pdfs answers, in order; "added" when empty. */
@@ -149,6 +153,8 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
     structureNext: null,
     citationGraph: { nodes: [], edges: [] },
     citationGraphQueries: [],
+    smartCollections: [],
+    smartPapers: {},
     paperCitations: {},
     notes: [],
     noteFailures: [],
@@ -409,11 +415,14 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
         const query = new URL(request.url, "http://test").searchParams;
         const collection = query.get("collection_id");
         const tag = query.get("tag_id");
+        const smart = query.get("smart_collection_id");
+        const inSmart = smart ? (backend.smartPapers[smart] ?? []) : null;
         return json(
           backend.papers.filter(
             (p) =>
               (!collection || p.collection_ids.includes(collection)) &&
-              (!tag || p.tag_ids.includes(tag)),
+              (!tag || p.tag_ids.includes(tag)) &&
+              (!inSmart || inSmart.includes(p.id)),
           ),
         );
       }
@@ -434,6 +443,25 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
         return json(backend.findResults[q] ?? { text: "ready", pages: [], total: 0 });
       }
       if (route === "GET /assets") return json(backend.assets);
+      if (route === "GET /smart-collections") return json(backend.smartCollections);
+      if (route === "POST /smart-collections") {
+        const made = body as { name: string; filter: SmartCollectionView["filter"] };
+        const saved: SmartCollectionView = {
+          id: `smart-${String(backend.smartCollections.length + 1)}`,
+          name: made.name,
+          filter_version: 1,
+          filter: made.filter,
+          paper_count: 0,
+          error_code: null,
+        };
+        backend.smartCollections.push(saved);
+        return json(saved, 201);
+      }
+      const smartOf = /^\/smart-collections\/([^/]+)$/.exec(path)?.[1];
+      if (smartOf && request.method === "DELETE") {
+        backend.smartCollections = backend.smartCollections.filter((s) => s.id !== smartOf);
+        return new Response(null, { status: 204 });
+      }
       if (route === "GET /citations/graph") {
         backend.citationGraphQueries.push(new URL(request.url, "http://test").search);
         return json(backend.citationGraph);
@@ -978,6 +1006,7 @@ export function libraryPaper(overrides: Partial<LibraryPaperRow> = {}): LibraryP
     collection_ids: [],
     pdf: "none",
     added_at: "2026-11-11T10:00:00+00:00",
+    retraction_status: "none",
     ...overrides,
   };
 }

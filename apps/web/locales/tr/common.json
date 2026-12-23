@@ -236,7 +236,9 @@
     "asset.image_missing": "Resim kütüphane klasöründe yok.",
     "grobid.off": "GROBID kurulu değil. Adresini Ayarlar → Kaynaklar'a girin.",
     "grobid.unreachable": "GROBID, Ayarlar'daki adreste yanıt vermiyor. Çalışıyor mu?",
-    "grobid.failed": "GROBID bu makaleyi okuyamadı."
+    "grobid.failed": "GROBID bu makaleyi okuyamadı.",
+    "smart_collection.not_found": "Bu akıllı koleksiyon artık yok.",
+    "smart_collection.filter_unreadable": "Bu akıllı koleksiyon daha yeni bir TEz'le kaydedilmiş, burada okunamıyor."
   },
   "reviews": {
     "active": "Etkin review",
@@ -706,7 +708,21 @@
     "anyType": "Her tür",
     "exportSelected": "Dışa aktar",
     "replaceFile": "Başka sürümle değiştir…",
-    "replacedFile": "Değiştirildi. Vurgular ve alıntılar yeni dosyada aranıyor."
+    "replacedFile": "Değiştirildi. Vurgular ve alıntılar yeni dosyada aranıyor.",
+    "filterAdded": "Eklenme",
+    "addedAny": "Her zaman eklenen",
+    "addedWithin_one": "Son {{count}} günde eklenen",
+    "addedWithin_other": "Son {{count}} günde eklenen",
+    "retractedOnly": "Geri çekilmiş veya işaretli",
+    "saveSmart": "Akıllı koleksiyon olarak kaydet",
+    "smartName": "Akıllı koleksiyon adı",
+    "smartCollections": "Akıllı koleksiyonlar",
+    "noSmart": "Kütüphaneyi süzün ve buraya kaydedin.",
+    "renameSmart": "Yeni ad",
+    "smartUnreadable": "daha yeni bir TEz'le yapılmış",
+    "deleteSmartTitle": "“{{name}}” silinsin mi?",
+    "deleteSmartText": "Yalnız kayıtlı süzgeç silinir. Makaleler kütüphanede kalır.",
+    "save": "Kaydet"
   },
   "reader": {
     "title": "Okuyucu",

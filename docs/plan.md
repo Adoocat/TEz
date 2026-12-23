@@ -447,7 +447,7 @@ Sıra ADR 0019'dan. Her biri ayrı PR, ayrı onay ve ADR'dir. Koşulları uygun 
 
 ### D. Kütüphane
 
-- [ ] **69 · Akıllı koleksiyonlar:** `smart_collection` (Aşama 1'den beri şemada): kütüphane filtreleri (yıl, okuma durumu, etiket, PDF, yayın türü, eklenme tarihi, geri çekilme) ad verilip saklanır. Kenar çubuğunda görünürler, sayıları türetilir. Filtre JSON'u sürümlüdür. *Kabul:* her filtre türü için sorgu testleri; eski sürüm filtre okunur.
+- [x] **69 · Akıllı koleksiyonlar:** `smart_collection` (Aşama 1'den beri şemada): kütüphane filtreleri (yıl, okuma durumu, etiket, PDF, yayın türü, eklenme tarihi, geri çekilme) ad verilip saklanır. Kenar çubuğunda görünürler, sayıları türetilir. Filtre JSON'u sürümlüdür. *Kabul:* her filtre türü için sorgu testleri; eski sürüm filtre okunur.
 
 ### E. Kapanış
 

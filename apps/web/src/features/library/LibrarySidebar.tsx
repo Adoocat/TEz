@@ -10,6 +10,7 @@ import {
   Library,
   Pencil,
   Plus,
+  ListFilter,
   Trash2,
 } from "lucide-react";
 import { useState, type DragEvent, type ReactNode } from "react";
@@ -27,7 +28,11 @@ import {
   useCreateCollection,
   useCreateTag,
   useDeleteCollection,
+  useDeleteSmartCollection,
   useDeleteTag,
+  useRenameSmartCollection,
+  useSmartCollections,
+  type SmartCollectionView,
   useFileInCollection,
   useLibraryPapers,
   useTagPapers,
@@ -93,6 +98,7 @@ export function LibrarySidebar() {
         }}
       />
       <TagList onError={report} />
+      <SmartList onError={report} />
     </nav>
   );
 }
@@ -608,6 +614,104 @@ function TagList({ onError }: { onError: (failure: unknown) => void }) {
             onError,
             onSuccess: () => {
               if (scope.kind === "tag" && scope.id === id) setScope({ kind: "all" });
+            },
+          });
+        }}
+      />
+    </section>
+  );
+}
+
+/** Saved filters (Task 69). One is made from the library's filter bar, so there is no "+". */
+function SmartList({ onError }: { onError: (failure: unknown) => void }) {
+  const { t } = useTranslation();
+  const smart = useSmartCollections();
+  const rename = useRenameSmartCollection();
+  const remove = useDeleteSmartCollection();
+  const { scope, setScope } = useLibraryView();
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<SmartCollectionView | null>(null);
+
+  return (
+    <section>
+      <h2 className="px-2 pb-1 text-meta font-medium tracking-wide text-fg-muted uppercase">
+        {t("library.smartCollections")}
+      </h2>
+      <div className="space-y-0.5">
+        {smart.data?.map((saved) =>
+          renaming === saved.id ? (
+            <NameForm
+              key={saved.id}
+              label={t("library.renameSmart")}
+              initial={saved.name}
+              onCancel={() => {
+                setRenaming(null);
+              }}
+              onSubmit={(name) => {
+                setRenaming(null);
+                rename.mutate({ id: saved.id, name }, { onError });
+              }}
+            />
+          ) : (
+            <ScopeItem
+              key={saved.id}
+              scope={{ kind: "smart", id: saved.id }}
+              icon={<ListFilter aria-hidden />}
+              label={
+                saved.filter === null ? (
+                  <span title={t("errors.smart_collection.filter_unreadable")}>
+                    {saved.name} · {t("library.smartUnreadable")}
+                  </span>
+                ) : (
+                  saved.name
+                )
+              }
+              count={saved.paper_count ?? undefined}
+              onError={onError}
+              actions={
+                <>
+                  <IconAction
+                    label={t("library.renameNamed", { name: saved.name })}
+                    onClick={() => {
+                      setRenaming(saved.id);
+                    }}
+                  >
+                    <Pencil />
+                  </IconAction>
+                  <IconAction
+                    label={t("library.deleteNamed", { name: saved.name })}
+                    onClick={() => {
+                      setDeleting(saved);
+                    }}
+                  >
+                    <Trash2 />
+                  </IconAction>
+                </>
+              }
+            />
+          ),
+        )}
+      </div>
+      {smart.data?.length === 0 && (
+        <p className="px-2 text-meta text-fg-muted">{t("library.noSmart")}</p>
+      )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={t("library.deleteSmartTitle", { name: deleting?.name ?? "" })}
+        description={t("library.deleteSmartText")}
+        confirmLabel={t("library.delete")}
+        cancelLabel={t("library.cancel")}
+        onCancel={() => {
+          setDeleting(null);
+        }}
+        onConfirm={() => {
+          if (!deleting) return;
+          const id = deleting.id;
+          setDeleting(null);
+          remove.mutate(id, {
+            onError,
+            onSuccess: () => {
+              if (scope.kind === "smart" && scope.id === id) setScope({ kind: "all" });
             },
           });
         }}

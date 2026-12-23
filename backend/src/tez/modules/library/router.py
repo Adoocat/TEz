@@ -19,6 +19,9 @@ from tez.modules.library.schemas import (
     ReadingStatusChange,
     SearchHits,
     SelectionResult,
+    SmartCollectionCreate,
+    SmartCollectionPatch,
+    SmartCollectionView,
     TagCreate,
     TagPatch,
     TagView,
@@ -56,10 +59,18 @@ LibraryDep = Annotated[Library, Depends(get_library)]
 
 @router.get("/papers")
 def list_papers(
-    library: LibraryDep, collection_id: str | None = None, tag_id: str | None = None
+    library: LibraryDep,
+    collection_id: str | None = None,
+    tag_id: str | None = None,
+    smart_collection_id: str | None = None,
 ) -> list[LibraryPaperRow]:
     """The library's papers (not search candidates, not the trash), newest first."""
-    return organize.list_papers(library.db, collection_id=collection_id, tag_id=tag_id)
+    return organize.list_papers(
+        library.db,
+        collection_id=collection_id,
+        tag_id=tag_id,
+        smart_collection_id=smart_collection_id,
+    )
 
 
 @router.patch("/papers/reading-status")
@@ -153,3 +164,31 @@ def tag_papers(tag_id: str, body: PaperIds, library: LibraryDep) -> ChangeCount:
 @router.post("/tags/{tag_id}/papers/remove")
 def untag_papers(tag_id: str, body: PaperIds, library: LibraryDep) -> ChangeCount:
     return organize.untag_papers(library.db, tag_id, body.paper_ids)
+
+
+@router.get("/smart-collections")
+def list_smart_collections(library: LibraryDep) -> list[SmartCollectionView]:
+    """Saved library filters, by name, with the papers each keeps counted now (Task 69)."""
+    return organize.list_smart_collections(library.db)
+
+
+@router.post("/smart-collections", status_code=201)
+def create_smart_collection(
+    body: SmartCollectionCreate, library: LibraryDep
+) -> SmartCollectionView:
+    return organize.create_smart_collection(library.db, body.name, body.filter)
+
+
+@router.patch("/smart-collections/{smart_collection_id}")
+def update_smart_collection(
+    smart_collection_id: str, body: SmartCollectionPatch, library: LibraryDep
+) -> SmartCollectionView:
+    return organize.update_smart_collection(
+        library.db, smart_collection_id, name=body.name, wanted=body.filter
+    )
+
+
+@router.delete("/smart-collections/{smart_collection_id}", status_code=204)
+def delete_smart_collection(smart_collection_id: str, library: LibraryDep) -> Response:
+    organize.delete_smart_collection(library.db, smart_collection_id)
+    return Response(status_code=204)

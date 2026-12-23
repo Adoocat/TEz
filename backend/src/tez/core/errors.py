@@ -36,6 +36,8 @@ class ErrorCode(StrEnum):
     COLLECTION_SYSTEM = "collection.system"
     COLLECTION_NAME_TAKEN = "collection.name_taken"
     TAG_NOT_FOUND = "tag.not_found"
+    SMART_COLLECTION_NOT_FOUND = "smart_collection.not_found"
+    SMART_FILTER_UNREADABLE = "smart_collection.filter_unreadable"
     TAG_NAME_TAKEN = "tag.name_taken"
     SCREENING_INVALID_CORRECTION = "screening.invalid_correction"
     SCREENING_CRITERION_NOT_FOUND = "screening.criterion_not_found"
