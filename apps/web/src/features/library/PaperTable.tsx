@@ -6,6 +6,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type SortingFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -69,8 +70,12 @@ export function PaperTable({
   const { t, i18n } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
 
-  const columns = useMemo<ColumnDef<LibraryPaperRow>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<LibraryPaperRow>[]>(() => {
+    // Text in the alphabet of the interface language ("Çelik" after "Cebeci", not after "Z").
+    const collator = new Intl.Collator(i18n.language, { numeric: true });
+    const alphabetical: SortingFn<LibraryPaperRow> = (a, b, id) =>
+      collator.compare(String(a.getValue(id)), String(b.getValue(id)));
+    return [
       { id: "select", enableSorting: false, header: () => null },
       {
         id: "reading",
@@ -81,11 +86,13 @@ export function PaperTable({
         id: "title",
         header: t("library.columns.title"),
         accessorFn: (row) => row.title.toLocaleLowerCase(i18n.language),
+        sortingFn: alphabetical,
       },
       {
         id: "authors",
         header: t("library.columns.authors"),
         accessorFn: (row) => row.first_author?.toLocaleLowerCase(i18n.language) ?? "",
+        sortingFn: alphabetical,
         sortUndefined: "last",
       },
       {
@@ -98,6 +105,7 @@ export function PaperTable({
         id: "venue",
         header: t("library.columns.venue"),
         accessorFn: (row) => row.venue?.toLocaleLowerCase(i18n.language) ?? undefined,
+        sortingFn: alphabetical,
         sortUndefined: "last",
       },
       { id: "tags", header: t("library.columns.tags"), enableSorting: false },
@@ -118,9 +126,8 @@ export function PaperTable({
         accessorFn: (row) => row.citekey ?? undefined,
         sortUndefined: "last",
       },
-    ],
-    [t, i18n.language],
-  );
+    ];
+  }, [t, i18n.language]);
 
   // eslint-disable-next-line react-hooks/incompatible-library -- the table keeps its own state
   const table = useReactTable({

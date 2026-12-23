@@ -307,6 +307,44 @@ def test_a_one_word_name_stays_as_written() -> None:
     assert entry.text.startswith("UNESCO. (2020)."), entry.text
 
 
+def _by(family: str) -> ExportPaper:
+    return _paper(family.lower(), "Title", [(family, "A.")], 2020, "Journal", VenueType.JOURNAL)
+
+
+def test_authors_sort_in_the_alphabet_of_the_bibliography() -> None:
+    # Task 58 trial: "Çelik" came after "Yılmaz" (code point order).
+    families = ["Yılmaz", "Şahin", "Çelik", "Ünal", "Işık", "İnce", "Öztürk", "Demir", "Cebeci"]
+    papers = [_by(family) for family in families]
+
+    def order(locale: CslLocale) -> list[str]:
+        return [entry.text.split(",")[0] for entry in render(CslStyle.APA, locale, papers)]
+
+    # Turkish: c < ç, ı < i, o < ö, s < ş, u < ü.
+    assert order(CslLocale.TR) == [
+        "Cebeci",
+        "Çelik",
+        "Demir",
+        "Işık",
+        "İnce",
+        "Öztürk",
+        "Şahin",
+        "Ünal",
+        "Yılmaz",
+    ]
+    # English: a letter with a mark sorts with the letter.
+    assert order(CslLocale.EN) == [
+        "Cebeci",
+        "Çelik",
+        "Demir",
+        "İnce",
+        "Işık",
+        "Öztürk",
+        "Şahin",
+        "Ünal",
+        "Yılmaz",
+    ]
+
+
 def test_no_papers_no_entries() -> None:
     assert render(CslStyle.IEEE, CslLocale.EN, []) == []
 

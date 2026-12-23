@@ -8,12 +8,15 @@ import { defineConfig } from "vitest/config";
 
 import pkg from "./package.json" with { type: "json" };
 
-// `pnpm dev` runs the backend with the development library (backend/.dev/TEz Library).
+// `pnpm dev` runs the backend with the development library (backend/.dev/TEz Library), or
+// with the one TEZ_DEV_LIBRARY names (relative to the repository root), such as a demo library.
 // The browser calls /api; this proxy forwards to the backend and adds the token from the
 // library's discovery file, so the token never reaches the page.
 const devInstance = path.resolve(
   import.meta.dirname,
-  "../../backend/.dev/TEz Library/.tez/instance.json",
+  "../..",
+  process.env.TEZ_DEV_LIBRARY ?? "backend/.dev/TEz Library",
+  ".tez/instance.json",
 );
 
 function devToken(): string | null {

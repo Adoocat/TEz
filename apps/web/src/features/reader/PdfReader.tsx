@@ -235,15 +235,22 @@ function OpenDocument({
     [virtualizer, document.numPages],
   );
 
-  // A deep link (?page=12) opens at that page once the pages have their size.
+  // A deep link (?page=12) opens at that page once the pages have their size. A page asked for
+  // later, while the document is open (`tez open … --page`, a link, a search result), is
+  // gone to as well; the page this reader wrote into the address itself is not.
   const requested = Number.parseInt((embedded ? null : params.get("page")) ?? "1", 10);
   const firstShown = Number.isNaN(requested) ? 1 : requested;
   const opened = useRef(false);
+  const written = useRef<number | null>(null);
   useEffect(() => {
-    if (opened.current || width === 0) return;
-    opened.current = true;
-    if (firstShown > 1) goToPage(firstShown);
-  }, [width, firstShown, goToPage]);
+    if (width === 0) return;
+    if (!opened.current) {
+      opened.current = true;
+      if (firstShown > 1) goToPage(firstShown);
+      return;
+    }
+    if (!embedded && firstShown !== written.current) goToPage(firstShown);
+  }, [width, firstShown, goToPage, embedded]);
 
   const find = useFindInDocument({
     attachmentId,
@@ -374,6 +381,7 @@ function OpenDocument({
       // A link out of the reader may be on its way (navigation is a transition): writing this
       // document's page into the address then would overwrite where the link goes.
       if (!window.location.hash.startsWith(`#/reader/${attachmentId}`)) return;
+      written.current = page;
       setParams(
         (previous) => {
           const next = new URLSearchParams(previous);

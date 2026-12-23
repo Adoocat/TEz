@@ -143,6 +143,17 @@ describe("the matrix", () => {
     });
   });
 
+  it("takes the keys after a click on a cell", async () => {
+    const { user } = setUp();
+    const table = await grid();
+    // No focus on the grid beforehand: the click alone has to bring the keys to it.
+    await user.click(cellAt(table, "Birds at night", 1));
+    expect(table).toHaveFocus();
+    expect(cellAt(table, "Birds at night", 1)).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{ArrowRight}");
+    expect(cellAt(table, "Birds at night", 2)).toHaveAttribute("aria-selected", "true");
+  });
+
   it("is edited from the keyboard, and undo puts back what was there", async () => {
     const { backend, user } = setUp();
     const table = await grid();

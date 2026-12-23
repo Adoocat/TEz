@@ -76,7 +76,9 @@ test("search → screening → reading → matrix in one session", async ({ page
     buffer: Buffer.from(ris, "utf8"),
   });
   await expect(dialog.getByText(/3 entries/)).toBeVisible();
-  await dialog.getByLabel("Database", { exact: true }).selectOption("Scopus");
+  // One field answers to "Database" (Task 58: the method field took the name in too).
+  await expect(dialog.getByLabel("Database")).toHaveCount(1);
+  await dialog.getByLabel("Database").selectOption("Scopus");
   await dialog.getByLabel("Query used").fill("birds AND nesting");
   await dialog.getByRole("button", { name: "Import 3 records" }).click();
   await expect(dialog.getByText(/3 records imported/)).toBeVisible();
@@ -182,4 +184,14 @@ test("search → screening → reading → matrix in one session", async ({ page
   expect(titleAbstract.counts).toMatchObject({ total: 3, include: 2, exclude: 1 });
   const fullText = await api<Queue>(request, "get", `/reviews/${reviewId}/screening/full_text`);
   expect(fullText.counts).toMatchObject({ total: 2, include: 2 });
+
+  // 8. The review panel scrolls in its own area; the page itself does not (Task 58: hidden
+  // text in the long panel stretched the page, and a second scrollbar came up).
+  await page.evaluate(() => {
+    window.location.hash = "/review";
+  });
+  await expect(page.getByRole("heading", { name: "Research questions" })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+  ).toBeLessThanOrEqual(0);
 });

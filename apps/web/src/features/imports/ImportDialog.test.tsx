@@ -99,7 +99,7 @@ describe("importing an exported file", () => {
     await within(dialog).findByText(/3 entries/);
 
     await user.selectOptions(
-      within(dialog).getByLabelText("Found through"),
+      within(dialog).getByRole("combobox", { name: "Found through" }),
       "Organisation (other methods)",
     );
     await user.selectOptions(within(dialog).getByLabelText("Database"), "Other…");

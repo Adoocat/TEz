@@ -422,7 +422,7 @@ Dec 23, 2026 · Onaylandı. Kapsam: kritik yol (arama → eleme → okuma → ma
 
 ### 0. Aşama 3 denemesi
 
-- [ ] **58 · Aşama 3 elle denemesi:** masaüstü (Tauri, WebView2) uygulamasında ve gerçek bir yerel GROBID ile okuma → not → matris → galeri akışı denenir. Bulunan kusurlar düzeltilir, README ekran görüntüleri demo incelemesinden yenilenir. *Kabul:* deneme notu ve düzeltilen kusurlar `docs/progress.md`'de; kalan kusurlar "Sonraya"da. GROBID'in kaydedilmiş gerçek yanıtı test verisine eklenir.
+- [x] **58 · Aşama 3 elle denemesi:** masaüstü (Tauri, WebView2) uygulamasında ve gerçek bir yerel GROBID ile okuma → not → matris → galeri akışı denenir. Bulunan kusurlar düzeltilir, README ekran görüntüleri demo incelemesinden yenilenir. *Kabul:* deneme notu ve düzeltilen kusurlar `docs/progress.md`'de; kalan kusurlar "Sonraya"da. GROBID'in kaydedilmiş gerçek yanıtı test verisine eklenir.
 
 ### A. Atıf ağı
 

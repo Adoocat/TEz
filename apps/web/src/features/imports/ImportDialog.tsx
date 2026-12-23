@@ -243,23 +243,24 @@ function ImportWizard({
                 )}
                 {!savedSearch && (
                   <>
-                    <label className="contents">
-                      <span className="text-meta text-fg-muted">{t("imports.method.label")}</span>
-                      <select
-                        className="h-8 rounded-md border border-line-strong bg-raised px-2 text-ui text-fg"
-                        value={method}
-                        onChange={(event) => {
-                          const next = importMethods.find((m) => m === event.target.value);
-                          if (next) setMethod(next);
-                        }}
-                      >
-                        {importMethods.map((m) => (
-                          <option key={m} value={m}>
-                            {t(`imports.method.${m}`)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    {/* Not inside a <label>: its text would take in the options ("Database
+                        search"), and the field would answer to the name "Database" too. */}
+                    <span className="text-meta text-fg-muted">{t("imports.method.label")}</span>
+                    <select
+                      aria-label={t("imports.method.label")}
+                      className="h-8 rounded-md border border-line-strong bg-raised px-2 text-ui text-fg"
+                      value={method}
+                      onChange={(event) => {
+                        const next = importMethods.find((m) => m === event.target.value);
+                        if (next) setMethod(next);
+                      }}
+                    >
+                      {importMethods.map((m) => (
+                        <option key={m} value={m}>
+                          {t(`imports.method.${m}`)}
+                        </option>
+                      ))}
+                    </select>
                     <span className="text-meta text-fg-muted">{t("imports.database")}</span>
                     <div className="flex gap-2">
                       <select

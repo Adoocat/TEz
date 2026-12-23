@@ -115,6 +115,18 @@ describe("shell", () => {
     expect(saved.state).toEqual({ inspectorOpen: false, sidebarOpen: true });
   });
 
+  it("leaves out the side panels on a screen that has none of its own", async () => {
+    localStorage.setItem("tez.language", "tr");
+    window.location.hash = "#/jobs";
+    const backend = fakeBackend({ language: "tr" });
+    render(<App platform={readyPlatform} fetch={backend.fetch} />);
+
+    expect(await screen.findByRole("navigation", { name: "Ana gezinme" })).toBeInTheDocument();
+    // An empty sidebar and inspector would only narrow the screen (Task 58 trial).
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    window.location.hash = "";
+  });
+
   it("shows job progress from the event stream in the status bar", async () => {
     localStorage.setItem("tez.language", "tr");
     const backend = fakeBackend({ language: "tr" });

@@ -21,9 +21,7 @@
     "toggleSidebar": "Toggle sidebar",
     "toggleInspector": "Toggle inspector",
     "toggleTheme": "Switch theme",
-    "sidebarPlaceholder": "This section's sidebar will be here.",
-    "inspectorTitle": "Inspector",
-    "inspectorEmpty": "Select an item to see its details."
+    "inspectorTitle": "Inspector"
   },
   "status": {
     "jobsRunning_one": "{{count}} job running",
