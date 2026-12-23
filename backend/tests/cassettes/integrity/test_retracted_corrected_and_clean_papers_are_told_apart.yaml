@@ -1,0 +1,199 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.crossref.org
+    method: GET
+    uri: https://api.crossref.org/works?filter=doi%3A10.1177%2F1758835919874651%2Cdoi%3A10.1371%2Fjournal.pone.0161231%2Cdoi%3A10.1038%2Fnature14539&rows=3&select=DOI%2Cupdated-by
+  response:
+    body:
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":3,"items":[{"DOI":"10.1371\/journal.pone.0161231","updated-by":[{"DOI":"10.1371\/journal.pone.0301214","type":"correction","label":"Correction","source":"publisher","updated":{"date-parts":[[2024,3,21]],"date-time":"2024-03-21T00:00:00Z","timestamp":1710979200000}}]},{"DOI":"10.1177\/1758835919874651","updated-by":[{"DOI":"10.1177\/17588359211061903","type":"retraction","label":"Retraction","source":"retraction-watch","updated":{"date-parts":[[2021,12,15]],"date-time":"2021-12-15T00:00:00Z","timestamp":1639526400000},"record-id":"34999"},{"DOI":"10.1177\/17588359211061903","type":"retraction","label":"Retraction","source":"publisher","updated":{"date-parts":[[2021,12,15]],"date-time":"2021-12-15T00:00:00Z","timestamp":1639526400000}}]},{"DOI":"10.1038\/nature14539"}],"items-per-page":3,"query":{"start-index":0,"search-terms":null}}}'
+    headers:
+      access-control-allow-headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - Link
+      connection:
+      - keep-alive
+      content-length:
+      - '951'
+      content-type:
+      - application/json
+      date:
+      - Wed, 23 Dec 2026 19:05:42 GMT
+      permissions-policy:
+      - interest-cohort=()
+      server:
+      - Jetty(9.4.40.v20210413)
+      strict-transport-security:
+      - max-age=31536000;
+      vary:
+      - Accept-Encoding
+      x-api-pool:
+      - public-array
+      x-concurrency-limit:
+      - '1'
+      x-rate-limit-interval:
+      - 1s
+      x-rate-limit-limit:
+      - '1'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.crossref.org
+    method: GET
+    uri: https://api.crossref.org/works?filter=doi%3A10.1177%2F17588359211061903%2Cdoi%3A10.1371%2Fjournal.pone.0301214&rows=2&select=DOI%2Ctitle%2Cissued
+  response:
+    body:
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":2,"items":[{"DOI":"10.1371\/journal.pone.0301214","title":["Correction:
+        Virus-Like Nanoparticle Vaccine Confers Protection against Toxoplasma gondii"],"issued":{"date-parts":[[2024,3,21]]}},{"DOI":"10.1177\/17588359211061903","title":["Retraction
+        notice: Downregulation of long noncoding RNA LINC01419 inhibits cell migration,
+        invasion, and tumor growth and promotes autophagy via inactivation of the
+        PI3K\/Akt1\/mTOR pathway in gastric cancer."],"issued":{"date-parts":[[2021,1]]}}],"items-per-page":2,"query":{"start-index":0,"search-terms":null}}}'
+    headers:
+      access-control-allow-headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - Link
+      connection:
+      - keep-alive
+      content-type:
+      - application/json
+      date:
+      - Wed, 23 Dec 2026 19:05:46 GMT
+      permissions-policy:
+      - interest-cohort=()
+      server:
+      - Jetty(9.4.40.v20210413)
+      strict-transport-security:
+      - max-age=31536000;
+      transfer-encoding:
+      - chunked
+      x-api-pool:
+      - public-array
+      x-concurrency-limit:
+      - '1'
+      x-rate-limit-interval:
+      - 1s
+      x-rate-limit-limit:
+      - '1'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.openalex.org
+    method: GET
+    uri: https://api.openalex.org/works?filter=doi%3A10.1177%2F1758835919874651%7C10.1371%2Fjournal.pone.0161231%7C10.1038%2Fnature14539&per-page=3&select=doi%2Cis_retracted
+  response:
+    body:
+      string: '{"meta": {"notice": "No API key, so this request shares one free daily
+        budget ($0.10) with everyone on your network''s IP address. Get a free key
+        with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY
+        to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys
+        with {\"email\": \"<your user''s email>\"}; we email them a link, and the
+        key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+        "count": 3, "db_response_time_ms": 22, "page": 1, "per_page": 3, "groups_count":
+        null, "x_query": {"oql": "get works where DOI is (10.1038/nature14539 or 10.1177/1758835919874651
+        or 10.1371/journal.pone.0161231)", "x_new_oql": "get works where DOI is (10.1038/nature14539
+        or 10.1177/1758835919874651 or 10.1371/journal.pone.0161231)", "oqo": {"get_rows":
+        "works", "filter_rows": [{"join": "or", "filters": [{"column_id": "doi", "value":
+        "10.1038/nature14539"}, {"column_id": "doi", "value": "10.1177/1758835919874651"},
+        {"column_id": "doi", "value": "10.1371/journal.pone.0161231"}]}]}, "url":
+        "/works?filter=doi:10.1038%2Fnature14539|10.1177%2F1758835919874651|10.1371%2Fjournal.pone.0161231&per_page=3",
+        "order": "most cited (age-adjusted) first", "order_default": true}, "cost_usd":
+        0.0001}, "results": [{"doi": "https://doi.org/10.1038/nature14539", "is_retracted":
+        false}, {"doi": "https://doi.org/10.1177/1758835919874651", "is_retracted":
+        true}, {"doi": "https://doi.org/10.1371/journal.pone.0161231", "is_retracted":
+        false}], "group_by": []}'
+    headers:
+      access-control-allow-headers:
+      - Accept, Accept-Language, Accept-Encoding, Authorization, Content-Type, X-OpenAlex-UI,
+        X-Impersonate-User
+      access-control-allow-methods:
+      - GET, HEAD, POST, PATCH, DELETE, OPTIONS
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - Cache-Control, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Onetime-Remaining,
+        X-RateLimit-Credits-Used, X-RateLimit-Credits-Required, X-RateLimit-Reset,
+        X-RateLimit-Limit-USD, X-RateLimit-Remaining-USD, X-RateLimit-Prepaid-Remaining-USD,
+        X-RateLimit-Cost-USD, X-RateLimit-Cost-Required-USD, Retry-After, Location,
+        Content-Disposition, X-OpenAlex-UI-Token
+      cf-cache-status:
+      - DYNAMIC
+      cf-ray:
+      - a6e9a3c07f4ba997-LCA
+      connection:
+      - keep-alive
+      content-length:
+      - '1540'
+      content-type:
+      - application/json
+      date:
+      - Wed, 23 Dec 2026 19:05:46 GMT
+      nel:
+      - '{"report_to":"heroku-nel","response_headers":["Via"],"max_age":3600,"success_fraction":0.01,"failure_fraction":0.1}'
+      report-to:
+      - '{"group":"heroku-nel","endpoints":[{"url":"https://nel.heroku.com/reports?s=qXxLFXKVn%2F9KYvS%2FNVRsI%2BeS%2FNfg4lkhpS9Ik%2FJKZRQ%3D\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\u0026ts=1798052746"}],"max_age":3600}'
+      reporting-endpoints:
+      - heroku-nel="https://nel.heroku.com/reports?s=qXxLFXKVn%2F9KYvS%2FNVRsI%2BeS%2FNfg4lkhpS9Ik%2FJKZRQ%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798052746"
+      server:
+      - cloudflare
+      transfer-encoding:
+      - chunked
+      via:
+      - 2.0 heroku-router
+      x-ratelimit-cost-usd:
+      - '0.0001'
+      x-ratelimit-credits-used:
+      - '1'
+      x-ratelimit-limit:
+      - '1000'
+      x-ratelimit-limit-usd:
+      - '0.1'
+      x-ratelimit-onetime-remaining:
+      - '0'
+      x-ratelimit-prepaid-remaining-usd:
+      - '0'
+      x-ratelimit-remaining:
+      - '998'
+      x-ratelimit-remaining-usd:
+      - '0.0998'
+      x-ratelimit-reset:
+      - '59054'
+    status:
+      code: 200
+      message: OK
+version: 1

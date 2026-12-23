@@ -23,7 +23,8 @@
         "pnpm --filter @tez/web dev"
       ],
       "env": {
-        "TEZ_DEV_LIBRARY": "backend/.dev/Demo Library"
+        "TEZ_DEV_LIBRARY": "backend/.dev/Demo Library",
+        "TEZ_CHECK_RETRACTIONS": "false"
       },
       "port": 1420
     }

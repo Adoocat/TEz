@@ -12,6 +12,7 @@ type CollectionView = components["schemas"]["CollectionView"];
 type ExternalSearchView = components["schemas"]["ExternalSearchView"];
 type TagView = components["schemas"]["TagView"];
 type LibraryPaperRow = components["schemas"]["LibraryPaperRow"];
+type IntegrityReport = components["schemas"]["IntegrityReport"];
 type FulltextPaper = components["schemas"]["FulltextPaper"];
 type PaperDetail = components["schemas"]["PaperDetail"];
 type AttachmentView = components["schemas"]["AttachmentView"];
@@ -104,6 +105,9 @@ export interface FakeBackend {
   smartPapers: Record<string, string[]>;
   /** What GET /citations/papers/{id} answers (Task 61); nothing found when missing. */
   paperCitations: Record<string, PaperCitations>;
+  /** What GET /integrity answers (Task 64), by review id ("" for the library). */
+  integrity: Record<string, IntegrityReport>;
+  integrityChecks: number;
   /** What the next POST /pdfs answers, in order; "added" when empty. */
   pdfReplies: (
     | { status: "added" | "duplicate" }
@@ -156,6 +160,8 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
     smartCollections: [],
     smartPapers: {},
     paperCitations: {},
+    integrity: {},
+    integrityChecks: 0,
     notes: [],
     noteFailures: [],
     suggestions: [],
@@ -472,6 +478,14 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
         return json(
           backend.paperCitations[citationsOf] ?? { references: [], cited_by: [], errors: [] },
         );
+      }
+      if (path === "/integrity" && request.method === "GET") {
+        const review = new URL(request.url, "http://test").searchParams.get("review_id") ?? "";
+        return json(backend.integrity[review] ?? { last_checked_at: null, papers: [] });
+      }
+      if (path === "/integrity/check" && request.method === "POST") {
+        backend.integrityChecks += 1;
+        return json({ job_id: "job-integrity" }, 202);
       }
       const structureOf = /^\/attachments\/([^/]+)\/structure$/.exec(path)?.[1];
       if (structureOf && request.method === "POST") {

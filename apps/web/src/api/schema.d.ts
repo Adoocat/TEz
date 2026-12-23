@@ -2242,6 +2242,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integrity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Integrity Report
+         * @description Library papers flagged as retracted, of concern or corrected (Task 64).
+         */
+        get: operations["integrity_report_integrity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integrity/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Check
+         * @description Check every library paper with a DOI again, in the worker.
+         */
+        post: operations["start_check_integrity_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/secrets": {
         parameters: {
             query?: never;
@@ -2666,6 +2706,11 @@ export interface components {
             changed: number;
             /** Unchanged */
             unchanged: number;
+        };
+        /** CheckStarted */
+        CheckStarted: {
+            /** Job Id */
+            job_id: string;
         };
         /**
          * ChosenDecision
@@ -3272,6 +3317,23 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * FlaggedPaper
+         * @description A library paper retracted, under an expression of concern, or corrected.
+         */
+        FlaggedPaper: {
+            /** Paper Id */
+            paper_id: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+            /** Doi */
+            doi: string | null;
+            retraction_status: components["schemas"]["RetractionStatus"];
+            /** Notices */
+            notices: components["schemas"]["NoticeView"][];
+        };
         /** FulltextPage */
         FulltextPage: {
             /** Attachment Id */
@@ -3590,6 +3652,13 @@ export interface components {
          * @enum {string}
          */
         InitiatedVia: "gui" | "cli";
+        /** IntegrityReport */
+        IntegrityReport: {
+            /** Last Checked At */
+            last_checked_at: string | null;
+            /** Papers */
+            papers: components["schemas"]["FlaggedPaper"][];
+        };
         /**
          * IssueCode
          * @description Why an entry was skipped. The frontend turns each into a translated sentence.
@@ -3902,6 +3971,18 @@ export interface components {
             body: string;
             /** Links */
             links: components["schemas"]["NoteLinkView"][];
+        };
+        /** NoticeView */
+        NoticeView: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "retraction" | "correction";
+            /** Doi */
+            doi: string | null;
+            /** Title */
+            title: string;
         };
         /** OpenAccessQueued */
         OpenAccessQueued: {
@@ -13818,6 +13899,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaperCitations"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    integrity_report_integrity_get: {
+        parameters: {
+            query?: {
+                review_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityReport"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_check_integrity_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckStarted"];
                 };
             };
             /** @description Missing or invalid token */

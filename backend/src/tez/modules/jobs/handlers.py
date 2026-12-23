@@ -9,6 +9,7 @@ from tez.modules.citations.queue import REFRESH_JOB
 from tez.modules.citations.service import refresh_job
 from tez.modules.files.open_access import FETCH_JOB, fetch_open_access
 from tez.modules.files.service import EXTRACT_JOB, INSPECT_JOB, inspect_attachment
+from tez.modules.integrity.service import CHECK_JOB, check_job
 from tez.modules.jobs.registry import JobContext, Registry
 from tez.modules.snowballing.service import SNOWBALL_JOB, snowball_job
 from tez.modules.structure.service import READ_JOB, read_structure
@@ -21,6 +22,7 @@ registry.handler(BACKUP_JOB)(backup_job)
 registry.handler(SNOWBALL_JOB)(snowball_job)
 registry.handler(READ_JOB)(read_structure)
 registry.handler(REFRESH_JOB)(refresh_job)
+registry.handler(CHECK_JOB)(check_job)
 
 
 @registry.handler("diagnostics.sleep")

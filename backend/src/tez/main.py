@@ -25,6 +25,8 @@ from tez.modules.files.router import router as files_router
 from tez.modules.fulltext.router import router as fulltext_router
 from tez.modules.greylit.router import router as greylit_router
 from tez.modules.importers.router import router as imports_router
+from tez.modules.integrity import service as integrity_service
+from tez.modules.integrity.router import router as integrity_router
 from tez.modules.jobs.router import router as jobs_router
 from tez.modules.jobs.supervisor import WorkerSupervisor
 from tez.modules.library.router import router as library_router
@@ -76,6 +78,9 @@ def create_app(
         if library is not None and start_worker:
             app.state.worker = WorkerSupervisor(library.path)
             app.state.worker.start()
+            # The weekly retraction check (Task 64): due papers are checked once the app opens.
+            if settings.check_retractions:
+                integrity_service.weekly(library.db)
         try:
             yield
         finally:
@@ -121,6 +126,7 @@ def create_app(
     app.include_router(greylit_router, dependencies=secured, responses=needs_library)
     app.include_router(prisma_router, dependencies=secured, responses=needs_library)
     app.include_router(citations_router, dependencies=secured, responses=needs_library)
+    app.include_router(integrity_router, dependencies=secured, responses=needs_library)
     app.include_router(
         secrets_router,
         dependencies=secured,

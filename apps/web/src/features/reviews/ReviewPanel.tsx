@@ -17,6 +17,7 @@ import { usePrismaCounts } from "@/features/prisma/api";
 import { PrismaSummary } from "@/features/prisma/PrismaPage";
 import { MatrixStageCard } from "@/features/matrix/MatrixStage";
 import { QualityStageCard, QualityToggle } from "@/features/quality/QualityStage";
+import { RetractedIncludedWarning } from "@/features/integrity/IntegrityChecks";
 import { SnowballPanel } from "@/features/snowballing/SnowballPanel";
 
 import { CriteriaPanel } from "./CriteriaPanel";
@@ -60,6 +61,7 @@ function Panel({ review }: { review: ReviewView }) {
           <span className="flex-1" />
           <DeleteReviewButton review={review} />
         </div>
+        <RetractedIncludedWarning reviewId={review.id} />
         {review.protocol && (
           <p className="max-w-prose text-ui whitespace-pre-line text-fg-muted">{review.protocol}</p>
         )}
