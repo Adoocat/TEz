@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 
 import pytest
@@ -6,6 +7,10 @@ from fastapi.testclient import TestClient
 
 from tez.core.config import Settings
 from tez.main import create_app
+
+# Tests never reach the network: papers kept in the library queue no citation look-up, which a
+# test running the worker would otherwise send to OpenAlex (Task 59). Tests of it turn it on.
+os.environ["TEZ_FOLLOW_CITATIONS"] = "false"
 
 TOKEN = "test-token-0123456789"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}

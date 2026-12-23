@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 
 from tez.core.db import Database, utcnow
 from tez.core.errors import ErrorCode, TezError
+from tez.modules.citations import edges as citation_edges
+from tez.modules.citations.models import EdgeSource
 from tez.modules.files import service as files_service
 from tez.modules.jobs import service as jobs_service
 from tez.modules.jobs.registry import JobContext
@@ -153,6 +155,47 @@ def _store(session: Session, attachment_id: str, found: tei.Structure) -> None:
             )
         )
     session.flush()
+    sync_edges(session, files_service.file_facts(session, attachment_id).paper_id)
+
+
+def sync_edges(session: Session, paper_id: str) -> None:
+    """The paper's GROBID citation edges: the library papers its read PDFs' references are."""
+    attachments = [a.id for a in files_service.attachments_in(session, paper_id)]
+    cited = session.scalars(
+        select(ReferenceEntry.matched_paper_id).where(
+            ReferenceEntry.attachment_id.in_(attachments),
+            ReferenceEntry.matched_paper_id.is_not(None),
+        )
+    )
+    citation_edges.set_cited(session, paper_id, EdgeSource.GROBID, [p for p in cited if p])
+
+
+def rematch_references(session: Session) -> int:
+    """Match references no library paper matched yet: papers added since may be them.
+
+    Returns how many found a paper; the citing papers' GROBID edges follow.
+    """
+    papers = PaperService(session)
+    found = 0
+    citing: set[str] = set()
+    unmatched = session.scalars(
+        select(ReferenceEntry).where(ReferenceEntry.matched_paper_id.is_(None))
+    ).all()
+    for entry in unmatched:
+        parsed = entry.parsed_json
+        doi, title = parsed.get("doi"), parsed.get("title")
+        matched = papers.match(
+            doi if isinstance(doi, str) else None, title if isinstance(title, str) else None
+        )
+        if matched is None:
+            continue
+        entry.matched_paper_id, entry.match_score = matched
+        citing.add(files_service.file_facts(session, entry.attachment_id).paper_id)
+        found += 1
+    session.flush()
+    for paper_id in citing:
+        sync_edges(session, paper_id)
+    return found
 
 
 def read_structure(payload: dict[str, object], ctx: JobContext) -> None:

@@ -18,6 +18,7 @@ from tez.modules.anchors.router import router as anchors_router
 from tez.modules.annotations.router import router as annotations_router
 from tez.modules.assets.router import router as assets_router
 from tez.modules.backup.router import router as backup_router
+from tez.modules.citations.router import router as citations_router
 from tez.modules.dual_screening.router import router as dual_screening_router
 from tez.modules.export.router import router as export_router
 from tez.modules.files.router import router as files_router
@@ -119,6 +120,7 @@ def create_app(
     app.include_router(structure_router, dependencies=secured, responses=needs_library)
     app.include_router(greylit_router, dependencies=secured, responses=needs_library)
     app.include_router(prisma_router, dependencies=secured, responses=needs_library)
+    app.include_router(citations_router, dependencies=secured, responses=needs_library)
     app.include_router(
         secrets_router,
         dependencies=secured,

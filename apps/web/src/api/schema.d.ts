@@ -2123,6 +2123,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/citations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Edges
+         * @description Citation edges inside the library, or those to and from one paper.
+         */
+        get: operations["list_edges_citations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/citations/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Look up every library paper's citations again, in the worker.
+         */
+        post: operations["refresh_citations_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/secrets": {
         parameters: {
             query?: never;
@@ -2554,6 +2594,18 @@ export interface components {
          * @enum {string}
          */
         ChosenDecision: "include" | "exclude" | "maybe" | "not_retrieved";
+        /**
+         * CitationEdgeView
+         * @description One library paper citing another, and the sources that say so.
+         */
+        CitationEdgeView: {
+            /** Citing Paper Id */
+            citing_paper_id: string;
+            /** Cited Paper Id */
+            cited_paper_id: string;
+            /** Sources */
+            sources: components["schemas"]["EdgeSource"][];
+        };
         /** CollectionCreate */
         CollectionCreate: {
             /** Name */
@@ -2856,6 +2908,12 @@ export interface components {
          * @enum {string}
          */
         "Direction-Output": "backward" | "forward";
+        /**
+         * EdgeSource
+         * @description Where an edge came from: a web source's reference list or GROBID's reading of the PDF.
+         * @enum {string}
+         */
+        EdgeSource: "openalex" | "semantic_scholar" | "grobid";
         /** ErrorDetail */
         ErrorDetail: {
             /**
@@ -4175,6 +4233,11 @@ export interface components {
             page: number | null;
             /** Matched Paper Id */
             matched_paper_id: string | null;
+        };
+        /** RefreshStarted */
+        RefreshStarted: {
+            /** Job Id */
+            job_id: string;
         };
         /** RelatedPaper */
         RelatedPaper: {
@@ -13077,6 +13140,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PrismaLabels"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_edges_citations_get: {
+        parameters: {
+            query?: {
+                paper_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitationEdgeView"][];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refresh_citations_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshStarted"];
                 };
             };
             /** @description Missing or invalid token */

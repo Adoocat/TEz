@@ -5,6 +5,8 @@ from typing import Any
 
 from tez.modules.anchors.service import read_text
 from tez.modules.backup.service import BACKUP_JOB, backup_job
+from tez.modules.citations.queue import REFRESH_JOB
+from tez.modules.citations.service import refresh_job
 from tez.modules.files.open_access import FETCH_JOB, fetch_open_access
 from tez.modules.files.service import EXTRACT_JOB, INSPECT_JOB, inspect_attachment
 from tez.modules.jobs.registry import JobContext, Registry
@@ -18,6 +20,7 @@ registry.handler(FETCH_JOB)(fetch_open_access)
 registry.handler(BACKUP_JOB)(backup_job)
 registry.handler(SNOWBALL_JOB)(snowball_job)
 registry.handler(READ_JOB)(read_structure)
+registry.handler(REFRESH_JOB)(refresh_job)
 
 
 @registry.handler("diagnostics.sleep")

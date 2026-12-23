@@ -80,6 +80,8 @@ export default async function globalSetup() {
         ...process.env,
         TEZ_CORS_ORIGINS: JSON.stringify([WEB_ORIGIN]),
         TEZ_LOG_FORMAT: "console",
+        // Papers kept in the library would look up their citations on the web (Task 59).
+        TEZ_FOLLOW_CITATIONS: "false",
       },
     },
   );

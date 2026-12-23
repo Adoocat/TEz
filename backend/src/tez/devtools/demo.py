@@ -10,6 +10,7 @@ same library. Titles, names and DOIs are fictional (DOIs use the 10.5555 test pr
 """
 
 import argparse
+import os
 import random
 import sys
 from pathlib import Path
@@ -121,6 +122,8 @@ _TAGS = [
 
 
 def make_library(path: Path, papers: int, *, seed: int = 2026, review: bool = False) -> None:
+    # Made-up papers have made-up DOIs: queue no citation look-up for them (Task 59).
+    os.environ["TEZ_FOLLOW_CITATIONS"] = "false"
     rng = random.Random(seed)
     library = open_library(path, create=True)
     try:

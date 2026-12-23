@@ -1,0 +1,215 @@
+"""Task 59: citation edges inside the library, from OpenAlex, Semantic Scholar and GROBID.
+
+Acceptance: the same edge from three sources is one row listing them; a citation leaving the
+library is not stored; tests use recorded answers (here fakes; `providers/test_citation_edges`
+replays real ones) and never reach the network.
+"""
+
+import asyncio
+from collections.abc import Iterator, Mapping
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from tests.conftest import AUTH, TOKEN
+from tez.core.config import Settings
+from tez.core.errors import ErrorCode, TezError
+from tez.main import create_app
+from tez.modules.citations import edges, service
+from tez.modules.citations.models import CitationCheck, EdgeSource
+from tez.modules.citations.queue import REFRESH_JOB
+from tez.modules.jobs.models import ProcessingJob
+from tez.modules.library.models import IdentifierScheme
+from tez.modules.library.paper_service import PaperService
+from tez.modules.library.repository import LibraryRepository
+from tez.modules.library.service import Library, open_library
+from tez.modules.search.providers.base import DEFAULT_LIMIT, OnWait, ProviderResult
+from tez.modules.search.schemas import NormalizedRecord
+from tez.modules.settings.secrets import MemorySecretStore
+from tez.modules.snowballing.sources import CitationSource, Direction, Seed
+
+
+def doi_of(title: str) -> str:
+    return f"10.5555/{title.lower().replace(' ', '-')}"
+
+
+class FakeSource:
+    """Answers from a table: (title of the paper asked about, direction) -> titles."""
+
+    def __init__(
+        self,
+        name: str,
+        answers: Mapping[tuple[str, Direction], list[str]],
+        error: TezError | None = None,
+    ) -> None:
+        self.name = name
+        self.answers = answers
+        self.error = error
+        self.asked: list[tuple[str, Direction]] = []
+
+    async def citations(
+        self,
+        seed: Seed,
+        direction: Direction,
+        *,
+        limit: int = DEFAULT_LIMIT,
+        on_wait: OnWait | None = None,
+    ) -> ProviderResult:
+        title = seed.identifiers[IdentifierScheme.DOI].removeprefix("10.5555/").replace("-", " ")
+        self.asked.append((title, direction))
+        if self.error is not None:
+            return ProviderResult(self.name, "", error=self.error)
+        records = tuple(
+            NormalizedRecord(title=t, identifiers={IdentifierScheme.DOI: doi_of(t)})
+            for t in self.answers.get((title, direction), [])
+        )
+        return ProviderResult(self.name, f"{direction}:{title}", records=records)
+
+
+@pytest.fixture
+def library(tmp_path: Path) -> Iterator[Library]:
+    opened = open_library(tmp_path / "lib", create=True)
+    yield opened
+    opened.close()
+
+
+def paper(library: Library, title: str, *, keep: bool = True) -> str:
+    """A paper; `keep=False` leaves it outside the library, as a search result not kept."""
+    with library.db.write_session() as session:
+        made = LibraryRepository(session).add_paper(
+            title, identifiers=[(IdentifierScheme.DOI, doi_of(title))]
+        )
+        if keep:
+            PaperService(session).keep([made.id])
+        return made.id
+
+
+def refresh(library: Library, *sources: FakeSource, everything: bool = False) -> None:
+    by_name: dict[str, CitationSource] = {s.name: s for s in sources}
+    asyncio.run(service.refresh(library.db, by_name, everything=everything))
+
+
+def edge_set(library: Library) -> dict[tuple[str, str], list[str]]:
+    return {
+        (e.citing_paper_id, e.cited_paper_id): [s.value for s in e.sources]
+        for e in service.edge_list(library.db)
+    }
+
+
+def test_the_same_edge_from_three_sources_is_one_row_listing_them(library: Library) -> None:
+    citing, cited = paper(library, "storks"), paper(library, "herons")
+    outside = paper(library, "cranes", keep=False)
+    openalex = FakeSource(
+        "openalex", {("storks", Direction.BACKWARD): ["herons", "cranes", "never seen"]}
+    )
+    s2 = FakeSource("semantic_scholar", {("storks", Direction.BACKWARD): ["herons"]})
+    with library.db.write_session() as session:  # what GROBID read in the PDF
+        edges.set_cited(session, citing, EdgeSource.GROBID, [cited, outside])
+
+    refresh(library, openalex, s2)
+
+    assert edge_set(library) == {(citing, cited): ["grobid", "openalex", "semantic_scholar"]}
+    assert service.edge_list(library.db, outside) == []
+
+
+def test_a_paper_added_later_is_linked_both_ways(library: Library) -> None:
+    storks, herons = paper(library, "storks"), paper(library, "herons")
+    source = FakeSource(
+        "openalex",
+        {
+            ("storks", Direction.BACKWARD): ["herons", "egrets"],
+            ("egrets", Direction.BACKWARD): ["storks"],
+            ("egrets", Direction.FORWARD): ["storks", "herons"],
+        },
+    )
+    refresh(library, source)
+    assert edge_set(library) == {(storks, herons): ["openalex"]}
+    assert ("storks", Direction.FORWARD) not in source.asked  # nobody was looked up before
+
+    source.asked.clear()
+    egrets = paper(library, "egrets")
+    refresh(library, source)
+
+    # Only the new paper is asked about, both ways: the others' lists were read without it.
+    assert source.asked == [("egrets", Direction.BACKWARD), ("egrets", Direction.FORWARD)]
+    assert edge_set(library) == {
+        (storks, herons): ["openalex"],
+        (egrets, storks): ["openalex"],
+        (storks, egrets): ["openalex"],
+        (herons, egrets): ["openalex"],
+    }
+
+
+def test_a_source_taking_back_a_reference_removes_only_its_word(library: Library) -> None:
+    storks, herons = paper(library, "storks"), paper(library, "herons")
+    answers = {("storks", Direction.BACKWARD): ["herons"]}
+    openalex, s2 = FakeSource("openalex", answers), FakeSource("semantic_scholar", answers)
+    refresh(library, openalex, s2)
+    assert edge_set(library) == {(storks, herons): ["openalex", "semantic_scholar"]}
+
+    refresh(library, FakeSource("openalex", {}), s2, everything=True)
+    assert edge_set(library) == {(storks, herons): ["semantic_scholar"]}
+
+    refresh(library, FakeSource("semantic_scholar", {}), everything=True)
+    assert edge_set(library) == {}
+
+
+def test_a_failed_look_up_is_recorded_and_changes_nothing(library: Library) -> None:
+    storks, herons = paper(library, "storks"), paper(library, "herons")
+    refresh(library, FakeSource("openalex", {("storks", Direction.BACKWARD): ["herons"]}))
+
+    down = TezError(ErrorCode.SOURCE_UNAVAILABLE, {"source": "openalex"})
+    refresh(library, FakeSource("openalex", {}, error=down), everything=True)
+
+    assert edge_set(library) == {(storks, herons): ["openalex"]}
+    with library.db.session() as session:
+        errors = {c.paper_id: c.error for c in session.scalars(select(CitationCheck))}
+    assert errors == {storks: "source.unavailable", herons: "source.unavailable"}
+
+
+def test_a_paper_without_identifiers_is_recorded_not_asked(library: Library) -> None:
+    with library.db.write_session() as session:
+        bare = LibraryRepository(session).add_paper("A paper known by its title only")
+        PaperService(session).keep([bare.id])
+    source = FakeSource("openalex", {})
+
+    refresh(library, source)
+
+    with library.db.session() as session:
+        check = session.scalar(select(CitationCheck))
+    assert check is not None and check.error == ErrorCode.SNOWBALL_SEED_UNIDENTIFIED.value
+
+
+def test_adding_papers_queues_one_look_up(
+    library: Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("TEZ_FOLLOW_CITATIONS", "true")
+    paper(library, "storks")
+    paper(library, "herons")
+    with library.db.write_session() as session:
+        PaperService(session).keep([paper(library, "egrets", keep=False)])
+
+    with library.db.session() as session:
+        jobs = session.scalars(select(ProcessingJob).where(ProcessingJob.type == REFRESH_JOB))
+        assert [job.payload_json for job in jobs] == [{"all": False}]
+
+
+def test_the_api_lists_edges_and_queues_a_full_refresh(library: Library) -> None:
+    storks, herons = paper(library, "storks"), paper(library, "herons")
+    paper(library, "cranes")
+    refresh(library, FakeSource("openalex", {("storks", Direction.BACKWARD): ["herons"]}))
+    app = create_app(
+        token=TOKEN, settings=Settings(), library=library, secret_store=MemorySecretStore()
+    )
+    with TestClient(app, headers=AUTH) as client:
+        listed = client.get("/citations")
+        one = client.get("/citations", params={"paper_id": herons})
+        queued = client.post("/citations/refresh")
+        again = client.post("/citations/refresh")
+
+    edge = {"citing_paper_id": storks, "cited_paper_id": herons, "sources": ["openalex"]}
+    assert listed.json() == [edge] and one.json() == [edge]
+    assert queued.status_code == 202
+    assert again.json()["job_id"] == queued.json()["job_id"]  # one at a time

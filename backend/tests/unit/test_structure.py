@@ -4,6 +4,7 @@ Acceptance: tests use a recorded response (no network); without GROBID nothing b
 answer below has the shape GROBID 0.8 gives with head and biblStruct coordinates.
 """
 
+import asyncio
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
@@ -18,6 +19,7 @@ from tests.pdfs import make_text_pdf
 from tez.core.config import Settings
 from tez.core.errors import ErrorCode, TezError
 from tez.main import create_app
+from tez.modules.citations import service as citations_service
 from tez.modules.jobs.handlers import registry
 from tez.modules.library.models import IdentifierScheme
 from tez.modules.library.paper_service import PaperService
@@ -202,6 +204,38 @@ def test_a_paper_is_read_and_its_references_matched(
     ok(client.post(f"/attachments/{attachment}/structure"), 202)
     run_jobs(library)
     assert len(ok(client.get(f"/attachments/{attachment}/structure"))["sections"]) == 6
+
+
+def test_references_read_become_citation_edges(
+    client: TestClient, library: Library, fake: Recorded
+) -> None:
+    # Task 59: a reference that is a library paper is an edge; one that is not, is not, until
+    # that paper is added and the citation look-up matches it again.
+    with library.db.write_session() as session:
+        cited = LibraryRepository(session).add_paper(
+            "White stork nesting on chimneys",
+            year=2019,
+            identifiers=[(IdentifierScheme.DOI, "10.5555/stork.2019.7")],
+        )
+        PaperService(session).keep([cited.id])
+    attachment = upload(client, library)
+    citing = ok(client.get(f"/attachments/{attachment}"))["paper_id"]
+    ok(client.patch("/settings", json={"grobid_url": "http://localhost:8070"}))
+    ok(client.post(f"/attachments/{attachment}/structure"), 202)
+    run_jobs(library)
+
+    edge = {"citing_paper_id": citing, "cited_paper_id": cited.id, "sources": ["grobid"]}
+    assert ok(client.get("/citations")) == [edge]
+
+    with library.db.write_session() as session:
+        later = LibraryRepository(session).add_paper("Kuşların göçü", year=2008)
+        PaperService(session).keep([later.id])
+    asyncio.run(citations_service.refresh(library.db, {}, everything=False))
+
+    later_edge = {**edge, "cited_paper_id": later.id}
+    assert ok(client.get("/citations", params={"paper_id": citing})) == sorted(
+        [edge, later_edge], key=lambda e: e["cited_paper_id"]
+    )
 
 
 def test_grobid_gone_is_recorded_not_raised(
