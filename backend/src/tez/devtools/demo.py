@@ -15,8 +15,11 @@ import random
 import sys
 from pathlib import Path
 
-from tez.core.db import Database
+from sqlalchemy.orm import Session
+
+from tez.core.db import Database, utcnow
 from tez.devtools.demo_review import make_review
+from tez.modules.citations.models import CitationCheck, CitationEdge, EdgeSource
 from tez.modules.library.models import IdentifierScheme, ReadingStatus, VenueType
 from tez.modules.library.paper_service import PaperService
 from tez.modules.library.repository import AuthorInput, LibraryRepository
@@ -139,6 +142,7 @@ def _fill(db: Database, count: int, rng: random.Random) -> None:
         service = PaperService(session)
         repository = LibraryRepository(session)
         ids: list[str] = []
+        topics: list[tuple[str, int]] = []
         for index in range(count):
             a, b = rng.sample(_SUBJECTS, 2)
             title = rng.choice(_FORMS).format(a=a, b=b)
@@ -167,7 +171,9 @@ def _fill(db: Database, count: int, rng: random.Random) -> None:
             )
             paper.reading_status = rng.choice(list(ReadingStatus))
             ids.append(paper.id)
+            topics.append((a, paper.year or 2015))
         service.keep(ids)
+        _cite(session, ids, topics, rng)
         for parent, children in _COLLECTIONS.items():
             top = repository.add_collection(parent)
             for paper_id in rng.sample(ids, min(len(ids), 400)):
@@ -180,6 +186,51 @@ def _fill(db: Database, count: int, rng: random.Random) -> None:
             tag = repository.add_tag(name, color=color)
             for paper_id in rng.sample(ids, min(len(ids), 150)):
                 repository.tag_paper(paper_id, tag.id)
+
+
+_MOST_CITED = 10
+_SOURCES = [
+    [EdgeSource.OPENALEX.value],
+    [EdgeSource.SEMANTIC_SCHOLAR.value],
+    [EdgeSource.OPENALEX.value, EdgeSource.SEMANTIC_SCHOLAR.value],
+]
+
+
+def _cite(
+    session: Session, ids: list[str], topics: list[tuple[str, int]], rng: random.Random
+) -> None:
+    """Citations among the made-up papers, for the citation graph (Task 60).
+
+    A paper cites up to ten papers no newer than itself, mostly on its first subject, and the
+    much cited ones more often: clusters by subject, a few papers at the centre. Each paper
+    counts as looked up, so the app never asks the web about made-up DOIs.
+    """
+    by_subject: dict[str, list[int]] = {}
+    for index, (subject, _) in enumerate(topics):
+        by_subject.setdefault(subject, []).append(index)
+    cited_by = [0] * len(ids)
+    for index, (subject, year) in enumerate(topics):
+        same = [i for i in by_subject[subject] if i != index and topics[i][1] <= year]
+        other = [i for i in rng.sample(range(len(ids)), min(len(ids), 40)) if i != index]
+        pool = same + [i for i in other if topics[i][1] <= year][:8]
+        if not pool:
+            continue
+        weights = [1 + cited_by[i] for i in pool]
+        chosen = set(rng.choices(pool, weights=weights, k=rng.randint(0, _MOST_CITED)))
+        for cited in sorted(chosen):
+            cited_by[cited] += 1
+            session.add(
+                CitationEdge(
+                    citing_paper_id=ids[index],
+                    cited_paper_id=ids[cited],
+                    sources=rng.choice(_SOURCES),
+                )
+            )
+    now = utcnow()
+    for paper_id in ids:
+        for source in (EdgeSource.OPENALEX, EdgeSource.SEMANTIC_SCHOLAR):
+            session.add(CitationCheck(paper_id=paper_id, source=source.value, checked_at=now))
+    session.flush()
 
 
 def main(argv: list[str] | None = None) -> int:

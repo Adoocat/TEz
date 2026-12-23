@@ -16,6 +16,7 @@ import {
   Settings,
   Sun,
   Table2,
+  Waypoints,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +27,7 @@ import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import { PdfDrop } from "@/features/files/PdfDrop";
 import { useJobEvents } from "@/features/jobs/useJobEvents";
 import { useOpenRequests } from "@/features/open/useOpenRequests";
+import { GraphSidebar } from "@/features/graph/GraphSidebar";
 import { LibraryInspector } from "@/features/library/LibraryInspector";
 import { LibrarySidebar } from "@/features/library/LibrarySidebar";
 import { MatrixInspector } from "@/features/matrix/MatrixInspector";
@@ -59,6 +61,7 @@ interface NavItem {
     | "notes"
     | "matrix"
     | "gallery"
+    | "graph"
     | "export"
     | "jobs"
     | "settings";
@@ -73,6 +76,7 @@ const mainNav: NavItem[] = [
   { to: "/notes", icon: NotebookPen, label: "notes" },
   { to: "/matrix", icon: Table2, label: "matrix" },
   { to: "/gallery", icon: Images, label: "gallery" },
+  { to: "/graph", icon: Waypoints, label: "graph" },
 ];
 const bottomNav: NavItem[] = [
   { to: "/export", icon: FileOutput, label: "export" },
@@ -212,10 +216,11 @@ function sidebarFor(pathname: string) {
   if (pathname.startsWith("/settings")) return <SettingsNav />;
   if (pathname.startsWith("/library")) return <LibrarySidebar />;
   if (pathname.startsWith("/notes")) return <NotesSidebar />;
+  if (pathname.startsWith("/graph")) return <GraphSidebar />;
   return null;
 }
 
-const inspectorRoutes = ["/search", "/library", "/reader", "/notes", "/matrix"];
+const inspectorRoutes = ["/search", "/library", "/graph", "/reader", "/notes", "/matrix"];
 
 function Inspector({ route }: { route: string }) {
   const { t } = useTranslation();
@@ -226,7 +231,7 @@ function Inspector({ route }: { route: string }) {
     >
       {route.startsWith("/search") ? (
         <SearchInspector />
-      ) : route.startsWith("/library") ? (
+      ) : route.startsWith("/library") || route.startsWith("/graph") ? (
         <LibraryInspector />
       ) : route.startsWith("/reader") ? (
         <ReaderInspector />

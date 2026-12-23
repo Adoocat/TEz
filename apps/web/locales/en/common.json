@@ -15,7 +15,8 @@
     "settings": "Settings",
     "review": "Review",
     "export": "Export",
-    "gallery": "Figures"
+    "gallery": "Figures",
+    "graph": "Citations"
   },
   "shell": {
     "toggleSidebar": "Toggle sidebar",
@@ -1494,5 +1495,31 @@
       "discussion": "Discussion",
       "other": ""
     }
+  },
+  "graph": {
+    "title": "Citation graph",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show the whole graph",
+    "refresh": "Look up citations again",
+    "refreshQueued": "Citations are being looked up in the background; the graph updates when it is done.",
+    "canvas": "Citation graph of {{nodes}} papers and {{edges}} citations. Pick a paper from the most cited list to see it in the inspector.",
+    "emptyPapers": "No papers pass these filters.",
+    "emptyEdges": "No citations between these papers yet.",
+    "emptyHint": "Citations are looked up on OpenAlex and Semantic Scholar when papers are added, and read from PDFs by GROBID.",
+    "counts": "{{nodes}} papers · {{edges}} citations",
+    "clusters_one": "{{count}} cluster",
+    "clusters_other": "{{count}} clusters",
+    "direction": "Arrows point from the citing paper to the cited one",
+    "filters": "Graph filters",
+    "years": "Years",
+    "yearFrom": "From",
+    "yearTo": "To",
+    "collection": "Collection",
+    "allPapers": "Whole library",
+    "includedOnly": "Only papers included in the review",
+    "mostCited": "Most cited in the library",
+    "citedBy_one": "{{count}} citation",
+    "citedBy_other": "{{count}} citations"
   }
 }

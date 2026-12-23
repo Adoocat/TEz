@@ -15,7 +15,8 @@
     "settings": "Ayarlar",
     "review": "Review",
     "export": "Dışa aktarma",
-    "gallery": "Şekiller"
+    "gallery": "Şekiller",
+    "graph": "Atıflar"
   },
   "shell": {
     "toggleSidebar": "Kenar çubuğunu aç/kapat",
@@ -1494,5 +1495,31 @@
       "discussion": "Tartışma",
       "other": ""
     }
+  },
+  "graph": {
+    "title": "Atıf grafiği",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "fit": "Grafiğin tamamını göster",
+    "refresh": "Atıflara yeniden bak",
+    "refreshQueued": "Atıflara arka planda bakılıyor; bitince grafik güncellenir.",
+    "canvas": "{{nodes}} makale ve {{edges}} atıftan oluşan atıf grafiği. Bir makaleyi denetçide görmek için en çok atıf alanlar listesinden seçin.",
+    "emptyPapers": "Bu süzgeçlerden geçen makale yok.",
+    "emptyEdges": "Bu makaleler arasında henüz atıf yok.",
+    "emptyHint": "Atıflar makaleler eklenince OpenAlex ve Semantic Scholar'dan alınır, GROBID ile PDF'lerden okunur.",
+    "counts": "{{nodes}} makale · {{edges}} atıf",
+    "clusters_one": "{{count}} küme",
+    "clusters_other": "{{count}} küme",
+    "direction": "Oklar atıf yapan makaleden atıf alana doğrudur",
+    "filters": "Grafik süzgeçleri",
+    "years": "Yıllar",
+    "yearFrom": "Başlangıç",
+    "yearTo": "Bitiş",
+    "collection": "Koleksiyon",
+    "allPapers": "Tüm kütüphane",
+    "includedOnly": "Yalnız review'a dahil edilenler",
+    "mostCited": "Kütüphanede en çok atıf alanlar",
+    "citedBy_one": "{{count}} atıf",
+    "citedBy_other": "{{count}} atıf"
   }
 }
