@@ -238,7 +238,8 @@
     "grobid.unreachable": "GROBID, Ayarlar'daki adreste yanıt vermiyor. Çalışıyor mu?",
     "grobid.failed": "GROBID bu makaleyi okuyamadı.",
     "smart_collection.not_found": "Bu akıllı koleksiyon artık yok.",
-    "smart_collection.filter_unreadable": "Bu akıllı koleksiyon daha yeni bir TEz'le kaydedilmiş, burada okunamıyor."
+    "smart_collection.filter_unreadable": "Bu akıllı koleksiyon daha yeni bir TEz'le kaydedilmiş, burada okunamıyor.",
+    "search.query_not_found": "Bu kayıtlı arama artık yok."
   },
   "reviews": {
     "active": "Etkin review",
@@ -457,7 +458,8 @@
       "allYears": "Tüm yıllar",
       "via": {
         "gui": "Uygulama",
-        "cli": "Terminal"
+        "cli": "Terminal",
+        "alert": "Yeni makale uyarısı"
       },
       "status": {
         "ok": "tamamlandı",
@@ -499,7 +501,21 @@
       }
     },
     "thesesOnly": "Yalnız tezler",
-    "thesesOnlyHint": "Tezlere göre yalnız OpenAlex ve Crossref sorulabilir; diğer kaynaklar bu aramada sorulmaz."
+    "thesesOnlyHint": "Tezlere göre yalnız OpenAlex ve Crossref sorulabilir; diğer kaynaklar bu aramada sorulmaz.",
+    "saved": {
+      "title": "Kayıtlı aramalar",
+      "none": "Henüz kayıtlı arama yok. Bir arama yapıp sorgusunu kaydet.",
+      "save": "Sorguyu kaydet",
+      "name": "Arama adı",
+      "savedAs": "“{{name}}” olarak kayıtlı",
+      "alert": "Yeni makale uyarısı",
+      "frequency": "Sıklık",
+      "every_one": "Her gün",
+      "every_other": "{{count}} günde bir",
+      "newCount_one": "{{count}} yeni makale",
+      "newCount_other": "{{count}} yeni makale"
+    },
+    "new": "Yeni"
   },
   "imports": {
     "open": "Dosyadan içe aktar",

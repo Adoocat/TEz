@@ -279,6 +279,8 @@ class RunView(BaseModel):
 class SearchOverview(BaseModel):
     search_id: str
     review_id: str
+    # The query row the search ran (None for an import without one): what "Save query" saves.
+    query_id: str | None = None
     # For an import: the query the user ran at the source, if they gave it.
     query: str
     # Set for an imported export file (Task 15); a search asked of sources has none.
@@ -320,6 +322,8 @@ class SearchResultRow(BaseModel):
     in_library: bool
     in_review: bool
     sources: list[ResultSource]
+    # No earlier search of the review had returned this paper (Task 62).
+    new: bool = False
 
 
 # --- saved external searches (Task 27) -------------------------------------------------
@@ -358,3 +362,37 @@ class SinceLastImport(BaseModel):
     last_searched_at: datetime
     # Papers no earlier import of the search found.
     new: int
+
+
+# --- saved searches and alerts (Task 62) ---------------------------------------------------
+
+# How often an alert may run: daily at most, yearly at least.
+ALERT_FREQUENCY_DAYS = (1, 365)
+
+
+class SavedSearchView(BaseModel):
+    query_id: str
+    review_id: str
+    name: str
+    query: str
+    filters: dict[str, Any]
+    # The sources its runs asked; an alert asks them again.
+    sources: list[str]
+    alert_enabled: bool
+    frequency_days: int
+    last_run_at: datetime | None
+    # The latest search of this query, to open its results.
+    latest_search_id: str | None
+    # New papers from alert runs since the user last looked, not yet in the review.
+    new_count: int
+
+
+class SavedSearchUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    saved: bool | None = None
+    alert_enabled: bool | None = None
+    frequency_days: int | None = Field(
+        default=None, ge=ALERT_FREQUENCY_DAYS[0], le=ALERT_FREQUENCY_DAYS[1]
+    )
