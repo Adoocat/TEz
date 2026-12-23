@@ -688,6 +688,7 @@
     "tabAbstract": "Özet",
     "tabFiles_one": "Dosyalar ({{count}})",
     "tabFiles_other": "Dosyalar ({{count}})",
+    "tabCitations": "Atıflar",
     "noAbstract": "Özet yok.",
     "readingStatus": "Okuma durumu",
     "removeTag": "#{{name}} kaldır",
@@ -1521,5 +1522,19 @@
     "mostCited": "Kütüphanede en çok atıf alanlar",
     "citedBy_one": "{{count}} atıf",
     "citedBy_other": "{{count}} atıf"
+  },
+  "citations": {
+    "loading": "OpenAlex ve Semantic Scholar'a soruluyor…",
+    "sourceFailed": "{{source}} yanıt vermedi: {{reason}} Kütüphanedeki makaleler yine listeleniyor.",
+    "references_one": "Kaynakları ({{count}})",
+    "references_other": "Kaynakları ({{count}})",
+    "citedBy_one": "Atıf yapanlar ({{count}})",
+    "citedBy_other": "Atıf yapanlar ({{count}})",
+    "none": "Bulunamadı.",
+    "inLibrary": "kütüphanede",
+    "notInLibrary": "kütüphanede değil",
+    "snowball": "Tümünü tarama listesine ekle",
+    "snowballNeedsIncluded": "Kartopu için bu makaleyi etkin review'a dahil edin.",
+    "snowballStarted": "Kartopu turu {{round}} başladı; kayıtları taramaya gelecek."
   }
 }

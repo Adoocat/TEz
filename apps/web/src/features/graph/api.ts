@@ -6,6 +6,8 @@ import { unwrap } from "@/lib/api/query";
 
 export type CitationGraph = components["schemas"]["CitationGraph"];
 export type GraphNode = components["schemas"]["GraphNode"];
+export type PaperCitations = components["schemas"]["PaperCitations"];
+export type CitationRow = components["schemas"]["CitationRow"];
 
 export interface GraphFilters {
   yearFrom: number | null;
@@ -19,7 +21,25 @@ export const citationKeys = {
   all: ["citations"] as const,
   graph: (filters: GraphFilters, reviewId: string | null) =>
     ["citations", "graph", filters, reviewId] as const,
+  paper: (paperId: string) => ["citations", "paper", paperId] as const,
 };
+
+/** A paper's references and citing papers, asked of the web sources (Task 61). */
+export function usePaperCitations(paperId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: citationKeys.paper(paperId),
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/citations/papers/{paper_id}", {
+          params: { path: { paper_id: paperId } },
+        }),
+      ),
+    // The sources are slow and their answers change seldom: ask once a session per paper.
+    staleTime: Infinity,
+    retry: false,
+  });
+}
 
 /** The library papers passing the filters and the citations among them (Task 60). */
 export function useCitationGraph(filters: GraphFilters, reviewId: string | null) {

@@ -2183,6 +2183,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/citations/papers/{paper_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paper Citations
+         * @description A paper's references and citing papers from the web sources, library papers marked.
+         */
+        get: operations["paper_citations_citations_papers__paper_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/secrets": {
         parameters: {
             query?: never;
@@ -2635,6 +2655,24 @@ export interface components {
             nodes: components["schemas"]["GraphNode"][];
             /** Edges */
             edges: components["schemas"]["GraphEdge"][];
+        };
+        /**
+         * CitationRow
+         * @description A paper in another paper's references or among those citing it.
+         */
+        CitationRow: {
+            /** Paper Id */
+            paper_id: string | null;
+            /** Title */
+            title: string;
+            /** First Author */
+            first_author: string | null;
+            /** Year */
+            year: number | null;
+            /** Doi */
+            doi: string | null;
+            /** Sources */
+            sources: string[];
         };
         /** CollectionCreate */
         CollectionCreate: {
@@ -3907,6 +3945,18 @@ export interface components {
             answers: components["schemas"]["AnswerView"][];
         };
         /**
+         * PaperCitations
+         * @description A paper's references and the papers citing it, library papers first (Task 61).
+         */
+        PaperCitations: {
+            /** References */
+            references: components["schemas"]["CitationRow"][];
+            /** Cited By */
+            cited_by: components["schemas"]["CitationRow"][];
+            /** Errors */
+            errors: components["schemas"]["SourceFailure"][];
+        };
+        /**
          * PaperDetail
          * @description Everything the inspector shows about one paper (design 4.4).
          */
@@ -4798,6 +4848,13 @@ export interface components {
             runs: number;
             /** Identified */
             identified: number;
+        };
+        /** SourceFailure */
+        SourceFailure: {
+            /** Source */
+            source: string;
+            /** Code */
+            code: string;
         };
         /** SourceProgress */
         SourceProgress: {
@@ -13368,6 +13425,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefreshStarted"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    paper_citations_citations_papers__paper_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperCitations"];
                 };
             };
             /** @description Missing or invalid token */

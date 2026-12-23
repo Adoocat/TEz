@@ -35,6 +35,7 @@ type MatrixRowView = components["schemas"]["RowView"];
 type MatrixColumnView = components["schemas"]["ColumnView"];
 type MatrixCellView = components["schemas"]["CellView"];
 type CitationGraph = components["schemas"]["CitationGraph"];
+type PaperCitations = components["schemas"]["PaperCitations"];
 
 export interface FakeBackend {
   fetch: FetchLike;
@@ -97,6 +98,8 @@ export interface FakeBackend {
   /** What GET /citations/graph answers (Task 60), and the query string of each such request. */
   citationGraph: CitationGraph;
   citationGraphQueries: string[];
+  /** What GET /citations/papers/{id} answers (Task 61); nothing found when missing. */
+  paperCitations: Record<string, PaperCitations>;
   /** What the next POST /pdfs answers, in order; "added" when empty. */
   pdfReplies: (
     | { status: "added" | "duplicate" }
@@ -146,6 +149,7 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
     structureNext: null,
     citationGraph: { nodes: [], edges: [] },
     citationGraphQueries: [],
+    paperCitations: {},
     notes: [],
     noteFailures: [],
     suggestions: [],
@@ -435,6 +439,12 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
         return json(backend.citationGraph);
       }
       if (route === "POST /citations/refresh") return json({ job_id: "job-citations" }, 202);
+      const citationsOf = /^\/citations\/papers\/([^/]+)$/.exec(path)?.[1];
+      if (citationsOf && request.method === "GET") {
+        return json(
+          backend.paperCitations[citationsOf] ?? { references: [], cited_by: [], errors: [] },
+        );
+      }
       const structureOf = /^\/attachments\/([^/]+)\/structure$/.exec(path)?.[1];
       if (structureOf && request.method === "POST") {
         if (!backend.settings.grobid_url) {

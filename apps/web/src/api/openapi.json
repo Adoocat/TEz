@@ -11695,6 +11695,84 @@
         ]
       }
     },
+    "/citations/papers/{paper_id}": {
+      "get": {
+        "tags": [
+          "citations"
+        ],
+        "summary": "Paper Citations",
+        "description": "A paper's references and citing papers from the web sources, library papers marked.",
+        "operationId": "paper_citations_citations_papers__paper_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "paper_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Paper Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperCitations"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No library is open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/secrets": {
       "get": {
         "tags": [
@@ -13168,6 +13246,76 @@
         ],
         "title": "CitationGraph",
         "description": "The papers that pass the filters and the citations among them."
+      },
+      "CitationRow": {
+        "properties": {
+          "paper_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paper Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "first_author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Author"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paper_id",
+          "title",
+          "first_author",
+          "year",
+          "doi",
+          "sources"
+        ],
+        "title": "CitationRow",
+        "description": "A paper in another paper's references or among those citing it."
       },
       "CollectionCreate": {
         "properties": {
@@ -16920,6 +17068,39 @@
         ],
         "title": "PaperAssessment"
       },
+      "PaperCitations": {
+        "properties": {
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/CitationRow"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "cited_by": {
+            "items": {
+              "$ref": "#/components/schemas/CitationRow"
+            },
+            "type": "array",
+            "title": "Cited By"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/SourceFailure"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "references",
+          "cited_by",
+          "errors"
+        ],
+        "title": "PaperCitations",
+        "description": "A paper's references and the papers citing it, library papers first (Task 61)."
+      },
       "PaperDetail": {
         "properties": {
           "id": {
@@ -19932,6 +20113,24 @@
         ],
         "title": "SourceCount",
         "description": "Records one source returned across its runs, repeats included."
+      },
+      "SourceFailure": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "code"
+        ],
+        "title": "SourceFailure"
       },
       "SourceProgress": {
         "properties": {

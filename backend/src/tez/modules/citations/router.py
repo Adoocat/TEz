@@ -1,11 +1,18 @@
+from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
 from tez.modules.citations import service
-from tez.modules.citations.schemas import CitationEdgeView, CitationGraph, RefreshStarted
+from tez.modules.citations.schemas import (
+    CitationEdgeView,
+    CitationGraph,
+    PaperCitations,
+    RefreshStarted,
+)
 from tez.modules.library.router import get_library
 from tez.modules.library.service import Library
+from tez.modules.snowballing.sources import CitationSource
 
 router = APIRouter(prefix="/citations", tags=["citations"])
 
@@ -40,3 +47,20 @@ def citation_graph(
 def refresh(library: LibraryDep) -> RefreshStarted:
     """Look up every library paper's citations again, in the worker."""
     return service.start_refresh(library.db)
+
+
+async def web_sources(library: LibraryDep) -> AsyncIterator[dict[str, CitationSource]]:
+    """OpenAlex and Semantic Scholar on one client; tests put fakes in its place."""
+    async for sources in service.open_web_sources(library.db):
+        yield sources
+
+
+SourcesDep = Annotated[dict[str, CitationSource], Depends(web_sources)]
+
+
+@router.get("/papers/{paper_id}")
+async def paper_citations(
+    paper_id: str, library: LibraryDep, sources: SourcesDep
+) -> PaperCitations:
+    """A paper's references and citing papers from the web sources, library papers marked."""
+    return await service.paper_citations(library.db, paper_id, sources)
