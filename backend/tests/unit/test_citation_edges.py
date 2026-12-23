@@ -6,7 +6,7 @@ replays real ones) and never reach the network.
 """
 
 import asyncio
-from collections.abc import Iterator, Mapping
+from collections.abc import AsyncIterator, Iterator, Mapping
 from pathlib import Path
 
 import pytest
@@ -20,6 +20,7 @@ from tez.main import create_app
 from tez.modules.citations import edges, service
 from tez.modules.citations.models import CitationCheck, EdgeSource
 from tez.modules.citations.queue import REFRESH_JOB
+from tez.modules.citations.router import web_sources
 from tez.modules.jobs.models import ProcessingJob
 from tez.modules.library import organize
 from tez.modules.library.models import IdentifierScheme
@@ -264,3 +265,84 @@ def test_the_graph_keeps_the_papers_passing_the_filters(library: Library) -> Non
         )
     included = service.graph(library.db, review_id=review)
     assert [n.id for n in included.nodes] == [ids["storks"]] and included.edges == []
+
+
+def citations_of(library: Library, paper_id: str, *sources: FakeSource) -> dict[str, object]:
+    """GET /citations/papers/{id} with the given sources in place of the web."""
+    app = create_app(
+        token=TOKEN, settings=Settings(), library=library, secret_store=MemorySecretStore()
+    )
+
+    async def fakes() -> AsyncIterator[dict[str, CitationSource]]:
+        yield {s.name: s for s in sources}
+
+    app.dependency_overrides[web_sources] = fakes
+    with TestClient(app, headers=AUTH) as client:
+        response = client.get(f"/citations/papers/{paper_id}")
+    assert response.status_code == 200, response.text
+    body: dict[str, object] = response.json()
+    return body
+
+
+def rows(body: dict[str, object], key: str) -> list[tuple[str, bool, list[str]]]:
+    listed = body[key]
+    assert isinstance(listed, list)
+    return [(r["title"], r["paper_id"] is not None, r["sources"]) for r in listed]  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+
+
+def test_a_paper_s_citations_mark_library_papers_first(library: Library) -> None:
+    # Task 61: the inspector's Citations tab. Both sources are asked both ways; a paper both
+    # name is one row; library papers come first; the paper itself is never listed.
+    storks = paper(library, "storks")
+    herons = paper(library, "herons")
+    paper(library, "cranes", keep=False)  # found in a search, not kept
+    openalex = FakeSource(
+        "openalex",
+        {
+            ("storks", Direction.BACKWARD): ["herons", "cranes", "ibises", "storks"],
+            ("storks", Direction.FORWARD): ["egrets"],
+        },
+    )
+    s2 = FakeSource("semantic_scholar", {("storks", Direction.BACKWARD): ["ibises"]})
+
+    body = citations_of(library, storks, openalex, s2)
+
+    assert rows(body, "references") == [
+        ("herons", True, ["openalex"]),
+        ("cranes", False, ["openalex"]),
+        ("ibises", False, ["openalex", "semantic_scholar"]),
+    ]
+    assert rows(body, "cited_by") == [("egrets", False, ["openalex"])]
+    assert body["errors"] == []
+    references = body["references"]
+    assert isinstance(references, list)
+    assert references[0]["paper_id"] == herons  # the row leads to the library paper
+
+
+def test_kept_edges_are_listed_when_a_source_cannot_answer(library: Library) -> None:
+    storks = paper(library, "storks")
+    paper(library, "herons")
+    refresh(library, FakeSource("openalex", {("herons", Direction.BACKWARD): ["storks"]}))
+    offline = TezError(ErrorCode.SOURCE_NETWORK, {})
+
+    body = citations_of(
+        library, storks, FakeSource("openalex", {}, offline), FakeSource("semantic_scholar", {})
+    )
+
+    assert rows(body, "cited_by") == [("herons", True, ["openalex"])]
+    assert body["errors"] == [{"source": "openalex", "code": "source.network"}]
+
+
+def test_an_unknown_paper_is_not_found(library: Library) -> None:
+    app = create_app(
+        token=TOKEN, settings=Settings(), library=library, secret_store=MemorySecretStore()
+    )
+
+    async def fakes() -> AsyncIterator[dict[str, CitationSource]]:
+        yield {}
+
+    app.dependency_overrides[web_sources] = fakes
+    with TestClient(app, headers=AUTH) as client:
+        response = client.get("/citations/papers/nope")
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "paper.not_found"

@@ -13,7 +13,7 @@ paper added while it ran is not missed. With `all`, every library paper is looke
 
 import asyncio
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -27,9 +27,12 @@ from tez.modules.citations.queue import refresh_all
 from tez.modules.citations.schemas import (
     CitationEdgeView,
     CitationGraph,
+    CitationRow,
     GraphEdge,
     GraphNode,
+    PaperCitations,
     RefreshStarted,
+    SourceFailure,
 )
 from tez.modules.jobs.registry import JobContext
 from tez.modules.library import organize
@@ -40,6 +43,7 @@ from tez.modules.search import service as search_service
 from tez.modules.search.dedup import PaperIndex
 from tez.modules.search.providers.base import ProviderResult
 from tez.modules.search.providers.registry import read_access
+from tez.modules.search.schemas import NormalizedRecord
 from tez.modules.settings import service as settings_service
 from tez.modules.settings.secrets import KeyringSecretStore
 from tez.modules.snowballing.sources import (
@@ -50,6 +54,7 @@ from tez.modules.snowballing.sources import (
     open_citation_sources,
 )
 from tez.modules.structure import service as structure_service
+from tez.shared.text import normalize_title
 
 logger = logging.getLogger(__name__)
 
@@ -295,3 +300,157 @@ def graph(
             if citing in shown and cited in shown
         ],
     )
+
+
+# --- one paper's references and citing papers (Task 61) ------------------------------------
+
+
+@dataclass
+class _Found:
+    paper_id: str | None
+    title: str
+    first_author: str | None
+    year: int | None
+    doi: str | None
+    sources: set[str]
+
+    def row(self) -> CitationRow:
+        return CitationRow(
+            paper_id=self.paper_id,
+            title=self.title,
+            first_author=self.first_author,
+            year=self.year,
+            doi=self.doi,
+            sources=sorted(self.sources),
+        )
+
+
+def _key(paper_id: str | None, doi: str | None, title: str) -> str:
+    if paper_id is not None:
+        return f"paper:{paper_id}"
+    if doi:
+        return f"doi:{doi.lower()}"
+    return f"title:{normalize_title(title)}"
+
+
+def _from_record(record: NormalizedRecord, paper_id: str | None, source: str) -> _Found:
+    author = record.authors[0] if record.authors else None
+    return _Found(
+        paper_id=paper_id,
+        title=record.title,
+        first_author=(author.family or author.display_name) if author is not None else None,
+        year=record.year,
+        doi=record.identifiers.get(IdentifierScheme.DOI),
+        sources={source},
+    )
+
+
+def _add(found: dict[str, _Found], item: _Found) -> None:
+    key = _key(item.paper_id, item.doi, item.title)
+    known = found.get(key)
+    if known is None:
+        found[key] = item
+    else:
+        known.sources |= item.sources
+
+
+def _kept(db: Database, paper_id: str) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """The library edges kept from and to the paper, by the other paper, with their sources."""
+    cites: dict[str, list[str]] = {}
+    cited_by: dict[str, list[str]] = {}
+    with db.session() as session:
+        rows = session.scalars(
+            select(CitationEdge).where(
+                (CitationEdge.citing_paper_id == paper_id)
+                | (CitationEdge.cited_paper_id == paper_id)
+            )
+        )
+        for edge in rows:
+            if edge.citing_paper_id == paper_id:
+                cites[edge.cited_paper_id] = list(edge.sources)
+            else:
+                cited_by[edge.citing_paper_id] = list(edge.sources)
+    return cites, cited_by
+
+
+def _library_rows(db: Database, kept: Mapping[str, list[str]]) -> list[_Found]:
+    with db.session() as session:
+        cards = PaperService(session).cards(kept)
+    rows: list[_Found] = []
+    for paper_id, sources in kept.items():
+        card = cards.get(paper_id)
+        if card is None:
+            continue
+        author = card.first_author
+        rows.append(
+            _Found(
+                paper_id=paper_id,
+                title=card.paper.title,
+                first_author=(author.family or author.display_name) if author else None,
+                year=card.paper.year,
+                doi=card.identifiers.get(IdentifierScheme.DOI),
+                sources=set(sources),
+            )
+        )
+    return rows
+
+
+def _ordered(found: dict[str, _Found]) -> list[CitationRow]:
+    """Library papers first, then the newest, then by title."""
+    items = sorted(found.values(), key=lambda f: normalize_title(f.title))
+    items.sort(key=lambda f: (f.paper_id is None, -(f.year or 0)))
+    return [f.row() for f in items]
+
+
+async def paper_citations(
+    db: Database, paper_id: str, sources: Mapping[str, CitationSource]
+) -> PaperCitations:
+    """What the sources say the paper cites and is cited by, marking the library's papers.
+
+    Edges kept before are listed even when a source cannot be reached now.
+    """
+    seed = await asyncio.to_thread(_seed, db, paper_id)
+    if seed is None:
+        raise TezError(ErrorCode.PAPER_NOT_FOUND, {"paper_id": paper_id}, status=404)
+    names = [name for name in CITATION_SOURCES if name in sources]
+    errors: list[SourceFailure] = []
+    references: dict[str, _Found] = {}
+    cited_by: dict[str, _Found] = {}
+    if any(scheme in seed.identifiers for scheme in _TRACEABLE):
+        library = await asyncio.to_thread(_library_ids, db)
+        index = await asyncio.to_thread(search_service.paper_index, db)
+        asks = [(name, d) for name in names for d in (Direction.BACKWARD, Direction.FORWARD)]
+        answers = await asyncio.gather(*(_ask(sources[n], seed, d) for n, d in asks))
+        failed: set[str] = set()
+        for (name, direction), answer in zip(asks, answers, strict=True):
+            if answer.error is not None:
+                if name not in failed:
+                    failed.add(name)
+                    errors.append(SourceFailure(source=name, code=answer.error.code.value))
+                continue
+            into = references if direction is Direction.BACKWARD else cited_by
+            for record in answer.records:
+                matched = index.match(record).paper_id
+                if matched == paper_id:
+                    continue
+                in_library = matched if matched in library else None
+                _add(into, _from_record(record, in_library, name))
+    else:
+        code = ErrorCode.SNOWBALL_SEED_UNIDENTIFIED.value
+        errors.extend(SourceFailure(source=name, code=code) for name in names)
+    cites, citing = await asyncio.to_thread(_kept, db, paper_id)
+    for item in await asyncio.to_thread(_library_rows, db, cites):
+        _add(references, item)
+    for item in await asyncio.to_thread(_library_rows, db, citing):
+        _add(cited_by, item)
+    return PaperCitations(
+        references=_ordered(references), cited_by=_ordered(cited_by), errors=errors
+    )
+
+
+async def open_web_sources(db: Database) -> AsyncIterator[dict[str, CitationSource]]:
+    """The web citation sources, with the user's keys; the API's default."""
+    email = await asyncio.to_thread(lambda: settings_service.read_settings(db).sources_email)
+    access = read_access(KeyringSecretStore(), email)
+    async with open_citation_sources(CITATION_SOURCES, access) as sources:
+        yield sources

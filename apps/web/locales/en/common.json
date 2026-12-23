@@ -688,6 +688,7 @@
     "tabAbstract": "Abstract",
     "tabFiles_one": "Files ({{count}})",
     "tabFiles_other": "Files ({{count}})",
+    "tabCitations": "Citations",
     "noAbstract": "No abstract.",
     "readingStatus": "Reading status",
     "removeTag": "Remove #{{name}}",
@@ -1521,5 +1522,19 @@
     "mostCited": "Most cited in the library",
     "citedBy_one": "{{count}} citation",
     "citedBy_other": "{{count}} citations"
+  },
+  "citations": {
+    "loading": "Asking OpenAlex and Semantic Scholar…",
+    "sourceFailed": "{{source}} did not answer: {{reason}} Papers in the library are still listed.",
+    "references_one": "References ({{count}})",
+    "references_other": "References ({{count}})",
+    "citedBy_one": "Cited by ({{count}})",
+    "citedBy_other": "Cited by ({{count}})",
+    "none": "None found.",
+    "inLibrary": "in library",
+    "notInLibrary": "not in library",
+    "snowball": "Add all to screening",
+    "snowballNeedsIncluded": "Include this paper in the active review to snowball from it.",
+    "snowballStarted": "Snowballing round {{round}} started; its records arrive in screening."
   }
 }

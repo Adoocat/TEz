@@ -428,7 +428,7 @@ Dec 23, 2026 · Onaylandı. Kapsam: kritik yol (arama → eleme → okuma → ma
 
 - [x] **59 · Atıf kenarları:** `citation_edge` (migration). İşçide `citations.refresh` işi çalışır. Kütüphanedeki makalelerin kaynakçaları OpenAlex ve Semantic Scholar'dan, GROBID'le okunmuşsa `reference_entry`'den alınır. Yalnız iki ucu da kütüphanede olan kenarlar saklanır. Yeni makale eklenince kenarları güncellenir. *Kabul:* üç kaynaktan gelen aynı kenar tek satır olur ve kaynakları listelenir. Kütüphane dışına giden atıf saklanmaz. Testler kaydedilmiş yanıtla, ağa çıkmaz.
 - [x] **60 · Atıf grafiği ekranı:** `/graph` (tasarım 5.8). Düğüm boyutu kütüphane içi atıf sayısını, rengi kümeyi gösterir; kenarlar atıf yönündedir. Merkezi makaleler etiketlidir; seçili düğüm denetçide açılır. Süzme: yıl aralığı, koleksiyon, yalnız dahil edilenler (review). Kümeler Louvain ile türetilir, saklanmaz. *Kabul:* 2000 düğüm ve 20.000 kenarda kaydırma ve yakınlaştırma akıcı (ölçüm E2E'de). Düğümden makale ve okuyucu açılır.
-- [ ] **61 · Denetçide "Atıflar" sekmesi:** bir makalenin kaynakları ve ona atıf yapanlar listelenir; her satır "kütüphanede / değil" diye işaretlenir. "Tümünü tarama listesine ekle" o makaleyi tohum alan bir kartopu turu başlatır (Görev 36). *Kabul:* kütüphanede olan kaynak makaleye gider; kartopu turu `search_run` olarak loglanır.
+- [x] **61 · Denetçide "Atıflar" sekmesi:** bir makalenin kaynakları ve ona atıf yapanlar listelenir; her satır "kütüphanede / değil" diye işaretlenir. "Tümünü tarama listesine ekle" o makaleyi tohum alan bir kartopu turu başlatır (Görev 36). *Kabul:* kütüphanede olan kaynak makaleye gider; kartopu turu `search_run` olarak loglanır.
 
 ### B. Takip
 

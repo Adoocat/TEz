@@ -1,6 +1,6 @@
 // The paper inspector for the library (design 4.4): warnings, title and citation, quick
 // actions (reading status, tags), identifiers, the editable citation key, and tabs for the
-// abstract and the files.
+// abstract, the files and the paper's citations (Task 61).
 import { BookOpen, Check, Copy, Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { useReplaceFile } from "@/features/files/api";
+import { PaperCitationsTab } from "@/features/graph/PaperCitationsTab";
 import { ApiError } from "@/lib/api/query";
 
 import {
@@ -28,24 +29,33 @@ import { publicationTypeOf } from "./publicationType";
 import { useLibraryView } from "./store";
 import { tagColorVar } from "./tagColor";
 
-type Tab = "abstract" | "files";
+type Tab = "abstract" | "files" | "citations";
 
 export function LibraryInspector() {
   const { t } = useTranslation();
   const { selectedPaperId } = useLibraryView();
   const detail = usePaperDetail(selectedPaperId);
+  // The tab stays as papers change, so following citations from paper to paper keeps them open.
+  const [tab, setTab] = useState<Tab>("abstract");
 
   if (selectedPaperId === null) {
     return <p className="text-meta text-fg-muted">{t("library.inspectorEmpty")}</p>;
   }
   if (!detail.data) return null;
   // Remount per paper: edits in progress belong to the paper they started on.
-  return <PaperInspector key={detail.data.id} paper={detail.data} />;
+  return <PaperInspector key={detail.data.id} paper={detail.data} tab={tab} onTab={setTab} />;
 }
 
-function PaperInspector({ paper }: { paper: PaperDetail }) {
+function PaperInspector({
+  paper,
+  tab,
+  onTab,
+}: {
+  paper: PaperDetail;
+  tab: Tab;
+  onTab: (tab: Tab) => void;
+}) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>("abstract");
   const authors = paper.authors.map((a) => a.display_name).join(", ");
   const type = publicationTypeOf(paper);
   const typeLabel = type && t(`search.venueTypes.${type}`);
@@ -102,19 +112,20 @@ function PaperInspector({ paper }: { paper: PaperDetail }) {
       <Segmented
         aria-label={t("library.inspectorTabs")}
         value={tab}
-        onValueChange={setTab}
+        onValueChange={onTab}
         options={[
           { value: "abstract", label: t("library.tabAbstract") },
           { value: "files", label: t("library.tabFiles", { count: paper.attachments.length }) },
+          { value: "citations", label: t("library.tabCitations") },
         ]}
       />
-      {tab === "abstract" ? (
+      {tab === "abstract" && (
         <p className="font-serif text-ui leading-relaxed">
           {paper.abstract ?? <span className="text-fg-muted">{t("library.noAbstract")}</span>}
         </p>
-      ) : (
-        <Files paper={paper} />
       )}
+      {tab === "files" && <Files paper={paper} />}
+      {tab === "citations" && <PaperCitationsTab paperId={paper.id} />}
     </div>
   );
 }
