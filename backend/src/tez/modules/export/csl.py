@@ -218,8 +218,9 @@ def _render(
     bibliography = CitationStylesBibliography(parsed, source, output)
     for key in keys:
         bibliography.register(Citation([CitationItem(key)]))
-    bibliography.sort()
     with csl_compat.turkish_locale(locale is CslLocale.TR):
+        # Sorting follows the bibliography's alphabet too.
+        bibliography.sort()
         entries = [str(entry) for entry in bibliography.bibliography()]
     return list(bibliography.keys), entries
 

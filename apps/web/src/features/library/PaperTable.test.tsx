@@ -104,6 +104,19 @@ describe("the library table", () => {
     expect(titles()).toEqual(["Beta review", "Gamma survey", "Alpha study"]);
   });
 
+  it("sorts text in the alphabet, not by code point", async () => {
+    // Task 58 trial: "Çelik" and "Öztürk" came after "Yılmaz".
+    const { user } = setUp((b) => {
+      b.papers = ["Yılmaz", "Öztürk", "Çelik", "Demir", "Cebeci"].map((family, index) =>
+        libraryPaper({ id: family, title: `Paper ${String(index)}`, first_author: family }),
+      );
+    });
+    await screen.findByText("Paper 0");
+
+    await user.click(screen.getByRole("button", { name: "Authors" }));
+    expect(titles()).toEqual(["Paper 4", "Paper 2", "Paper 3", "Paper 1", "Paper 0"]);
+  });
+
   it("searches through the backend and shows hits best first", async () => {
     const { user, backend } = setUp((b) => {
       b.searchHits = { surv: ["c", "a"] };

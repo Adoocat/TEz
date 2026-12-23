@@ -120,6 +120,10 @@ export function MatrixGrid({
   }, [items]);
   // Stable, so a row that did not change is not drawn again while scrolling.
   const pick = useCallback((paperId: string, column: number, edit: boolean, included: boolean) => {
+    // The cell keeps the browser from moving the focus (mousedown), so the grid takes it
+    // here: otherwise a first click leaves the keys on the page. First, because the grid's
+    // focus handler activates the first cell when none is active; the click comes after.
+    scroller.current?.focus({ preventScroll: true });
     setActive({ paperId, column });
     setEditing(edit && included ? { start: null } : null);
   }, []);

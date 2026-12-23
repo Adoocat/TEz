@@ -96,6 +96,26 @@ test("the reader opens from the library inspector at page 1", async ({ page, req
   );
 });
 
+test("goes to a page asked for while the document is open", async ({ page, request }) => {
+  // Task 58: a `tez open … --page`, a link or a search result for the open document. The
+  // reader went on showing its page and wrote it back over the address.
+  const attachmentId = await addPdf(request, "turning.pdf", makePdf(12, "Turning pages"));
+  await openApp(page, `/reader/${attachmentId}`);
+  await expect(page.getByText("of 12")).toBeVisible();
+  const pageBox = page.getByRole("textbox", { name: "Page" });
+  await expect(pageBox).toHaveValue("1");
+
+  for (const asked of ["9", "4"]) {
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/reader/${attachmentId}?page=${asked}`);
+    await expect(pageBox).toHaveValue(asked);
+    // The address keeps what was asked for (the reader writes its page after 300 ms).
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.location.hash)).toContain(`page=${asked}`);
+  }
+});
+
 test("outline, thumbnails, search and page sizes", async ({ page, request }) => {
   const pdf = makePdf(30, "Pelican survey", 0, {
     // A landscape page, and pages turned in the file.

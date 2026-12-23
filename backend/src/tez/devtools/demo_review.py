@@ -32,7 +32,7 @@ TITLE = "Demo: LLM assistants in code review"
 
 
 @dataclass(frozen=True)
-class _Study:
+class Study:
     title: str
     author: str
     year: int
@@ -47,8 +47,8 @@ class _Study:
     finding: str = ""
 
 
-_STUDIES = [
-    _Study(
+STUDIES = [
+    Study(
         "Reviewer Bots in Industrial Code Review: A Field Study",
         "Yılmaz, Ayşe",
         2023,
@@ -57,7 +57,7 @@ _STUDIES = [
         sample=1200,
         finding="Bot comments were resolved in 61% of cases, mostly style and naming issues.",
     ),
-    _Study(
+    Study(
         "Do Developers Trust Generated Review Comments? A Survey",
         "Kaya, Mehmet",
         2024,
@@ -66,7 +66,7 @@ _STUDIES = [
         sample=340,
         finding="Developers trusted generated comments less when no line of code was cited.",
     ),
-    _Study(
+    Study(
         "Automated Review of Security Defects with Large Language Models",
         "Demir, Zeynep",
         2024,
@@ -75,7 +75,7 @@ _STUDIES = [
         sample=800,
         finding="The best model found 47% of the injected defects, with many false alarms.",
     ),
-    _Study(
+    Study(
         "Review Latency Before and After an LLM Assistant",
         "Öztürk, İlker",
         2025,
@@ -84,7 +84,7 @@ _STUDIES = [
         sample=5400,
         finding="Median time to first review fell from 19 to 7 hours after the assistant.",
     ),
-    _Study(
+    Study(
         "Explaining Code Changes to Reviewers with Language Models",
         "Wei, Chen",
         2023,
@@ -93,21 +93,21 @@ _STUDIES = [
         sample=48,
         finding="Summaries shortened reviews without lowering the defects found.",
     ),
-    _Study(
+    Study(
         "Code Review Comments Classified by a Fine-Tuned Model",
         "García, Maria",
         2022,
         "A fine-tuned classifier for review comments, evaluated on three projects.",
         ft="E3",
     ),
-    _Study(
+    Study(
         "An Assistant for Review Checklists in Safety-Critical Software",
         "Şahin, Deniz",
         2025,
         "An LLM that fills review checklists in an automotive supplier.",
         ft="missing",
     ),
-    _Study(
+    Study(
         "Pair Review with a Chat Model: An Exploratory Study",
         "Çelik, Elif",
         2024,
@@ -116,21 +116,21 @@ _STUDIES = [
         sample=12,
         finding="Developers used the model to question their own reading, not to decide.",
     ),
-    _Study(
+    Study(
         "The Future of Code Review: An Editorial",
         "Doe, Jane",
         2024,
         "An editorial on where code review is heading.",
         ta_reason="E1",
     ),
-    _Study(
+    Study(
         "Compiler Optimisation with Reinforcement Learning",
         "Arslan, Can",
         2023,
         "Reinforcement learning chooses compiler passes for embedded targets.",
         ta_reason="E2",
     ),
-    _Study(
+    Study(
         "Code Review Practices at a Bank: Interviews",
         "Işık, Işıl",
         2021,
@@ -139,13 +139,13 @@ _STUDIES = [
     ),
 ]
 # Found by both searches: the second export repeats it, the review keeps one record.
-_BOTH = _STUDIES[0]
+_BOTH = STUDIES[0]
 
 
-def _ris(studies: list[_Study]) -> bytes:
+def _ris(studies: list[Study]) -> bytes:
     lines: list[str] = []
     for study in studies:
-        index = _STUDIES.index(study)
+        index = STUDIES.index(study)
         lines += [
             "TY  - JOUR",
             f"TI  - {study.title}",
@@ -159,11 +159,25 @@ def _ris(studies: list[_Study]) -> bytes:
     return "\n".join(lines).encode()
 
 
-def _pdf_text(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+# Helvetica in WinAnsiEncoding has ö, ü and ç but not these Turkish letters: they get the
+# codes 128-133 through /Differences. PDF readers and PDFium map the glyph names to Unicode.
+_TURKISH = "ıİşŞğĞ"
+_ENCODING = (
+    b"<< /Type /Encoding /BaseEncoding /WinAnsiEncoding "
+    b"/Differences [128 /dotlessi /Idotaccent /scedilla /Scedilla /gbreve /Gbreve] >>"
+)
 
 
-def _pdf(study: _Study) -> tuple[bytes, float]:
+def _pdf_text(text: str) -> bytes:
+    """A PDF string literal's bytes, in the font's encoding."""
+    escaped = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    return bytes(
+        128 + _TURKISH.index(char) if char in _TURKISH else ord(char.encode("cp1252"))
+        for char in escaped
+    )
+
+
+def pdf_for(study: Study) -> tuple[bytes, float]:
     """A three-page report; its finding is the first line of page 2, at the returned height."""
     pages = [
         [study.title, study.author, "Abstract", study.abstract],
@@ -173,14 +187,14 @@ def _pdf(study: _Study) -> tuple[bytes, float]:
     objects: list[bytes] = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"",
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding %s >>" % _ENCODING,
     ]
     kids: list[int] = []
     for lines in pages:
-        shown = " ".join(
-            f"BT /F1 11 Tf 72 {720 - 18 * n} Td ({_pdf_text(line)}) Tj ET"
+        shown = b" ".join(
+            b"BT /F1 11 Tf 72 %d Td (%s) Tj ET" % (720 - 18 * n, _pdf_text(line))
             for n, line in enumerate(lines)
-        ).encode()
+        )
         objects.append(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(shown), shown))
         objects.append(
             b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
@@ -212,7 +226,7 @@ def _import(
     name: str,
     source: str,
     query: str,
-    studies: list[_Study],
+    studies: list[Study],
     day: date,
 ) -> None:
     importers.run_import(
@@ -253,14 +267,14 @@ def make_review(db: Database, library: Path) -> str:
         reasons[criterion.code] = criterion.id
 
     query = '("large language model" OR LLM) AND "code review"'
-    _import(db, library, review.id, "scopus.ris", "Scopus", query, _STUDIES[:8], date(2026, 10, 2))
-    rest = [_BOTH, *_STUDIES[8:]]
+    _import(db, library, review.id, "scopus.ris", "Scopus", query, STUDIES[:8], date(2026, 10, 2))
+    rest = [_BOTH, *STUDIES[8:]]
     _import(db, library, review.id, "ieee.ris", "IEEE Xplore", query, rest, date(2026, 10, 2))
 
     queue = screening.queue_view(db, review.id, ScreeningStage.TITLE_ABSTRACT, QueueFilter.ALL)
     paper_of = {item.title: item.paper_id for item in queue.items}
 
-    def decide(stage: ScreeningStage, study: _Study, decision: Decision, code: str | None) -> None:
+    def decide(stage: ScreeningStage, study: Study, decision: Decision, code: str | None) -> None:
         screening.decide(
             db,
             review.id,
@@ -271,7 +285,7 @@ def make_review(db: Database, library: Path) -> str:
             note=None,
         )
 
-    for study in _STUDIES:
+    for study in STUDIES:
         if study.ta_reason:
             decide(ScreeningStage.TITLE_ABSTRACT, study, Decision.EXCLUDE, study.ta_reason)
         else:
@@ -281,14 +295,14 @@ def make_review(db: Database, library: Path) -> str:
     method = matrix.add_column(db, sheet.id, ColumnCreate(name="Method"))
     sample = matrix.add_column(db, sheet.id, ColumnCreate(name="Sample", data_type=DataType.NUMBER))
     finding = matrix.add_column(db, sheet.id, ColumnCreate(name="Main finding"))
-    for study in _STUDIES:
+    for study in STUDIES:
         if study.ta_reason:
             continue
         if study.ft == "missing":
             decide(ScreeningStage.FULL_TEXT, study, Decision.NOT_RETRIEVED, None)
             continue
-        data, top = _pdf(study)
-        index = _STUDIES.index(study)
+        data, top = pdf_for(study)
+        index = STUDIES.index(study)
         added = files.add_pdf(
             db, library, data, f"demo-{index:02d}.pdf", paper_id=paper_of[study.title]
         )

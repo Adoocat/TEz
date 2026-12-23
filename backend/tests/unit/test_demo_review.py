@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
+import pypdfium2
+
 from tez.devtools.demo import main
-from tez.devtools.demo_review import TITLE
+from tez.devtools.demo_review import STUDIES, TITLE, pdf_for
 from tez.modules.library.service import open_library
 from tez.modules.matrix import service as matrix
 from tez.modules.prisma import service as prisma
@@ -37,3 +39,14 @@ def test_the_demo_review_is_searched_screened_and_tabulated(tmp_path: Path) -> N
         assert sheet.coverage.sourced == 6
     finally:
         library.close()
+
+
+def test_the_demo_pdfs_keep_turkish_letters() -> None:
+    # Task 58 trial: the text layer read garbled marks in place of the letters of "Yılmaz, Ayşe".
+    for study in STUDIES:
+        document = pypdfium2.PdfDocument(pdf_for(study)[0])
+        try:
+            first_page = document[0].get_textpage().get_text_range()
+        finally:
+            document.close()
+        assert study.author in first_page

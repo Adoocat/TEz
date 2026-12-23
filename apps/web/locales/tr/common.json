@@ -21,9 +21,7 @@
     "toggleSidebar": "Kenar çubuğunu aç/kapat",
     "toggleInspector": "Denetçiyi aç/kapat",
     "toggleTheme": "Temayı değiştir",
-    "sidebarPlaceholder": "Bu bölümün kenar çubuğu burada olacak.",
-    "inspectorTitle": "Denetçi",
-    "inspectorEmpty": "Ayrıntılarını görmek için bir öğe seçin."
+    "inspectorTitle": "Denetçi"
   },
   "status": {
     "jobsRunning_one": "{{count}} iş çalışıyor",

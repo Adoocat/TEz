@@ -87,9 +87,11 @@ export function AppShell() {
   const { pathname } = useLocation();
   // Focus mode belongs to the reader; another screen always has its shell.
   const focused = focus && pathname.startsWith("/reader");
-  // The reader has its own left panel (outline, pages).
-  const hasSidebar = !pathname.startsWith("/reader");
-  const settingsRoute = pathname.startsWith("/settings");
+  // Only screens with something to show get a side panel: an empty one would just narrow
+  // the screen. The reader has its own left panel (outline, pages); screening its own right
+  // panel (the criteria).
+  const sidebar = sidebarFor(pathname);
+  const hasInspector = inspectorRoutes.some((route) => pathname.startsWith(route));
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -100,26 +102,17 @@ export function AppShell() {
         {focused ? <div /> : <TopBar />}
         <div className="flex min-h-0">
           {!focused && <NavRail />}
-          {sidebarOpen && hasSidebar && (
+          {sidebarOpen && sidebar && (
             <aside className="w-sidebar shrink-0 overflow-y-auto border-r border-line bg-surface">
-              {settingsRoute ? (
-                <SettingsNav />
-              ) : pathname.startsWith("/library") ? (
-                <LibrarySidebar />
-              ) : pathname.startsWith("/notes") ? (
-                <NotesSidebar />
-              ) : (
-                <SidebarPlaceholder />
-              )}
+              {sidebar}
             </aside>
           )}
-          <main className="min-w-0 flex-1 overflow-y-auto">
+          {/* `relative` keeps absolutely placed children (sr-only text, hidden inputs) inside
+              the scrolling main area; otherwise they stretch the page and it scrolls too. */}
+          <main className="relative min-w-0 flex-1 overflow-y-auto">
             <Outlet />
           </main>
-          {/* Screening has its own right-hand panel: the criteria. */}
-          {inspectorOpen && !focused && !settingsRoute && !pathname.startsWith("/screening") && (
-            <Inspector route={pathname} />
-          )}
+          {inspectorOpen && !focused && hasInspector && <Inspector route={pathname} />}
         </div>
         {!focused && <StatusBar />}
       </div>
@@ -215,10 +208,14 @@ function NavRail() {
   );
 }
 
-function SidebarPlaceholder() {
-  const { t } = useTranslation();
-  return <p className="p-4 text-meta text-fg-muted">{t("shell.sidebarPlaceholder")}</p>;
+function sidebarFor(pathname: string) {
+  if (pathname.startsWith("/settings")) return <SettingsNav />;
+  if (pathname.startsWith("/library")) return <LibrarySidebar />;
+  if (pathname.startsWith("/notes")) return <NotesSidebar />;
+  return null;
 }
+
+const inspectorRoutes = ["/search", "/library", "/reader", "/notes", "/matrix"];
 
 function Inspector({ route }: { route: string }) {
   const { t } = useTranslation();
@@ -235,13 +232,8 @@ function Inspector({ route }: { route: string }) {
         <ReaderInspector />
       ) : route.startsWith("/notes") ? (
         <NotesInspector />
-      ) : route.startsWith("/matrix") ? (
-        <MatrixInspector />
       ) : (
-        <>
-          <h2 className="mb-2 text-h3">{t("shell.inspectorTitle")}</h2>
-          <p className="text-meta text-fg-muted">{t("shell.inspectorEmpty")}</p>
-        </>
+        <MatrixInspector />
       )}
     </aside>
   );
