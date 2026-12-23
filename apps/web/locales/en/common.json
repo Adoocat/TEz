@@ -236,7 +236,9 @@
     "asset.image_missing": "The picture is missing from the library folder.",
     "grobid.off": "GROBID is not set up. Give its address in Settings → Sources.",
     "grobid.unreachable": "GROBID does not answer at the address in Settings. Is it running?",
-    "grobid.failed": "GROBID could not read this paper."
+    "grobid.failed": "GROBID could not read this paper.",
+    "smart_collection.not_found": "This smart collection no longer exists.",
+    "smart_collection.filter_unreadable": "This smart collection was saved by a newer TEz and cannot be read here."
   },
   "reviews": {
     "active": "Active review",
@@ -706,7 +708,21 @@
     "anyType": "Any type",
     "exportSelected": "Export",
     "replaceFile": "Replace with another version…",
-    "replacedFile": "Replaced. Highlights and quotes are looked up in the new file."
+    "replacedFile": "Replaced. Highlights and quotes are looked up in the new file.",
+    "filterAdded": "Added",
+    "addedAny": "Added any time",
+    "addedWithin_one": "Added in the last {{count}} day",
+    "addedWithin_other": "Added in the last {{count}} days",
+    "retractedOnly": "Retracted or flagged",
+    "saveSmart": "Save as smart collection",
+    "smartName": "Smart collection name",
+    "smartCollections": "Smart collections",
+    "noSmart": "Filter the library and save it here.",
+    "renameSmart": "New name",
+    "smartUnreadable": "made by a newer TEz",
+    "deleteSmartTitle": "Delete “{{name}}”?",
+    "deleteSmartText": "Only the saved filter goes. The papers stay in the library.",
+    "save": "Save"
   },
   "reader": {
     "title": "Reader",

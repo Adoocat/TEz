@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from tez.modules.files.schemas import AttachmentView
 from tez.modules.library.models import (
@@ -144,6 +144,7 @@ class LibraryPaperRow(BaseModel):
     collection_ids: list[str]
     pdf: PdfState
     added_at: datetime | None
+    retraction_status: RetractionStatus
 
 
 class SearchHits(BaseModel):
@@ -201,3 +202,73 @@ class PaperPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     citekey: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
+
+
+# A venue type, or a thesis of one degree ("thesis_doctoral"), as the filter bar offers them.
+PublicationType = Literal[
+    "journal",
+    "conference",
+    "preprint",
+    "book",
+    "chapter",
+    "thesis",
+    "thesis_masters",
+    "thesis_doctoral",
+    "report",
+    "other",
+]
+
+
+class SmartFilter(BaseModel):
+    """What a smart collection keeps. Every field left out keeps every paper."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    year_from: int | None = None
+    year_to: int | None = None
+    reading_status: ReadingStatus | None = None
+    tag_id: str | None = None
+    pdf: Literal["any", "has", "none"] = "any"
+    publication_type: PublicationType | None = None
+    # Added to the library in the last so many days.
+    added_within_days: int | None = Field(default=None, ge=1, le=36500)
+    # Only papers flagged as retracted or under an expression of concern.
+    retracted_only: bool = False
+
+    @model_validator(mode="after")
+    def _years_in_order(self) -> "SmartFilter":
+        if (
+            self.year_from is not None
+            and self.year_to is not None
+            and self.year_from > self.year_to
+        ):
+            raise ValueError("year_from is after year_to")
+        return self
+
+
+class SmartCollectionView(BaseModel):
+    """A saved library filter (Task 69); its paper count is derived, never stored."""
+
+    id: str
+    name: str
+    filter_version: int
+    # None when this TEz cannot read the stored filter (a newer version wrote it).
+    filter: SmartFilter | None
+    paper_count: int | None
+    error_code: str | None = None
+
+
+class SmartCollectionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name
+    filter: SmartFilter
+
+
+class SmartCollectionPatch(BaseModel):
+    """Only the fields sent change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name | None = None
+    filter: SmartFilter | None = None

@@ -75,13 +75,14 @@ Durum değerleri: bekliyor · sürüyor · incelemede · bitti · ertelendi
 | 66 · ERIC | bekliyor | | Aşama 4 · C. Ayrı onay + ADR |
 | 67 · CORE | bekliyor | | Aşama 4 · C. Ayrı onay + ADR |
 | 68 · DergiPark | bekliyor | | Aşama 4 · C. Ayrı onay + ADR; koşullar uygun değilse dosya yolu |
-| 69 · Akıllı koleksiyonlar | bekliyor | | Aşama 4 · D |
+| 69 · Akıllı koleksiyonlar | bitti | `task/69-smart-collections` | Aşama 4 · D (62–64'ten önce yapıldı: 62 için soru bekliyor, 69 bağımsız). `smart_collection` artık kullanılıyor: süzgeç JSON'u sürümlü (`filter_version`, şimdilik 1), okurken eski sürüm yükseltilir; bu TEz'in bilmediği daha yeni sürüm ya da bozuk süzgeç `smart_collection.filter_unreadable` olarak gösterilir, sayılmaz, tahmin edilmez. Süzgeç: yıl aralığı, okuma durumu, etiket, PDF, yayın türü (tez derecesiyle), son N günde eklenen, geri çekilmiş/işaretli. Sayılar her listede türetilir, saklanmaz. API: `/smart-collections` (listele, oluştur, ad/süzgeç değiştir, sil) ve `GET /papers?smart_collection_id=`. Kütüphane satırına `retraction_status` eklendi. Arayüz: süzgeç çubuğuna "Eklenme" ve "Geri çekilmiş veya işaretli"; süzgeç varken "Akıllı koleksiyon olarak kaydet" (ad verilir, kaydedilince açılır); kenar çubuğunda "Akıllı koleksiyonlar" (sayı, yeniden adlandır, sorarak sil). Demo kütüphanesinde denendi ("2020 sonrası" → 171 makale). pytest 12 (her süzgeç türü, eski sürüm okunur, yeni sürüm bildirilir, API), Vitest 5. Yeni bağımlılık yok |
 | 70 · Kapanış | bekliyor | | Aşama 4 · E |
 
 Aşama 4 görevlerinin (58–70) ayrıntısı ve kabul kriterleri: `docs/plan.md` → "Aşama 4 görevleri"; kapsam ve aşama sırası kararı ADR 0038'de (Aşama 5 kurulum ve günlük kullanım, Aşama 6 yapay zekâ). Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 görevleri". Aşama 2 görevlerinin (24–42) ayrıntısı ve kabul kriterleri: `docs/plan.md` → "Aşama 2 görevleri". Nottaki harf, plandaki grubu gösterir (A review temeli · B kaynaklar · C eleme · D PRISMA ve diğer yöntemler · E kalite · F çıktılar · G iki değerlendirici).
 
 ## Sonraya
 
+- (69) Akıllı koleksiyonun süzgeci arayüzden düzenlenemiyor (API'de var; yeni süzgeçle yeniden kaydetmek gerekiyor). Süzgeç sürümü henüz 1: ilk şekil değişikliğinde `smart.read_filter`'a yükseltme adımı eklenecek. Etiket süzgeci tek etiket alıyor.
 - (61) Atıflar sekmesi kütüphane dışındaki bir makaleyi tek başına kütüphaneye ya da review'a ekleyemiyor (yalnız tümü, kartopu turuyla). Kaynakların listesi 200'de kesiliyor; çok atıf alan makalelerde "daha fazla" yok.
 - (60) Hız E2E'si GPU'suz CI'da eşiği atlıyor (yazılımla çizimde kare ~330 ms); akıcılık yalnız GPU'lu makinede ölçülüyor. Grafikte düğüm arama, kümeye ad verme ve grafiği resim olarak dışa aktarma yok. Masaüstü (WebView2) uygulamasında grafik denenmedi.
 - (58) Masaüstü (Tauri, WebView2) uygulamasında Aşama 3 akışı ve gerçek bir yerel GROBID (Docker) ile "Yapı" sekmesi hâlâ denenmedi; GROBID'in kaydedilmiş gerçek yanıtı test verisine eklenmeli. Kullanıcının Docker Desktop'ı açması ve imaj indirmesine izin vermesi gerekiyor.

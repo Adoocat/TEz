@@ -2,7 +2,7 @@
 // with search (records, or inside PDFs), filters and a bulk bar. Selecting a row fills the
 // inspector.
 import type { SortingState } from "@tanstack/react-table";
-import { Search, X } from "lucide-react";
+import { ListFilter, Search, X } from "lucide-react";
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -16,21 +16,25 @@ import { ApiError } from "@/lib/api/query";
 import {
   readingStatuses,
   useCollections,
+  useCreateSmartCollection,
   useLibraryPapers,
   useLibrarySearch,
   useRemoveFromCollection,
   useSetReadingStatus,
+  useSmartCollections,
   useTagPapers,
   useTags,
   usePdfToOpen,
   type TagView,
 } from "./api";
 import {
+  addedWithinChoices,
   applyFilters,
   isFiltered,
   noLibraryFilters,
   type LibraryFilters,
   type PdfFilter,
+  toSmartFilter,
 } from "./filters";
 import { FulltextResults } from "./FulltextResults";
 import { publicationTypes } from "./publicationType";
@@ -55,6 +59,7 @@ export function LibraryPage() {
   const papers = useLibraryPapers(scope);
   const collections = useCollections();
   const tags = useTags();
+  const smartCollections = useSmartCollections();
   const [query, setQuery] = useState("");
   const [searchIn, setSearchIn] = useState<SearchIn>("records");
   const fulltext = searchIn === "fulltext";
@@ -83,6 +88,9 @@ export function LibraryPage() {
     if (scope.kind === "tag") {
       const tag = tagsById.get(scope.id ?? "");
       return tag ? `#${tag.name}` : "";
+    }
+    if (scope.kind === "smart") {
+      return smartCollections.data?.find((s) => s.id === scope.id)?.name ?? "";
     }
     if (scope.kind === "collection") {
       const collection = collections.data?.find((c) => c.id === scope.id);
@@ -307,19 +315,109 @@ function FilterBar({
         <option value="has">{t("library.pdfHas")}</option>
         <option value="none">{t("library.pdfNone")}</option>
       </select>
-      {isFiltered(filters) && (
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            onChange(noLibraryFilters);
+      <select
+        aria-label={t("library.filterAdded")}
+        className={selectClass}
+        value={filters.addedWithinDays ?? ""}
+        onChange={(event) => {
+          const days = addedWithinChoices.find((d) => String(d) === event.target.value) ?? null;
+          onChange({ ...filters, addedWithinDays: days });
+        }}
+      >
+        <option value="">{t("library.addedAny")}</option>
+        {addedWithinChoices.map((days) => (
+          <option key={days} value={days}>
+            {t("library.addedWithin", { count: days })}
+          </option>
+        ))}
+      </select>
+      <label className="flex items-center gap-1 text-meta text-fg-muted">
+        <input
+          type="checkbox"
+          className="size-4"
+          checked={filters.retractedOnly}
+          onChange={(event) => {
+            onChange({ ...filters, retractedOnly: event.target.checked });
           }}
-        >
-          <X aria-hidden />
-          {t("library.clearFilters")}
-        </Button>
+        />
+        {t("library.retractedOnly")}
+      </label>
+      {isFiltered(filters) && (
+        <>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              onChange(noLibraryFilters);
+            }}
+          >
+            <X aria-hidden />
+            {t("library.clearFilters")}
+          </Button>
+          <SaveSmartCollection filters={filters} />
+        </>
       )}
     </div>
+  );
+}
+
+/** Keeps the filters on screen as a smart collection in the sidebar (Task 69). */
+function SaveSmartCollection({ filters }: { filters: LibraryFilters }) {
+  const { t } = useTranslation();
+  const create = useCreateSmartCollection();
+  const { setScope } = useLibraryView();
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState("");
+
+  if (!naming) {
+    return (
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => {
+          setNaming(true);
+        }}
+      >
+        <ListFilter aria-hidden />
+        {t("library.saveSmart")}
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="flex items-center gap-1"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!name.trim()) return;
+        create.mutate(
+          { name: name.trim(), filter: toSmartFilter(filters) },
+          {
+            onSuccess: (saved) => {
+              setNaming(false);
+              setName("");
+              setScope({ kind: "smart", id: saved.id });
+            },
+          },
+        );
+      }}
+    >
+      <Input
+        autoFocus
+        aria-label={t("library.smartName")}
+        className="h-7 w-48"
+        maxLength={200}
+        value={name}
+        onChange={(event) => {
+          setName(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setNaming(false);
+        }}
+      />
+      <Button size="sm" type="submit" disabled={!name.trim() || create.isPending}>
+        {t("library.save")}
+      </Button>
+    </form>
   );
 }
 

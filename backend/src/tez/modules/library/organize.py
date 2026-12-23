@@ -8,16 +8,17 @@ or deleted.
 
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
+from datetime import datetime
 from typing import Literal
 
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
-from tez.core.db import Database
+from tez.core.db import Database, utcnow
 from tez.core.errors import ErrorCode, TezError
 from tez.modules.files import service as files_service
 from tez.modules.files.models import TextStatus
-from tez.modules.library import citekeys, search_index
+from tez.modules.library import citekeys, search_index, smart
 from tez.modules.library.models import (
     Collection,
     CollectionPaper,
@@ -27,6 +28,7 @@ from tez.modules.library.models import (
     PaperTag,
     ReadingStatus,
     RelationKind,
+    SmartCollection,
     Tag,
 )
 from tez.modules.library.paper_service import PaperCard, PaperService
@@ -39,6 +41,8 @@ from tez.modules.library.schemas import (
     PaperDetail,
     RelatedPaper,
     SearchHits,
+    SmartCollectionView,
+    SmartFilter,
     TagView,
 )
 from tez.shared.text import fold
@@ -341,13 +345,25 @@ def _row(
         collection_ids=collections.get(paper.id, []),
         pdf="none" if pdf is None else pdf.value,
         added_at=paper.library_added_at,
+        retraction_status=paper.retraction_status,
     )
 
 
 def list_papers(
-    db: Database, *, collection_id: str | None = None, tag_id: str | None = None
+    db: Database,
+    *,
+    collection_id: str | None = None,
+    tag_id: str | None = None,
+    smart_collection_id: str | None = None,
 ) -> list[LibraryPaperRow]:
     """Papers in the library (not candidates, not the trash), newest first."""
+    if smart_collection_id is not None:
+        with db.session() as session:
+            saved = _smart(session, smart_collection_id)
+            wanted = smart.read_filter(saved.filter_version, saved.filter_json)
+        now = utcnow()
+        rows = list_papers(db, collection_id=collection_id, tag_id=tag_id)
+        return [row for row in rows if smart.matches(row, wanted, now)]
     with db.session() as session:
         conditions = _live_papers()
         if collection_id is not None:
@@ -476,3 +492,85 @@ def update_paper(db: Database, paper_id: str, *, citekey: str) -> PaperDetail:
 def search_papers(db: Database, query: str) -> SearchHits:
     hits = search_index.search(db, query)
     return SearchHits(paper_ids=hits.paper_ids, elapsed_ms=round(hits.elapsed_ms, 2))
+
+
+# --- smart collections (Task 69) ----------------------------------------------------------
+
+
+def _smart(session: Session, smart_collection_id: str) -> SmartCollection:
+    found = session.get(SmartCollection, smart_collection_id)
+    if found is None:
+        raise TezError(
+            ErrorCode.SMART_COLLECTION_NOT_FOUND,
+            {"smart_collection_id": smart_collection_id},
+            status=404,
+        )
+    return found
+
+
+def _smart_view(
+    saved: SmartCollection, rows: Sequence[LibraryPaperRow], now: datetime
+) -> SmartCollectionView:
+    try:
+        wanted = smart.read_filter(saved.filter_version, saved.filter_json)
+    except TezError as error:
+        # Written by a newer TEz, or damaged: shown, not counted, and not guessed at.
+        return SmartCollectionView(
+            id=saved.id,
+            name=saved.name,
+            filter_version=saved.filter_version,
+            filter=None,
+            paper_count=None,
+            error_code=error.code.value,
+        )
+    return SmartCollectionView(
+        id=saved.id,
+        name=saved.name,
+        filter_version=saved.filter_version,
+        filter=wanted,
+        paper_count=sum(1 for row in rows if smart.matches(row, wanted, now)),
+    )
+
+
+def list_smart_collections(db: Database) -> list[SmartCollectionView]:
+    """The saved filters by name, each with the papers it keeps counted now."""
+    rows = list_papers(db)
+    now = utcnow()
+    with db.session() as session:
+        saved = session.scalars(select(SmartCollection).order_by(SmartCollection.name))
+        return [_smart_view(s, rows, now) for s in saved]
+
+
+def create_smart_collection(db: Database, name: str, wanted: SmartFilter) -> SmartCollectionView:
+    with db.write_session() as session:
+        saved = LibraryRepository(session).add_smart_collection(
+            name, wanted.model_dump(mode="json", exclude_defaults=True)
+        )
+        saved.filter_version = smart.CURRENT_VERSION
+        session.flush()
+        saved_id = saved.id
+    return _one_smart(db, saved_id)
+
+
+def _one_smart(db: Database, smart_collection_id: str) -> SmartCollectionView:
+    rows = list_papers(db)
+    with db.session() as session:
+        return _smart_view(_smart(session, smart_collection_id), rows, utcnow())
+
+
+def update_smart_collection(
+    db: Database, smart_collection_id: str, *, name: str | None, wanted: SmartFilter | None
+) -> SmartCollectionView:
+    with db.write_session() as session:
+        saved = _smart(session, smart_collection_id)
+        if name is not None:
+            saved.name = name
+        if wanted is not None:
+            saved.filter_json = wanted.model_dump(mode="json", exclude_defaults=True)
+            saved.filter_version = smart.CURRENT_VERSION
+    return _one_smart(db, smart_collection_id)
+
+
+def delete_smart_collection(db: Database, smart_collection_id: str) -> None:
+    with db.write_session() as session:
+        session.delete(_smart(session, smart_collection_id))
