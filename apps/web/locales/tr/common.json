@@ -1552,5 +1552,20 @@
     "snowball": "Tümünü tarama listesine ekle",
     "snowballNeedsIncluded": "Kartopu için bu makaleyi etkin review'a dahil edin.",
     "snowballStarted": "Kartopu turu {{round}} başladı; kayıtları taramaya gelecek."
+  },
+  "integrity": {
+    "title": "Geri çekilme kontrolü",
+    "checkNow": "Şimdi kontrol et",
+    "lastChecked": "DOI'li kütüphane makaleleri en son {{date}} tarihinde kontrol edildi (Crossref, OpenAlex). Haftalık kontrol edilir.",
+    "neverChecked": "Henüz kontrol edilmedi. DOI'li kütüphane makaleleri haftalık kontrol edilir.",
+    "queued": "Arka planda kontrol ediliyor.",
+    "clean": "Kütüphanede geri çekilmiş ya da düzeltilmiş makale yok.",
+    "status": {
+      "retracted": "Geri çekildi",
+      "concern": "Endişe bildirimi",
+      "corrected": "Düzeltildi"
+    },
+    "includedRetracted_one": "Dahil edilen {{count}} çalışma geri çekilmiş ya da endişe bildirimi almış.",
+    "includedRetracted_other": "Dahil edilen {{count}} çalışma geri çekilmiş ya da endişe bildirimi almış."
   }
 }

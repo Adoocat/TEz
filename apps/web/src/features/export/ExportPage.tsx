@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useBackend } from "@/app/backend";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
+import { IntegritySection } from "@/features/integrity/IntegrityChecks";
 import { useCollections } from "@/features/library/api";
 import { useActiveReview } from "@/features/reviews/store";
 import { ApiError } from "@/lib/api/query";
@@ -360,6 +361,7 @@ export function ExportPage() {
               save={(name, content, mime) => platform.saveFile(name, content, mime)}
             />
           )}
+          <IntegritySection />
         </main>
       </div>
     </div>

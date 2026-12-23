@@ -12089,6 +12089,158 @@
         }
       }
     },
+    "/integrity": {
+      "get": {
+        "tags": [
+          "integrity"
+        ],
+        "summary": "Integrity Report",
+        "description": "Library papers flagged as retracted, of concern or corrected (Task 64).",
+        "operationId": "integrity_report_integrity_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No library is open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrity/check": {
+      "post": {
+        "tags": [
+          "integrity"
+        ],
+        "summary": "Start Check",
+        "description": "Check every library paper with a DOI again, in the worker.",
+        "operationId": "start_check_integrity_check_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckStarted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No library is open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/secrets": {
       "get": {
         "tags": [
@@ -13499,6 +13651,19 @@
           "unchanged"
         ],
         "title": "ChangeCount"
+      },
+      "CheckStarted": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id"
+        ],
+        "title": "CheckStarted"
       },
       "ChosenDecision": {
         "type": "string",
@@ -15223,6 +15388,61 @@
         ],
         "title": "FindResults"
       },
+      "FlaggedPaper": {
+        "properties": {
+          "paper_id": {
+            "type": "string",
+            "title": "Paper Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "retraction_status": {
+            "$ref": "#/components/schemas/RetractionStatus"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeView"
+            },
+            "type": "array",
+            "title": "Notices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paper_id",
+          "title",
+          "year",
+          "doi",
+          "retraction_status",
+          "notices"
+        ],
+        "title": "FlaggedPaper",
+        "description": "A library paper retracted, under an expression of concern, or corrected."
+      },
       "FulltextPage": {
         "properties": {
           "attachment_id": {
@@ -16220,6 +16440,35 @@
         ],
         "title": "InitiatedVia"
       },
+      "IntegrityReport": {
+        "properties": {
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "papers": {
+            "items": {
+              "$ref": "#/components/schemas/FlaggedPaper"
+            },
+            "type": "array",
+            "title": "Papers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "last_checked_at",
+          "papers"
+        ],
+        "title": "IntegrityReport"
+      },
       "IssueCode": {
         "type": "string",
         "enum": [
@@ -17160,6 +17409,40 @@
           "links"
         ],
         "title": "NoteView"
+      },
+      "NoticeView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "retraction",
+              "correction"
+            ],
+            "title": "Kind"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "doi",
+          "title"
+        ],
+        "title": "NoticeView"
       },
       "OpenAccessQueued": {
         "properties": {

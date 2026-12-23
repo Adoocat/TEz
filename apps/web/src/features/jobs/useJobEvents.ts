@@ -39,6 +39,11 @@ export function useJobEvents(): void {
               if (job.type === "citations.refresh" && job.status === "done") {
                 void queryClient.invalidateQueries({ queryKey: ["citations"] });
               }
+              // Retractions checked: flags, notices and the inspector's strip (Task 64).
+              if (job.type === "integrity.check" && job.status === "done") {
+                void queryClient.invalidateQueries({ queryKey: ["integrity"] });
+                void queryClient.invalidateQueries({ queryKey: ["library"] });
+              }
             }
           }
         } catch {

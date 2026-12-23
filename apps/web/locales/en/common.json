@@ -1552,5 +1552,20 @@
     "snowball": "Add all to screening",
     "snowballNeedsIncluded": "Include this paper in the active review to snowball from it.",
     "snowballStarted": "Snowballing round {{round}} started; its records arrive in screening."
+  },
+  "integrity": {
+    "title": "Retraction check",
+    "checkNow": "Check now",
+    "lastChecked": "Library papers with a DOI last checked on {{date}} (Crossref, OpenAlex). Checked weekly.",
+    "neverChecked": "Not checked yet. Library papers with a DOI are checked weekly.",
+    "queued": "Checking in the background.",
+    "clean": "No retracted or corrected papers in the library.",
+    "status": {
+      "retracted": "Retracted",
+      "concern": "Expression of concern",
+      "corrected": "Corrected"
+    },
+    "includedRetracted_one": "{{count}} included study was retracted or is under an expression of concern.",
+    "includedRetracted_other": "{{count}} included studies were retracted or are under an expression of concern."
   }
 }

@@ -11,6 +11,7 @@ from tez.modules.assets import models as assets_models
 from tez.modules.citations import models as citations_models
 from tez.modules.files import models as files_models
 from tez.modules.fulltext import models as fulltext_models
+from tez.modules.integrity import models as integrity_models
 from tez.modules.jobs import models as jobs_models
 from tez.modules.library import models as library_models
 from tez.modules.matrix import models as matrix_models
@@ -29,6 +30,7 @@ __all__ = [
     "citations_models",
     "files_models",
     "fulltext_models",
+    "integrity_models",
     "jobs_models",
     "library_models",
     "matrix_models",

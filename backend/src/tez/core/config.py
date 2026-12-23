@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     # Look up the citations of papers added to the library (OpenAlex, Semantic Scholar; Task 59).
     # The end-to-end tests turn it off to stay off the web.
     follow_citations: bool = True
+    # Check library papers for retractions and corrections weekly (Task 64); off in tests.
+    check_retractions: bool = True
 
     @field_validator("log_level", mode="before")
     @classmethod
