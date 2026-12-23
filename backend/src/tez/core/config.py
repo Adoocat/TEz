@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     job_lease_seconds: float = 30.0
     # How often an idle worker looks for new jobs.
     worker_poll_seconds: float = 0.5
+    # Look up the citations of papers added to the library (OpenAlex, Semantic Scholar; Task 59).
+    # The end-to-end tests turn it off to stay off the web.
+    follow_citations: bool = True
 
     @field_validator("log_level", mode="before")
     @classmethod

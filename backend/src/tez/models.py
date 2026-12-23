@@ -8,6 +8,7 @@ from tez.core.db import Base
 from tez.modules.anchors import models as anchors_models
 from tez.modules.annotations import models as annotations_models
 from tez.modules.assets import models as assets_models
+from tez.modules.citations import models as citations_models
 from tez.modules.files import models as files_models
 from tez.modules.fulltext import models as fulltext_models
 from tez.modules.jobs import models as jobs_models
@@ -25,6 +26,7 @@ __all__ = [
     "anchors_models",
     "annotations_models",
     "assets_models",
+    "citations_models",
     "files_models",
     "fulltext_models",
     "jobs_models",

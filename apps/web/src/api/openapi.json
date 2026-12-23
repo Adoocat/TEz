@@ -11406,6 +11406,162 @@
         }
       }
     },
+    "/citations": {
+      "get": {
+        "tags": [
+          "citations"
+        ],
+        "summary": "List Edges",
+        "description": "Citation edges inside the library, or those to and from one paper.",
+        "operationId": "list_edges_citations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "paper_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Paper Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CitationEdgeView"
+                  },
+                  "title": "Response List Edges Citations Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No library is open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/citations/refresh": {
+      "post": {
+        "tags": [
+          "citations"
+        ],
+        "summary": "Refresh",
+        "description": "Look up every library paper's citations again, in the worker.",
+        "operationId": "refresh_citations_refresh_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshStarted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No library is open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/secrets": {
       "get": {
         "tags": [
@@ -12828,6 +12984,33 @@
         "title": "ChosenDecision",
         "description": "What a person can choose; `undecided` is only ever written by undo."
       },
+      "CitationEdgeView": {
+        "properties": {
+          "citing_paper_id": {
+            "type": "string",
+            "title": "Citing Paper Id"
+          },
+          "cited_paper_id": {
+            "type": "string",
+            "title": "Cited Paper Id"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citing_paper_id",
+          "cited_paper_id",
+          "sources"
+        ],
+        "title": "CitationEdgeView",
+        "description": "One library paper citing another, and the sources that say so."
+      },
       "CollectionCreate": {
         "properties": {
           "name": {
@@ -13780,6 +13963,16 @@
           "forward"
         ],
         "title": "Direction"
+      },
+      "EdgeSource": {
+        "type": "string",
+        "enum": [
+          "openalex",
+          "semantic_scholar",
+          "grobid"
+        ],
+        "title": "EdgeSource",
+        "description": "Where an edge came from: a web source's reference list or GROBID's reading of the PDF."
       },
       "ErrorDetail": {
         "properties": {
@@ -17910,6 +18103,19 @@
           "matched_paper_id"
         ],
         "title": "ReferenceView"
+      },
+      "RefreshStarted": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id"
+        ],
+        "title": "RefreshStarted"
       },
       "RelatedPaper": {
         "properties": {

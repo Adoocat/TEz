@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from tez.core.db import utcnow
 from tez.core.errors import ErrorCode, TezError
+from tez.modules.citations import queue as citations_queue
 from tez.modules.library import citekeys
 from tez.modules.library.models import (
     Collection,
@@ -179,6 +180,9 @@ class PaperService:
             paper.library_added_at = now
         self.assign_citekeys(new)
         self._session.flush()
+        if new:
+            # Their citations to and from the rest of the library (Task 59).
+            citations_queue.follow_new_papers(self._session)
         return len(new), len(papers) - len(new)
 
     def assign_citekeys(self, papers: Iterable[Paper]) -> None:
