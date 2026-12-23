@@ -1073,6 +1073,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/searches/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Saved Searches
+         * @description The review's saved API searches, each with its alert and new-paper count (Task 62).
+         */
+        get: operations["list_saved_searches_searches_saved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/searches/queries/{query_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Saved Search
+         * @description Save, rename or unsave a search's query, or set its new-paper alert.
+         */
+        patch: operations["update_saved_search_searches_queries__query_id__patch"];
+        trace?: never;
+    };
+    "/searches/queries/{query_id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Saved Search Seen
+         * @description The alert's new papers so far have been seen: the badge starts again from zero.
+         */
+        post: operations["mark_saved_search_seen_searches_queries__query_id__seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/searches/{search_id}/events": {
         parameters: {
             query?: never;
@@ -3651,7 +3711,7 @@ export interface components {
          * InitiatedVia
          * @enum {string}
          */
-        InitiatedVia: "gui" | "cli";
+        InitiatedVia: "gui" | "cli" | "alert";
         /** IntegrityReport */
         IntegrityReport: {
             /** Last Checked At */
@@ -4594,6 +4654,44 @@ export interface components {
             retrieved_count: number;
             error: components["schemas"]["ErrorDetail"] | null;
         };
+        /** SavedSearchUpdate */
+        SavedSearchUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Saved */
+            saved?: boolean | null;
+            /** Alert Enabled */
+            alert_enabled?: boolean | null;
+            /** Frequency Days */
+            frequency_days?: number | null;
+        };
+        /** SavedSearchView */
+        SavedSearchView: {
+            /** Query Id */
+            query_id: string;
+            /** Review Id */
+            review_id: string;
+            /** Name */
+            name: string;
+            /** Query */
+            query: string;
+            /** Filters */
+            filters: {
+                [key: string]: unknown;
+            };
+            /** Sources */
+            sources: string[];
+            /** Alert Enabled */
+            alert_enabled: boolean;
+            /** Frequency Days */
+            frequency_days: number;
+            /** Last Run At */
+            last_run_at: string | null;
+            /** Latest Search Id */
+            latest_search_id: string | null;
+            /** New Count */
+            new_count: number;
+        };
         /**
          * Scale
          * @description Wrapper so the option list is validated as a whole (unique values).
@@ -4672,6 +4770,8 @@ export interface components {
             search_id: string;
             /** Review Id */
             review_id: string;
+            /** Query Id */
+            query_id?: string | null;
             /** Query */
             query: string;
             /** File Name */
@@ -4735,6 +4835,11 @@ export interface components {
             in_review: boolean;
             /** Sources */
             sources: components["schemas"]["ResultSource"][];
+            /**
+             * New
+             * @default false
+             */
+            new: boolean;
         };
         /** SearchStart */
         SearchStart: {
@@ -9383,6 +9488,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExternalSearchView"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_saved_searches_searches_saved_get: {
+        parameters: {
+            query: {
+                review_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchView"][];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_saved_search_searches_queries__query_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                query_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedSearchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchView"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mark_saved_search_seen_searches_queries__query_id__seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                query_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchView"];
                 };
             };
             /** @description Missing or invalid token */

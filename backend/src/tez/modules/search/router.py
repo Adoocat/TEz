@@ -9,7 +9,7 @@ from tez.core.errors import ErrorCode, TezError
 from tez.modules.library.router import get_library
 from tez.modules.library.service import Library
 from tez.modules.reviews import service as reviews_service
-from tez.modules.search import external, queries
+from tez.modules.search import alerts, external, queries
 from tez.modules.search.live import LiveSearch, SearchRegistry
 from tez.modules.search.providers.base import SearchRequest
 from tez.modules.search.providers.registry import (
@@ -21,6 +21,8 @@ from tez.modules.search.providers.registry import (
 from tez.modules.search.schemas import (
     ExternalSearchCreate,
     ExternalSearchView,
+    SavedSearchUpdate,
+    SavedSearchView,
     SearchOverview,
     SearchResultRow,
     SearchStart,
@@ -128,6 +130,26 @@ def save_external_search(body: ExternalSearchCreate, library: LibraryDep) -> Ext
 
 
 # `responses` puts SourceProgress in the OpenAPI schema, so the client knows the event's shape.
+@router.get("/saved")
+def list_saved_searches(review_id: str, library: LibraryDep) -> list[SavedSearchView]:
+    """The review's saved API searches, each with its alert and new-paper count (Task 62)."""
+    return alerts.saved_searches(library.db, review_id)
+
+
+@router.patch("/queries/{query_id}")
+def update_saved_search(
+    query_id: str, body: SavedSearchUpdate, library: LibraryDep
+) -> SavedSearchView:
+    """Save, rename or unsave a search's query, or set its new-paper alert."""
+    return alerts.update_saved(library.db, query_id, body)
+
+
+@router.post("/queries/{query_id}/seen")
+def mark_saved_search_seen(query_id: str, library: LibraryDep) -> SavedSearchView:
+    """The alert's new papers so far have been seen: the badge starts again from zero."""
+    return alerts.mark_seen(library.db, query_id)
+
+
 @router.get(
     "/{search_id}/events",
     response_class=EventSourceResponse,

@@ -27,7 +27,7 @@ beforeEach(() => {
   useJobsStore.setState({ jobs: {} });
   useLayoutStore.setState({ sidebarOpen: true, inspectorOpen: true });
   useActiveReviewStore.setState({ activeReviewId: null });
-  useSearchView.setState({ activeSearchId: null, selectedPaperId: null });
+  useSearchView.setState({ activeSearchId: null, selectedPaperId: null, tab: "results" });
   window.location.hash = "#/search";
   // jsdom has no layout; the list needs a size to decide which rows to draw.
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(VIEWPORT);

@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tez.core.db import Database
@@ -12,7 +13,7 @@ from tez.core.errors import ErrorDetail
 from tez.modules.library.models import IdentifierScheme
 from tez.modules.library.paper_service import PaperCard, PaperService
 from tez.modules.reviews.service import paper_ids_in_review
-from tez.modules.search.models import RunMethod, RunStatus, SearchRun
+from tez.modules.search.models import RunMethod, RunStatus, SearchResult, SearchRun
 from tez.modules.search.repository import SearchRepository
 from tez.modules.search.schemas import (
     ResultSource,
@@ -50,6 +51,7 @@ def _overview(session: Session, search_id: str) -> SearchOverview | None:
     return SearchOverview(
         search_id=search_id,
         review_id=first.review_id,
+        query_id=query.id if query else None,
         query=query.query_text if query else (first.translated_query or ""),
         file_name=first.file_name,
         filters=query.filters_json if query else None,
@@ -78,7 +80,7 @@ def history(db: Database, review_id: str) -> list[SearchOverview]:
 
 
 def _result_row(
-    card: PaperCard, sources: list[ResultSource], *, in_review: bool
+    card: PaperCard, sources: list[ResultSource], *, in_review: bool, new: bool
 ) -> SearchResultRow:
     paper = card.paper
     return SearchResultRow(
@@ -101,7 +103,41 @@ def _result_row(
         in_library=paper.library_added_at is not None,
         in_review=in_review,
         sources=sources,
+        new=new,
     )
+
+
+# --- what is new (Task 62) ---
+
+
+def _papers_of(session: Session, runs: Sequence[SearchRun]) -> set[str]:
+    if not runs:
+        return set()
+    return set(
+        session.scalars(
+            select(SearchResult.paper_id).where(SearchResult.run_id.in_([r.id for r in runs]))
+        )
+    )
+
+
+def _earlier_papers(session: Session, review_id: str, before: datetime) -> set[str]:
+    """Papers any run of the review returned before `before`."""
+    return set(
+        session.scalars(
+            select(SearchResult.paper_id)
+            .join(SearchRun, SearchRun.id == SearchResult.run_id)
+            .where(SearchRun.review_id == review_id, SearchRun.executed_at < before)
+        )
+    )
+
+
+def new_paper_ids(session: Session, search_id: str) -> set[str]:
+    """Papers this search found that no earlier search of the review had returned."""
+    runs = list(session.scalars(select(SearchRun).where(SearchRun.search_id == search_id)))
+    if not runs:
+        return set()
+    started = min(run.executed_at for run in runs)
+    return _papers_of(session, runs) - _earlier_papers(session, runs[0].review_id, started)
 
 
 def result_rows(db: Database, search_id: str) -> list[SearchResultRow]:
@@ -122,8 +158,9 @@ def result_rows(db: Database, search_id: str) -> list[SearchResultRow]:
                 )
         cards = PaperService(session).cards(by_paper)
         in_review = paper_ids_in_review(db, runs[0].review_id) if runs else set[str]()
+        fresh = new_paper_ids(session, search_id)
         rows = [
-            _result_row(cards[pid], sources, in_review=pid in in_review)
+            _result_row(cards[pid], sources, in_review=pid in in_review, new=pid in fresh)
             for pid, sources in by_paper.items()
         ]
     rows.sort(key=lambda row: min(s.rank for s in row.sources))

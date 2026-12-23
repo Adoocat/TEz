@@ -238,7 +238,8 @@
     "grobid.unreachable": "GROBID does not answer at the address in Settings. Is it running?",
     "grobid.failed": "GROBID could not read this paper.",
     "smart_collection.not_found": "This smart collection no longer exists.",
-    "smart_collection.filter_unreadable": "This smart collection was saved by a newer TEz and cannot be read here."
+    "smart_collection.filter_unreadable": "This smart collection was saved by a newer TEz and cannot be read here.",
+    "search.query_not_found": "That saved search no longer exists."
   },
   "reviews": {
     "active": "Active review",
@@ -457,7 +458,8 @@
       "allYears": "All years",
       "via": {
         "gui": "App",
-        "cli": "Terminal"
+        "cli": "Terminal",
+        "alert": "New-paper alert"
       },
       "status": {
         "ok": "complete",
@@ -499,7 +501,21 @@
       }
     },
     "thesesOnly": "Theses only",
-    "thesesOnlyHint": "Only OpenAlex and Crossref can be asked for theses; the other sources sit this search out."
+    "thesesOnlyHint": "Only OpenAlex and Crossref can be asked for theses; the other sources sit this search out.",
+    "saved": {
+      "title": "Saved searches",
+      "none": "No saved searches yet. Run a search and save its query.",
+      "save": "Save query",
+      "name": "Search name",
+      "savedAs": "Saved as “{{name}}”",
+      "alert": "New-paper alert",
+      "frequency": "How often",
+      "every_one": "Every day",
+      "every_other": "Every {{count}} days",
+      "newCount_one": "{{count}} new paper",
+      "newCount_other": "{{count}} new papers"
+    },
+    "new": "New"
   },
   "imports": {
     "open": "Import file",

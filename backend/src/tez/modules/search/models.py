@@ -17,6 +17,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -26,6 +27,8 @@ from tez.core.db import Base, CreatedMixin, TimestampMixin, UtcDateTime, enum_ty
 class InitiatedVia(StrEnum):
     GUI = "gui"
     CLI = "cli"
+    # A saved search run again by its new-paper alert, in the worker (Task 62).
+    ALERT = "alert"
 
 
 class RunStatus(StrEnum):
@@ -72,8 +75,13 @@ class SearchQuery(TimestampMixin, Base):
     # `search_run.source`. Its runs are imports of the exported results. None: API sources.
     external_source: Mapped[str | None] = mapped_column(String(64))
     filters_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    # Saved by the user (Task 62): listed in the sidebar, and can have a new-paper alert.
+    saved: Mapped[bool] = mapped_column(default=False, server_default=false())
     alert_enabled: Mapped[bool] = mapped_column(default=False)
+    alert_frequency_days: Mapped[int] = mapped_column(Integer, default=7, server_default="7")
     alert_last_run_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+    # When the user last looked at the alert's results: what came after is "new" in the badge.
+    alert_seen_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
 
 
 class SearchRun(CreatedMixin, Base):
