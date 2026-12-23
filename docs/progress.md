@@ -64,14 +64,27 @@ Durum değerleri: bekliyor · sürüyor · incelemede · bitti · ertelendi
 | 55 · Şekil ve tablo galerisi | bitti | `task/55-figure-gallery` · #76 | E · Yeni `modules/assets`, migration 0026 (`extracted_asset`). Okuyucuda "Şekil ya da tablo sakla" aracı: çizilen alan sayfadan PNG olarak kesilir, tür, etiket ve açıklamayla saklanır; yeri bir alan anchor'ı, resmi `derived/<ek>/assets/`. `/gallery` (gezinmede): kartlar (resim, etiket, açıklama, "Kim vd. 2024, s. 7", kayıp uyarısı), tür ve sözcükle süzme, 2–4 öğeyi yan yana karşılaştırma (kaydırma birlikte), seçilenleri kaynaklarıyla tek HTML olarak dışa aktarma, düzenleme, sorarak silme (anchor kalır). E2E: öğeden PDF'teki yere dönülür. Ayrıntı: ADR 0036 |
 | 56 · GROBID (isteğe bağlı) | bitti | `task/56-grobid` · #77 | E · Yeni `modules/structure`, migration 0027 (`structure_read`, `document_section`, `reference_entry`). Ayarlar → Kaynaklar'da GROBID adresi; yalnız `localhost`/`127.0.0.1`/`[::1]` kabul edilir (1. kural). Adres yokken okuyucuda "Yapı" sekmesi yok, uç nokta `grobid.off` der. İstek üzerine işçi işi (`grobid.read`): PDF GROBID'e gider, bölümler (sayfalarıyla, tür Türkçe/İngilizce başlıktan) ve kaynakça (başlık, yazarlar, yıl, DOI, ham metin; kütüphanedeki makaleyle DOI ya da başlıktan eşleşir) saklanır; GROBID yoksa ya da bozuk yanıt verirse hata kaydedilir, okuyucu gösterir. Adaptör bir `Protocol` arkasında; testler kayıtlı yanıtla, ağa çıkmaz. Ayrıca: okuyucunun sayfa numarasını adrese yazan zamanlayıcı, okuyucudan çıkan bir bağlantının adresini ezebiliyordu (kanıt E2E'si 4'te 1 düşüyordu); artık adres okuyucudayken yazar. Ayrıntı: ADR 0037 |
 | 57 · Kapanış | bitti | `task/57-closing` · #78 | F · Kabul E2E'si (`e2e/journey.spec.ts`): sihirbazla inceleme → Scopus dışa aktarımı arayüzden içe aktarılıp arama kaydı olur → başlık-özet klavyeyle (2 dahil, editoryal E1 ile hariç) → tam metin PDF yanında → matris ve sütun → okuyucuda seçilen cümle hücreye bağlanır, hücrede kaynağıyla görünür; sayılar kararlardan. Aşama 2'de denenmeyen "dosyadan içe aktarma" ilk kez arayüzden sınandı. Demo: `python -m tez.devtools.demo <klasör> --review` uydurma bir inceleme ekler (Scopus 8 + IEEE 4 kayıt, 1 yineleme, başlık-özette 3 hariç, 1 rapor bulunamadı, tam metinde 1 hariç, 6 dahil; üretilen PDF'ler; her bulgusu PDF'teki cümleye bağlı matris), PRISMA sayıları testle denetlenir. README Aşama 3'e göre güncellendi (okuma, notlar, matris, galeri, GROBID, demo, kısayollar) |
+| 58 · Aşama 3 elle denemesi | bekliyor | | Aşama 4 · 0. Masaüstü (WebView2) ve gerçek yerel GROBID |
+| 59 · Atıf kenarları | bekliyor | | Aşama 4 · A |
+| 60 · Atıf grafiği ekranı | bekliyor | | Aşama 4 · A |
+| 61 · Denetçide "Atıflar" sekmesi | bekliyor | | Aşama 4 · A |
+| 62 · Kayıtlı API aramaları ve yeni makale uyarısı | bekliyor | | Aşama 4 · B |
+| 63 · Harici arama hatırlatması | bekliyor | | Aşama 4 · B |
+| 64 · Geri çekilme ve düzeltme kontrolü | bekliyor | | Aşama 4 · B |
+| 65 · DOAJ | bekliyor | | Aşama 4 · C. Ayrı onay + ADR |
+| 66 · ERIC | bekliyor | | Aşama 4 · C. Ayrı onay + ADR |
+| 67 · CORE | bekliyor | | Aşama 4 · C. Ayrı onay + ADR |
+| 68 · DergiPark | bekliyor | | Aşama 4 · C. Ayrı onay + ADR; koşullar uygun değilse dosya yolu |
+| 69 · Akıllı koleksiyonlar | bekliyor | | Aşama 4 · D |
+| 70 · Kapanış | bekliyor | | Aşama 4 · E |
 
-Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 görevleri". Aşama 2 görevlerinin (24–42) ayrıntısı ve kabul kriterleri: `docs/plan.md` → "Aşama 2 görevleri". Nottaki harf, plandaki grubu gösterir (A review temeli · B kaynaklar · C eleme · D PRISMA ve diğer yöntemler · E kalite · F çıktılar · G iki değerlendirici).
+Aşama 4 görevlerinin (58–70) ayrıntısı ve kabul kriterleri: `docs/plan.md` → "Aşama 4 görevleri"; kapsam ve aşama sırası kararı ADR 0038'de (Aşama 5 kurulum ve günlük kullanım, Aşama 6 yapay zekâ). Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 görevleri". Aşama 2 görevlerinin (24–42) ayrıntısı ve kabul kriterleri: `docs/plan.md` → "Aşama 2 görevleri". Nottaki harf, plandaki grubu gösterir (A review temeli · B kaynaklar · C eleme · D PRISMA ve diğer yöntemler · E kalite · F çıktılar · G iki değerlendirici).
 
 ## Sonraya
 
 - (57) Uçtan uca denemede PDF'ler sürükle-bırakın çağırdığı API ile eklendi; "PDF bul" (Unpaywall) ağ gerektirdiği için E2E'de yok. Masaüstü (Tauri) uygulamasında ve gerçek bir GROBID ile Aşama 3 akışı elle denenmedi. README'deki ekran görüntüleri Aşama 2'den; okuyucu, matris ve galeri için yenileri demo incelemesinden alınabilir.
 - (57) İçe aktarma penceresinde "Found through" seçicisinin erişilebilir adı yanındaki "Database" etiketini de içeriyor (Playwright `getByLabel("Database")` iki öğe buldu); etiketler ayrılmalı.
-- (56) Test yanıtı GROBID 0.8'in TEI biçiminde ama çalışan bir GROBID'den kaydedilmedi; gerçek GROBID ile ilk denemede farklar çıkabilir. Kaynakçadan atıf ağı (`citation_edge`) Aşama 4'te.
+- (56) Test yanıtı GROBID 0.8'in TEI biçiminde ama çalışan bir GROBID'den kaydedilmedi; gerçek GROBID ile ilk denemede farklar çıkabilir. Kaynakçadan atıf ağı (`citation_edge`) Aşama 4'te. → Görev 58 (gerçek GROBID), 59 (atıf ağı).
 - (55) Galeri resmi ekrandaki yakınlaştırmayla kesilir; düşük yakınlaştırmada küçük olur (işçide PDFium ile çizim sonra). Tablolardan hücre verisi (`data_json`) çıkarılmıyor.
 - (55) Hız testleri (okuyucunun 300 sayfası, matrisin 100 × 15'i) bu makinede aynı kodla bir geçip bir iki kat yavaş kalıyor: makinenin hızı dalgalanıyor. CI'da geçiyorlar; sınırlar aynı bırakıldı.
 - (52) Matriste satırları koleksiyon ve etikete göre süzme yok (yalnız metin); sütunları sürükleyerek sıralama arayüzde yok (API var); matris adını değiştirme ve silme arayüzde yok. Çoklu seçenekli satır gruplamada ilk seçeneğinin grubunda durur.
@@ -84,9 +97,9 @@ Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 
 - (43) Taranmış PDF için OCR yok (Aşama 3 kararı); yalnız bilgi şeridi ve alan işaretleme.
 - (34) PRISMA sayıları yalnız `owner` kararlarıyla; Görev 42 uzlaşma (`consensus`) kararlarını önceliklendirecek. Review panelinin aşama kartları hâlâ kendi sayımını yapıyor (bkz. 31); PRISMA servisine bağlanabilir.
 - (37) Elle eklenen kaydı düzenleme veya silme yok (kayıtlar yalnız eklenir); yanlış girilen kayıt elemede hariç tutulur. Kayıt (sicil) ve web sayfası türleri `other` olarak saklanıyor; BibTeX/RIS'te `@misc`/`GEN` çıkar.
-- (36) Tasarım 4.4'teki denetçi "Atıflar" sekmesi (bir makalenin kaynakları ve atıf yapanları, "Tümünü tarama listesine ekle") yok; kartopu yalnız review panelinden. OpenAlex anahtarsız yalnız ilk sayfayı (200 kayıt) veriyor; çok atıf alan tohumlarda tur `partial` olur.
+- (36) Tasarım 4.4'teki denetçi "Atıflar" sekmesi (bir makalenin kaynakları ve atıf yapanları, "Tümünü tarama listesine ekle") yok; kartopu yalnız review panelinden (→ Görev 61). OpenAlex anahtarsız yalnız ilk sayfayı (200 kayıt) veriyor; çok atıf alan tohumlarda tur `partial` olur.
 - (32) Eleme oturum sayacı ve geri alma listesi bellekte; uygulama yeniden açılınca sıfırlanır. Notu olan kararsız kayıt için not da yalnız bellekte bekler, karar verilince kaydedilir.
-- (32) Tasarımdaki "Tekilleştirme güveni", "Benzerlik: kütüphanede benzer N makale" ve YZ ön skoru çipleri yok (YZ Aşama 5).
+- (32) Tasarımdaki "Tekilleştirme güveni", "Benzerlik: kütüphanede benzer N makale" ve YZ ön skoru çipleri yok (YZ Aşama 6).
 - (31) `ReviewsRepository.decide/current_decisions` eleme servisinin kopyası; review paneli (`overview`) hâlâ onları kullanıyor (yalnız `owner` ve `undecided` olmayanları sayacak şekilde düzeltildi). Döngüsel içe aktarmayı çözüp paneli `ScreeningService`'e taşımak ve kopyaları silmek gerekir.
 - (30) Genel haritadaki komut paleti (Ctrl+K) ve "bu ekranda ara" (Ctrl+F) ile okuyucudaki `H` / `⇧N` (vurgu, not) henüz yok; özellikleri gelince haritaya eklenir. Tarayıcı modunda Ctrl+1…7 tarayıcının sekme kısayolu olduğu için yalnız masaüstünde çalışır.
 - (26) Dışa aktarma rehberlerinin adımları örnek dosyalar gelirken her sitede doğrulanmalı (arayüzler değişebiliyor). Google Scholar ve TR Dizin 2026-11-16'da doğrulandı.
@@ -108,10 +121,10 @@ Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 
 - (ADR 0019) Zotero Connector'ın YÖK Tez sayfalarını tanıyıp tanımadığı bir kez denenmeli; tanıyorsa Zotero → RIS → TEz yolu bugün kullanılabilir ve dışa aktarma rehberine yazılır.
 - (ADR 0019) Tarayıcı bağlayıcısı (Zotero Connector benzeri): kullanıcı açtığı sonuç sayfasını tek tıkla TEz'e gönderir; YÖK Tez, Google Scholar, JSTOR. Yeni mimari bileşen; Aşama 6 sonrası, onay + ADR ile.
 - (23) BibTeX yazıcısı her tezi `@phdthesis` yazıyor (`writers.py`); yüksek lisans tezi `@mastersthesis` olmalı (RIS'te ikisi de `THES`). Tez türü (yüksek lisans/doktora) şimdilik saklanmıyor. → Görev 28.
-- (23) Planın komut tablosundaki `tez list`, `tez jobs`, `tez backup`, `tez prisma` ve pencere komutları (`tez <dosya>` masaüstünü başlatır) Aşama 6'daki konsol kabuğuyla.
+- (23) Planın komut tablosundaki `tez list`, `tez jobs`, `tez backup`, `tez prisma` ve pencere komutları (`tez <dosya>` masaüstünü başlatır) Aşama 5'teki konsol kabuğuyla.
 - (23) Typer'ın gömülü Click'inde "Usage:" ve "Try … for help." sabit yazılı; Türkçe yardımda İngilizce kalıyor.
 - (23) Dışa aktarma ekranı (tasarım 5.10): kapsam seçimi, atıf anahtarı biçimi önizlemesi.
-- (22) `tez://` şemasının işletim sistemine kaydı, PATH'teki `tez` komutu ve "Open with TEz" kurulum paketiyle (Aşama 6).
+- (22) `tez://` şemasının işletim sistemine kaydı, PATH'teki `tez` komutu ve "Open with TEz" kurulum paketiyle (Aşama 5).
 - (22) Klasör için içe aktarma önizleme diyaloğu (tasarım 4.6) ve kütüphane değiştirme (açık soru 1).
 - (22) `lib/platform/tauri.ts` açma istekleri yolunun otomatik testi yok (Tauri API taklidi gerekir); masaüstünde elle doğrulandı.
 - (21) Otomatik/zamanlanmış yedek ve son *n* yedeği tutma; durum çubuğunda "son yedek" (tasarım).
@@ -122,7 +135,7 @@ Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 
 - (19) Sütun gizleme/yeniden sıralama, kart/zaman çizelgesi/atıf grafiği görünümleri (tasarım 4.3).
 - (19) Toplu SQL ile makale silme `paper_fts`'i atlar; çöp kutusunu boşaltma ORM ile yapılmalı veya ardından yeniden indekslemeli.
 - (19) Web modunda token'lı bağlantı aynı sekmede yalnızca hash değişirse alınmıyor (sayfa yeniden yüklenmeli); `tez serve` bağlantısı yeni sekmede açıldığı için sorun değil, istenirse `hashchange` dinlenebilir.
-- (18) Koleksiyonları elle sıralama (`sort_order` var, arayüz yok); akıllı koleksiyonlar (tasarım 4.3).
+- (18) Koleksiyonları elle sıralama (`sort_order` var, arayüz yok); akıllı koleksiyonlar (tasarım 4.3) → Görev 69.
 - (18) Kenar çubuğu klavyeyle ağaç gezintisi (ok tuşları, `role="tree"`).
 - (CI) 2026-11-11'de GitHub runner'larında `azure.archive.ubuntu.com` DNS'te çözülemedi; Rust işi `apt-get`'te takıldı. Tekrarlarsa apt adımına zaman aşımı/ayna değişikliği eklenmeli.
 - (17) Unpaywall'ın gerçek bir yanıtı kaydedilmedi (gerçek e-posta gerekir); ilk gerçek kullanımda şema doğrulanmalı, kaset eklenmeli.
@@ -144,10 +157,10 @@ Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 
 - (11) DBLP sağlayıcısı: dblp API istemcilerine izin verirse veya koruma kalkarsa eklenir; o zamana dek çip gizli (ADR 0008).
 - (11) OpenAlex'te anahtarla `cursor` sayfalaması henüz kaydedilmedi (anahtar yoktu); ilk gerçek kullanımda doğrulanmalı, sonra kaset eklenmeli.
 - (11) Sağlayıcı ayarları (hız, kota) yapılandırılabilir olmalı (plan, riskler); şimdilik kodda.
-- Tasarımda olup Aşama 1'de gizlenecekler: YZ öğeleri, vurgu/not, kart/zaman/atıf grafiği görünümleri, tam metin arama, Zotero, "Yeni makale uyarısı", sistem entegrasyonu adımı (Aşama 6).
+- Tasarımda olup Aşama 1'de gizlenecekler: YZ öğeleri, vurgu/not, kart/zaman/atıf grafiği görünümleri, tam metin arama, Zotero, "Yeni makale uyarısı", sistem entegrasyonu adımı (Aşama 5).
 - Eksik tasarımlar: 4.1 karşılama ve yeni review formu, 4.6'nın tamamı, bileşen sayfası, daraltılmış kabuk, boş/yükleniyor/çevrimdışı durumları, İngilizce sürümler, koyu tema (yalnız matris var).
 - (S1) Sidecar'ı Tauri eklentileri yüklenmeden, `run()` başında `std::process` ile başlatmak ~300 ms kazandırır (Görev 3/8).
-- (S1) Açılışta "süreç → Rust main" ~600 ms; imzalı paketle yeniden ölçülmeli (Aşama 6, kod imzalama).
+- (S1) Açılışta "süreç → Rust main" ~600 ms; imzalı paketle yeniden ölçülmeli (Aşama 5, kod imzalama).
 - (S1/20) pdf.js belleği WebView2'de gerçek makalelerle ölçülmeli (spike: 170 → ~410 MB; Görev 20 headless Chromium'da JS yığını 35 MB sabit, tuval en çok 3).
 - (3) SSE uçları uzun yaşadığı için tek satır log; PDF aralık istekleri Görev 20'de DEBUG'a indirildi.
 - (4) Görev 5: kütüphane açılışında `migrate(db)` çağrılmalı; migration öncesi `backups/`'a kopya alınması değerlendirilmeli.
@@ -164,11 +177,11 @@ Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 
 - (8) Komut paleti (Ctrl+K), özel pencere başlığı ve panel genişliği ayarlama henüz yok.
 - (S1/8) Sidecar'ı `setup()` yerine `run()` başında başlatmak ~300 ms kazandırabilir (ölçülmedi).
 - (2) Branch koruması (CI geçmeden `main`'e birleştirme yok): özel repoda GitHub Pro gerekiyor; repo açık olunca veya Pro ile açılmalı.
-- (2) Windows'ta da CI (geliştirme Windows'ta; yol/satır sonu hatalarını yakalar). Paketleme işiyle birlikte (Aşama 6) veya daha önce.
+- (2) Windows'ta da CI (geliştirme Windows'ta; yol/satır sonu hatalarını yakalar). Paketleme işiyle birlikte (Aşama 5) veya daha önce.
 - (2) Dependabot ile GitHub Actions ve kilit dosyası güncellemeleri.
 - (2) pre-commit'in boşluk / büyük dosya / YAML kontrolleri CI'da da çalışsın (şimdilik yalnız yerelde).
 - (1) TypeScript 7'ye geçiş: typescript-eslint desteği gelince.
-- (S1) macOS/Linux'ta Job Object yerine stdin-EOF bekçisi + Linux'ta `PR_SET_PDEATHSIG` (Aşama 6).
+- (S1) macOS/Linux'ta Job Object yerine stdin-EOF bekçisi + Linux'ta `PR_SET_PDEATHSIG` (Aşama 5).
 - (35) Diyagram dosyası `lib/download.ts` (geçici bağlantı) ile kaydediliyor; tarayıcıda çalışıyor, masaüstünde (WebView2) elle denenmedi. Çalışmazsa `platform` üzerinden kaydetme diyaloğu (Tauri dialog eklentisi) eklenmeli.
 - (35) Yerelde tüm Vitest paketi koşunca her seferinde farklı 2–6 arayüz testi düşüyor (çoğu 5 sn zaman aşımı; `main`'de de aynı, 2026-11-16). CI'da geçiyorlar. Test başına zaman aşımı artırılmalı veya yavaş testler (eleme, kriterler, gri literatür) hızlandırılmalı. → Hafifletildi (2026-11-16): `testTimeout` 15 sn, Testing Library bekleme süresi 5 sn.
 - (35) Diyagram ekranında kutu konumları sabit; tasarım 5.7'deki gibi kutuları sürükleme ve dikey/yatay yerleşim seçimi yok.
@@ -181,9 +194,9 @@ Aşama 3 görevlerinin (S2, 43–57) ayrıntısı: `docs/plan.md` → "Aşama 3 
 - (39) Bölüm editörü, yayıncı yeri ve baskı alanları yok; bölümler editörsüz, kitaplar yersiz basılıyor. Şema eklenirse CSL'e geçer.
 - (40) Biçimlendirilmiş kaynakça ve seçili makaleler için terminal komutu yok (`tez export --format bibliography --style …` eklenebilir).
 - (40) Stil seçici 6 stilde düz liste; enstitü stilleri gelince aranabilir liste ve "sık kullanılanlar" gerekir (tasarım 5.10).
-- (40) Kaydetme tarayıcı indirmesiyle; masaüstünde "Farklı kaydet" diyaloğu (Tauri dialog + fs) Aşama 6'da.
+- (40) Kaydetme tarayıcı indirmesiyle; masaüstünde "Farklı kaydet" diyaloğu (Tauri dialog + fs) Aşama 5'te.
 - (42) Üç ve daha fazla değerlendiricide sahip her seferinde bir meslektaşla karşılaştırılır; Fleiss kappa ve kriter başına uyum sonraya.
-- (39) PyInstaller paketi (Aşama 6) `tez/modules/export/styles/*.csl` ve citeproc-py'nin `data/` klasörünü toplamalı.
+- (39) PyInstaller paketi (Aşama 5) `tez/modules/export/styles/*.csl` ve citeproc-py'nin `data/` klasörünü toplamalı.
 - (Aşama 2 denemesi, 2026-11-17) Uygulamada uçtan uca denendi; bulunan 7 kusur `fix/phase-2-walkthrough` ile düzeltildi. Kalanlar: PubMed tırnaklı ifadeyi kendi dizininde bulamayınca 0 döndürüyor (PubMed'in kendisi de 0 diyor), kullanıcıya ipucu gösterilebilir; Crossref boolean değil benzerlik araması yaptığı için 1.000 gevşek sonuç getiriyor, uyarı veya daha düşük üst sınır düşünülmeli; dahil etme kriterleri de 1–9 tuşlarından pay aldığı için ilk hariç tutma gerekçesi `2` oluyor (tasarım 5.2'de 1–9 yalnız gerekçeler içindi). Denenemeyenler: iki değerlendiricinin dosya alışverişi, PDF bulma ve okuyucuda tam metin, dosyadan içe aktarma, masaüstü uygulaması.
 - (Review silme, 2026-11-18) Review silmek onu çöp kutusuna taşır (`review.deleted_at`, migration 0018; `DELETE /reviews/{id}`, `POST /reviews/{id}/restore`, `GET /reviews?deleted=true`). Kayıtları, aramaları ve kararları silinmez, çünkü bunlar yalnız eklenir (kural 3). Kalıcı silme (çöp kutusunu boşaltma) kural 3'ten sapma olur: karar ve ADR bekliyor.
 

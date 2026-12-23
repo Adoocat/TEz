@@ -27,7 +27,7 @@ Everything lives in a folder on your own computer. The only network traffic goes
   <img src="docs/images/review-panel.png" alt="The review panel: research questions, stage progress with continue buttons, recent searches and the PRISMA summary" width="900">
 </p>
 
-> **Status:** Phases 1 (library and search) and 2 (systematic review: screening, PRISMA, snowballing, quality assessment, bibliographies, two reviewers) are complete. Phase 3 (full text, notes and the literature matrix) is next. See the [roadmap](#roadmap).
+> **Status:** Phases 1 (library and search), 2 (systematic review: screening, PRISMA, snowballing, quality assessment, bibliographies, two reviewers) and 3 (full text, notes and the literature matrix) are complete. Phase 4 (citation network, alerts and new sources) is next. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -332,11 +332,11 @@ TEz/
 | **1** | Library, federated search, deduplication, BibTeX/RIS import and export, PDFs, reader, backups, `tez` command | ✅ Done |
 | **2** | Review wizard, criteria, two-stage screening, PRISMA 2020, snowballing, grey literature, quality assessment, CSL bibliographies, export screen, two reviewers, PubMed and Europe PMC, import presets | ✅ Done |
 | **3** | Full-text extraction and search, highlights, notes with backlinks, the literature matrix with evidence linked to PDF passages, figure and table gallery, optional GROBID | ✅ Done |
-| **4** | Saved-search alerts, refresh reminders for external searches, citation graph | ⏳ Next |
-| **5** | Optional AI assistance whose every claim is checked against a verified quote in the source | Planned |
-| **6** | Installers for Windows, macOS and Linux, `tez` on the PATH, "Open with TEz", Zotero export | Planned |
+| **4** | Citation network and graph, saved-search alerts, refresh reminders for external searches, retraction checks, DOAJ, ERIC, CORE and DergiPark, smart collections | ⏳ Next |
+| **5** | Installers (Windows first, then macOS and Linux), welcome screen and library picker, `tez` on the PATH, "Open with TEz", scheduled backups, Zotero | Planned |
+| **6** | Optional AI assistance whose every claim is checked against a verified quote in the source; chapter drafts from notes and the matrix | Planned |
 
-New API sources come one at a time, each with its own decision record: DOAJ, ERIC and CORE, then DergiPark.
+Each new API source comes with its own decision record. Phases 5 and 6 swapped places so an installable build comes before AI ([ADR 0038](docs/adr/0038-phase-4-scope-and-phase-order.md)).
 
 ## Documentation
 
