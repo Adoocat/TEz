@@ -19,6 +19,7 @@ from tez.modules.search.providers.registry import (
     read_access,
 )
 from tez.modules.search.schemas import (
+    AlertCheckStarted,
     ExternalSearchCreate,
     ExternalSearchView,
     SavedSearchUpdate,
@@ -142,6 +143,12 @@ def update_saved_search(
 ) -> SavedSearchView:
     """Save, rename or unsave a search's query, or set its new-paper alert."""
     return alerts.update_saved(library.db, query_id, body)
+
+
+@router.post("/queries/{query_id}/check", status_code=202)
+def check_saved_search(query_id: str, library: LibraryDep) -> AlertCheckStarted:
+    """Run the saved search's alert now, in the worker ("Check now")."""
+    return AlertCheckStarted(job_id=alerts.check_now(library.db, query_id))
 
 
 @router.post("/queries/{query_id}/seen")

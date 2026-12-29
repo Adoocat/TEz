@@ -391,6 +391,12 @@ class SavedSearchView(BaseModel):
     new_count: int
 
 
+class AlertCheckStarted(BaseModel):
+    """The queued run of a saved search's alert; its progress comes as job events."""
+
+    job_id: str
+
+
 class SavedSearchUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

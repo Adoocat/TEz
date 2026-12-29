@@ -27,7 +27,7 @@ Everything lives in a folder on your own computer. The only network traffic goes
   <img src="docs/images/review-panel.png" alt="The review panel: research questions, stage progress with continue buttons, recent searches and the PRISMA summary" width="900">
 </p>
 
-> **Status:** Phases 1 (library and search), 2 (systematic review: screening, PRISMA, snowballing, quality assessment, bibliographies, two reviewers) and 3 (full text, notes and the literature matrix) are complete. Phase 4 (citation network, alerts and new sources) is next. See the [roadmap](#roadmap).
+> **Status:** Phases 1 (library and search), 2 (systematic review: screening, PRISMA, snowballing, quality assessment, bibliographies, two reviewers) 3 (full text, notes and the literature matrix) and 4 (citation network, alerts and new sources) are complete. Phase 5 (installers) is next. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -190,6 +190,7 @@ Its PRISMA diagram, matrix and exports are ready to look at. Every name and DOI 
 1. **Create a review.** Click **+** in the title bar, give it a title and a research question. The method defaults to PRISMA 2020.
 2. **Write your criteria.** In the review panel, add an inclusion criterion (`I1`) and a few exclusion reasons (`E1`, `E2`). Add highlight terms to have them marked in abstracts.
 3. **Search.** Open **Search**, type a query such as `"test anxiety" AND teachers`, and run it on all sources. Filter the results and send the ones you want to the review with **Add to review**. Exports from other databases come in through **Import file**.
+   **Save query** and turn on its **New-paper alert**: TEz runs the search again every week and marks only the papers no earlier search returned; **Check now** runs it at once.
 4. **Screen titles and abstracts.** Open **Screening** and decide with the keyboard: `I` include, `E` then a number to exclude with a reason, `M` maybe, `→` skip, `U` undo.
 5. **Screen full texts.** Switch to the **Full text** tab. Use **Find PDFs** for free copies, read them beside the decision bar, or mark a report as not retrieved.
 6. **Look at PRISMA.** In the review panel, **Open the diagram**. Rename boxes if your journal wants different wording, switch to black and white, save as SVG or PNG.
@@ -282,7 +283,8 @@ pnpm dev           backend (http://127.0.0.1:8787) + web UI (http://localhost:14
 pnpm dev:desktop   the web UI inside the Tauri desktop shell
 pnpm check         lint, type check and tests for Python, TypeScript and Rust (as in CI)
 pnpm check py web  only some groups: py, api, web, rust, format
-pnpm e2e           end-to-end tests (Playwright) against a real backend and a temporary library
+pnpm e2e           end-to-end tests (Playwright) against a real backend and a temporary library;
+                   the sources answer from files there (TEZ_SOURCE_FIXTURES, ADR 0043)
 pnpm gen:api       regenerate the typed API client after changing the backend's API
 pnpm gen:tokens    regenerate the CSS variables after changing docs/design/tokens.json
 pnpm format        apply Prettier and ruff formatting
@@ -332,8 +334,8 @@ TEz/
 | **1** | Library, federated search, deduplication, BibTeX/RIS import and export, PDFs, reader, backups, `tez` command | ✅ Done |
 | **2** | Review wizard, criteria, two-stage screening, PRISMA 2020, snowballing, grey literature, quality assessment, CSL bibliographies, export screen, two reviewers, PubMed and Europe PMC, import presets | ✅ Done |
 | **3** | Full-text extraction and search, highlights, notes with backlinks, the literature matrix with evidence linked to PDF passages, figure and table gallery, optional GROBID | ✅ Done |
-| **4** | Citation network and graph, saved-search alerts, refresh reminders for external searches, retraction checks, DOAJ, ERIC, CORE and DergiPark, smart collections | ⏳ Next |
-| **5** | Installers (Windows first, then macOS and Linux), welcome screen and library picker, `tez` on the PATH, "Open with TEz", scheduled backups, Zotero | Planned |
+| **4** | Citation network and graph, saved-search alerts, refresh reminders for external searches, retraction checks, DOAJ and ERIC (CORE not added, DergiPark through file exports), smart collections | ✅ Done |
+| **5** | Installers (Windows first, then macOS and Linux), welcome screen and library picker, `tez` on the PATH, "Open with TEz", scheduled backups, Zotero | ⏳ Next |
 | **6** | Optional AI assistance whose every claim is checked against a verified quote in the source; chapter drafts from notes and the matrix | Planned |
 
 Each new API source comes with its own decision record. Phases 5 and 6 swapped places so an installable build comes before AI ([ADR 0038](docs/adr/0038-phase-4-scope-and-phase-order.md)).

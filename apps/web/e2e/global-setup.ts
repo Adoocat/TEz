@@ -1,7 +1,8 @@
 // Starts `tez-backend serve` on a new, empty library for the whole run, and stops it after.
-// The address and token reach the tests through environment variables.
+// The address and token reach the tests through environment variables, and so does the
+// folder the sources answer from (ADR 0043: no test reaches the network).
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -60,6 +61,8 @@ async function waitForHealth(api: string, token: string) {
 export default async function globalSetup() {
   const folder = mkdtempSync(path.join(tmpdir(), "tez-e2e-"));
   const library = path.join(folder, "library");
+  const fixtures = path.join(folder, "sources");
+  mkdirSync(fixtures);
   const child = spawn(
     "uv",
     [
@@ -84,6 +87,7 @@ export default async function globalSetup() {
         TEZ_FOLLOW_CITATIONS: "false",
         TEZ_CHECK_RETRACTIONS: "false",
         TEZ_RUN_ALERTS: "false",
+        TEZ_SOURCE_FIXTURES: fixtures,
       },
     },
   );
@@ -92,6 +96,7 @@ export default async function globalSetup() {
   await waitForHealth(api, token);
   process.env.TEZ_E2E_API = api;
   process.env.TEZ_E2E_TOKEN = token;
+  process.env.TEZ_E2E_FIXTURES = fixtures;
 
   return () => {
     stop(child);

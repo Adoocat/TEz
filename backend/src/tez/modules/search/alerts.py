@@ -230,11 +230,23 @@ async def run_alert(
     return search_id
 
 
+def check_now(db: Database, query_id: str) -> str:
+    """Queue a saved search's alert run now, whatever its due date ("Check now")."""
+    with db.write_session() as session:
+        query = _query(session, query_id)
+        if not query.saved:
+            raise TezError(ErrorCode.SEARCH_QUERY_NOT_FOUND, {"query_id": query_id}, status=404)
+        return jobs_service.enqueue(
+            session, ALERTS_JOB, {"query_id": query_id}, dedupe_key=f"search:alert:{query_id}"
+        )
+
+
 def alerts_job(payload: dict[str, Any], ctx: JobContext) -> None:
-    """The `search.alerts` job: every due alert, once."""
+    """The `search.alerts` job: every due alert, once; or one saved search, asked by the user."""
     email = settings_service.read_settings(ctx.db).sources_email
     access = read_access(KeyringSecretStore(), email)
-    pending = due(ctx.db)
+    asked = payload.get("query_id")
+    pending = [asked] if isinstance(asked, str) else due(ctx.db)
 
     async def run() -> None:
         for number, query_id in enumerate(pending, start=1):

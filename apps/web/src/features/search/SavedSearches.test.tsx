@@ -100,6 +100,19 @@ describe("saved searches", () => {
     });
   });
 
+  // Task 70: the alert runs at once, without waiting for its due date.
+  it("check a saved search now", async () => {
+    const user = userEvent.setup();
+    const backend = withOpenSearch();
+    backend.savedSearches = [savedSearch({ alert_enabled: true, latest_search_id: "search-1" })];
+    render(<App platform={readyPlatform} fetch={backend.fetch} />);
+
+    await user.click(await screen.findByRole("button", { name: "Check now" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Checking the sources now");
+    expect(backend.checkedQueries).toEqual(["query-1"]);
+  });
+
   it("show the new-paper badge and clear it when the alert's results are opened", async () => {
     const user = userEvent.setup();
     const backend = withOpenSearch("alert");

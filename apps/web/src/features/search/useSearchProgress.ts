@@ -31,11 +31,16 @@ export function useSearchProgress(searchId: string | null): SearchProgress {
     if (searchId === null) return;
     const abort = new AbortController();
 
+    // A first fetch still on its way is not refetched by an invalidation (TanStack joins it),
+    // so a search that ends before it returns would keep its empty answer: cancel it first
+    // (Task 70, sources answering at once).
     const refresh = () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: searchKeys.results(searchId) }),
-        queryClient.invalidateQueries({ queryKey: searchKeys.overview(searchId) }),
-      ]);
+      Promise.all(
+        [searchKeys.results(searchId), searchKeys.overview(searchId)].map(async (queryKey) => {
+          await queryClient.cancelQueries({ queryKey });
+          await queryClient.invalidateQueries({ queryKey });
+        }),
+      );
 
     async function follow(): Promise<void> {
       const headers = new Headers({ Accept: "text/event-stream" });

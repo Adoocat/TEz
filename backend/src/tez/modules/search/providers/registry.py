@@ -5,12 +5,14 @@ from collections.abc import AsyncGenerator, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 
+from tez.core.config import Settings
 from tez.modules.search.providers import openalex, semantic_scholar
 from tez.modules.search.providers.arxiv import ArxivProvider
 from tez.modules.search.providers.base import SearchProvider
 from tez.modules.search.providers.crossref import CrossrefProvider
 from tez.modules.search.providers.doaj import DoajProvider
 from tez.modules.search.providers.europepmc import EuropePmcProvider
+from tez.modules.search.providers.fixtures import fixture_providers
 from tez.modules.search.providers.openalex import OpenAlexProvider
 from tez.modules.search.providers.pubmed import PubMedProvider
 from tez.modules.search.providers.semantic_scholar import SemanticScholarProvider
@@ -91,6 +93,14 @@ def _build(name: str, http: HttpClient, access: SourceAccess) -> SearchProvider:
 async def open_providers(
     names: Sequence[str], access: SourceAccess
 ) -> AsyncGenerator[Sequence[SearchProvider]]:
-    """The named sources on one HTTP client. Searches do not use the response cache."""
+    """The named sources on one HTTP client. Searches do not use the response cache.
+
+    With `TEZ_SOURCE_FIXTURES` set, they answer from files instead (tests and demos, ADR 0043).
+    """
+    fixtures = Settings().source_fixtures
+    if fixtures is not None:
+        logger.warning("sources answer from fixtures", extra={"folder": str(fixtures)})
+        yield fixture_providers(names, fixtures)
+        return
     async with HttpClient(secret_headers=secret_headers(access)) as http:
         yield [_build(name, http, access) for name in names]
