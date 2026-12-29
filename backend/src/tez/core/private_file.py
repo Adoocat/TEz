@@ -29,10 +29,32 @@ def write_private_text(path: Path, content: str) -> None:
         raise
 
 
+# Groups a new file can get as explicit entries, which `/inheritance:r` keeps: Python 3.13 makes
+# 0o700 folders with SYSTEM, Administrators and OWNER RIGHTS, and an elevated process puts them
+# on its new files (seen on GitHub's Windows runners). SIDs, because the names are localized.
+_GROUPS = (
+    "*S-1-5-18",  # SYSTEM
+    "*S-1-5-32-544",  # Administrators
+    "*S-1-3-4",  # OWNER RIGHTS
+    "*S-1-3-0",  # CREATOR OWNER
+    "*S-1-5-32-545",  # Users
+    "*S-1-5-11",  # Authenticated Users
+    "*S-1-1-0",  # Everyone
+)
+
+
 def _restrict_to_current_user(path: Path) -> None:
-    """Drop inherited permissions and grant full control to the current user only."""
+    """Drop every other entry and grant full control to the current user only."""
     subprocess.run(
-        ["icacls", str(path), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:F"],
+        [
+            "icacls",
+            str(path),
+            "/inheritance:r",
+            "/grant:r",
+            f"{getpass.getuser()}:F",
+            "/remove:g",
+            *_GROUPS,
+        ],
         check=True,
         capture_output=True,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
