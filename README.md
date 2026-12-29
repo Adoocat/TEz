@@ -221,7 +221,13 @@ tez search '"test anxiety" AND teachers' --sources oa,pm,epmc --review "My revie
 tez import scopus.ris --source Scopus --searched-at 2026-11-01 --query '"test anxiety"'
 tez add papers/ --collection Thesis
 tez export --format bibtex --review "My review" -o refs.bib
+tez list --collection Thesis            # the library's papers, newest first
+tez jobs                                # background jobs and where they stand
+tez backup                              # one zip in the library's backups/ folder
+tez prisma --review "My review"         # the PRISMA 2020 counts
 ```
+
+Commands that need the window open it: `tez` brings TEz forward, `tez .` or `tez <folder>` opens a library or offers its PDFs for import, `tez paper.pdf` adds and opens a PDF, `tez refs.bib` opens the import dialog. `tez --version` answers without starting anything.
 
 | Option | Meaning |
 | --- | --- |
@@ -231,7 +237,7 @@ tez export --format bibtex --review "My review" -o refs.bib
 | `--lang tr\|en` | Output language (default: system language) |
 | `--quiet` | Errors only |
 
-If the library is open in a window, commands go through that window's API and their results appear there at once; otherwise the command opens the library itself. Exit codes: `0` done, `1` failed, `2` partly done. In development, run it as `uv run --project backend tez …`. In Windows PowerShell 5.1, piping its output needs `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first.
+If the library is open in a window, commands go through that window's API and their results appear there at once; otherwise the command opens the library itself. Exit codes: `0` done, `1` failed, `2` partly done. Global options go before the command (`tez --json list`). In development, run it as `uv run --project backend tez …`, or build the console program with `cargo build --bin tez` in `apps/desktop/src-tauri`. In Windows PowerShell 5.1, piping its output needs `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first.
 
 ## Architecture
 

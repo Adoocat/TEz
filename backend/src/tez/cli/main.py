@@ -4,6 +4,10 @@
     tez import scopus.ris --source Scopus --searched-at 2026-11-01
     tez add papers/*.pdf --collection Tez
     tez export --format bibtex --review "SLR" -o refs.bib
+    tez list --collection Tez
+    tez jobs
+    tez backup
+    tez prisma --review "SLR"
 
 Exit codes: 0 done, 1 failed, 2 partly done (a source failed, entries were skipped, some files
 could not be added). With `--json` the output is one JSON document with English field names;
@@ -361,7 +365,91 @@ def build_app(m: Messages) -> typer.Typer:
 
         run(ctx, work)
 
+    @app.command(name="list", help=m("help.list"))
+    def list_(
+        ctx: typer.Context,
+        collection: Annotated[
+            str | None, typer.Option("--collection", "-c", help=m("help.list.collection"))
+        ] = None,
+        limit: Annotated[int, typer.Option("--limit", min=1, help=m("help.list.limit"))] = 50,
+    ) -> None:
+        def work(access: Access, say: Say) -> tuple[dict[str, Any], int]:
+            collection_id = _collection_id(access, collection) if collection else None
+            papers = access.papers(collection_id)
+            for paper in papers[:limit]:
+                year = paper.year if paper.year is not None else "----"
+                author = paper.first_author or "?"
+                say(f"  {paper.citekey or paper.id}  {year}  {author}  {paper.title}")
+            say(m("out.list_done", shown=min(limit, len(papers)), total=len(papers)))
+            return {"papers": papers[:limit], "total": len(papers)}, EXIT_OK
+
+        run(ctx, work)
+
+    @app.command(help=m("help.jobs"))
+    def jobs(ctx: typer.Context) -> None:
+        def work(access: Access, say: Say) -> tuple[dict[str, Any], int]:
+            found = access.jobs()
+            for job in found:
+                progress = f" {round(job.progress * 100)}%" if job.progress is not None else ""
+                when = job.updated_at.strftime("%Y-%m-%d %H:%M")
+                say(f"  {when}  {job.status}{progress}  {job.type}")
+            if not found:
+                say(m("out.jobs_none"))
+            return {"jobs": found}, EXIT_OK
+
+        run(ctx, work)
+
+    @app.command(help=m("help.backup"))
+    def backup(ctx: typer.Context) -> None:
+        def work(access: Access, say: Say) -> tuple[dict[str, Any], int]:
+            done = access.backup()
+            say(m("out.backup_done", path=done.path, size=round(done.size / 2**20, 1)))
+            return {"backup": done}, EXIT_OK
+
+        run(ctx, work)
+
+    @app.command(help=m("help.prisma"))
+    def prisma(
+        ctx: typer.Context,
+        review: Annotated[str | None, typer.Option("--review", "-r", help=m("help.review"))] = None,
+    ) -> None:
+        def work(access: Access, say: Say) -> tuple[dict[str, Any], int]:
+            target = resolve_review(access, review)
+            counts = access.prisma(target.id)
+            for name, branch in (
+                (m("out.prisma.databases"), counts.databases),
+                (m("out.prisma.other"), counts.other_methods),
+            ):
+                if branch.identified == 0:
+                    continue
+                reports = sum(reason.count for reason in branch.excluded_reports)
+                say(name)
+                say(
+                    m(
+                        "out.prisma.branch",
+                        identified=branch.identified,
+                        duplicates=branch.duplicates,
+                        screened=branch.screened,
+                        excluded=branch.excluded,
+                        sought=branch.sought,
+                        not_retrieved=branch.not_retrieved,
+                        assessed=branch.assessed,
+                        reports=reports,
+                    )
+                )
+            say(m("out.prisma.included", title=target.title, included=counts.included))
+            return {"prisma": counts}, EXIT_OK
+
+        run(ctx, work)
+
     return app
+
+
+def _collection_id(access: Access, wanted: str) -> str:
+    for found in access.collections():
+        if fold(found.name) == fold(wanted) or found.id == wanted:
+            return found.id
+    raise CliFailure(ErrorCode.COLLECTION_NOT_FOUND.value, {"name": wanted})
 
 
 def _utf8_streams() -> None:

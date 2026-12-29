@@ -10,8 +10,10 @@ import json
 import socket
 import threading
 import time
+import zipfile
 from collections.abc import AsyncGenerator, Iterator, Sequence
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +30,7 @@ from tez.core.config import Settings
 from tez.core.db import Database
 from tez.main import create_app
 from tez.modules.importers.bibtex import parse_bibtex
+from tez.modules.jobs.handlers import registry
 from tez.modules.library.service import open_library
 from tez.modules.reviews import service as reviews_service
 from tez.modules.reviews.models import ReviewMethod
@@ -37,6 +40,7 @@ from tez.modules.search.providers.base import OnWait, ProviderResult, SearchProv
 from tez.modules.search.providers.registry import SourceAccess
 from tez.modules.search.schemas import NormalizedRecord, RecordAuthor
 from tez.modules.settings.secrets import MemorySecretStore
+from tez.worker import Worker
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "imports"
 
@@ -123,9 +127,16 @@ def serve(library_path: Path) -> Iterator[None]:
         time.sleep(0.02)
     assert server.started, "API server did not start"
     library.publish_api(url=f"http://127.0.0.1:{port}", token=TOKEN)
+    # The app's worker, for the jobs a command waits on (`tez backup`).
+    stop = threading.Event()
+    worker = Worker(library.db, registry, lease=timedelta(seconds=30), poll_interval=0.05)
+    working = threading.Thread(target=worker.run_forever, args=(stop,), daemon=True)
+    working.start()
     try:
         yield
     finally:
+        stop.set()
+        working.join(timeout=10)
         server.should_exit = True
         thread.join(timeout=10)
         sock.close()
@@ -305,3 +316,69 @@ def test_help_is_in_turkish_and_english() -> None:
     assert "Bu yardımı gösterir ve çıkar." in turkish.stdout
     for command in ("search", "import", "add", "export"):
         assert CliRunner().invoke(build_app(Messages("tr")), [command, "--help"]).exit_code == 0
+
+
+# --- Task 72: list, jobs, backup, prisma -------------------------------------------------
+
+
+def test_list_shows_the_library_and_a_collection(mode: str, library_path: Path) -> None:
+    folder = library_path.parent / "pdfs"
+    folder.mkdir()
+    for name in ("one", "two"):
+        (folder / f"{name}.pdf").write_bytes(make_pdf(1, tag=name))
+    tez(library_path, "add", str(folder / "one.pdf"), "--collection", "Tez")
+    tez(library_path, "add", str(folder / "two.pdf"))
+
+    code, everything, _ = tez(library_path, "list")
+    _, filed, _ = tez(library_path, "list", "--collection", "tez")
+    _, first, _ = tez(library_path, "list", "--limit", "1")
+    missing, error, _ = tez(library_path, "list", "--collection", "Nope")
+
+    assert code == 0 and everything["total"] == 2
+    assert filed["total"] == 1
+    assert (len(first["papers"]), first["total"]) == (1, 2)
+    assert missing == 1 and error["error"]["code"] == "collection.not_found"
+
+
+def test_jobs_lists_the_queued_work(mode: str, library_path: Path) -> None:
+    pdf = library_path.parent / "one.pdf"
+    pdf.write_bytes(make_pdf(1, tag="one"))
+    tez(library_path, "add", str(pdf))
+
+    code, out, _ = tez(library_path, "jobs")
+
+    assert code == 0
+    assert "pdf.inspect" in {job["type"] for job in out["jobs"]}
+
+
+def test_backup_writes_a_zip_into_the_library(mode: str, library_path: Path) -> None:
+    code, out, _ = tez(library_path, "backup")
+
+    assert code == 0, out
+    path = Path(out["backup"]["path"])
+    assert path.parent == (library_path / "backups").absolute()
+    assert path.is_file() and out["backup"]["size"] == path.stat().st_size
+    with zipfile.ZipFile(path) as archive:
+        assert "tez-backup.json" in archive.namelist()
+
+
+def test_prisma_reports_the_derived_counts(mode: str, library_path: Path) -> None:
+    tez(library_path, "search", "code review", "-s", "openalex,crossref")
+
+    code, out, _ = tez(library_path, "prisma")
+
+    assert code == 0
+    databases = out["prisma"]["databases"]
+    assert (databases["identified"], databases["duplicates"]) == (3, 1)
+    assert out["prisma"]["included"] == 0
+
+
+def test_the_new_commands_speak_turkish(library_path: Path) -> None:
+    tez(library_path, "search", "code review", "-s", "openalex")
+    result = CliRunner().invoke(
+        build_app(Messages("tr")), ["--library", str(library_path), "prisma"]
+    )
+
+    assert result.exit_code == 0
+    assert "Veritabanları:" in result.stdout
+    assert "çalışma dahil edildi" in result.stdout

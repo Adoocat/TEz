@@ -5,6 +5,8 @@ description = "TEz desktop shell"
 license = "MIT"
 edition = "2021"
 publish = false
+# The app; `src/bin/tez.rs` is the `tez` console program beside it (Task 72).
+default-run = "tez-desktop"
 
 [lib]
 name = "tez_desktop_lib"
