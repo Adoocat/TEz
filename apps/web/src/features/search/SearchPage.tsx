@@ -29,13 +29,12 @@ import {
 } from "./api";
 import { availableOptions, filterRows, noFilters, type ResultFilters } from "./filters";
 import { ResultList } from "./ResultList";
+import { SaveQueryControls } from "./SavedSearches";
 import { ExternalSearches } from "./ExternalSearches";
 import { SearchHistory } from "./SearchHistory";
 import { SourceChips, SourceProblems } from "./SourceChips";
 import { useSearchView } from "./store";
 import { useSearchProgress } from "./useSearchProgress";
-
-type Tab = "results" | "history" | "external";
 
 // Per source. Systematic searches want breadth; the backend allows up to 5000.
 const RESULT_LIMIT = 1000;
@@ -49,8 +48,7 @@ export function SearchPage() {
   const { t } = useTranslation();
   const reviews = useReviews();
   const review = useActiveReview();
-  const { activeSearchId, openSearch } = useSearchView();
-  const [tab, setTab] = useState<Tab>("results");
+  const { activeSearchId, openSearch, tab, setTab } = useSearchView();
   const [importing, setImporting] = useState(false);
   // A .bib/.ris file opened from outside (Task 22) opens the dialog with it.
   const { importPath, setImportPath } = useOpenStore();
@@ -343,6 +341,18 @@ function Results({
             />
             <BulkActions reviewId={reviewId} searchId={searchId} paperIds={[...checked]} />
           </div>
+          {overview.data?.search_id === searchId &&
+            overview.data.query_id &&
+            !overview.data.file_name && (
+              <div className="flex items-center gap-2 border-b border-line px-4 py-1">
+                <SaveQueryControls
+                  key={overview.data.query_id}
+                  reviewId={reviewId}
+                  queryId={overview.data.query_id}
+                  queryText={overview.data.query}
+                />
+              </div>
+            )}
           {visible.length > 0 ? (
             <ResultList
               rows={visible}
@@ -350,6 +360,7 @@ function Results({
               selectedId={selectedPaperId}
               onToggle={togglePaper}
               onSelect={selectPaper}
+              showNew={overview.data?.initiated_via === "alert"}
             />
           ) : (
             <p className="p-6 text-center text-ui text-fg-muted">

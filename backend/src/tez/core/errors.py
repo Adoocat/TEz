@@ -59,6 +59,7 @@ class ErrorCode(StrEnum):
     CITEKEY_INVALID = "citekey.invalid"
     SEARCH_NOT_FOUND = "search.not_found"
     SEARCH_FILTER_UNSUPPORTED = "search.filter_unsupported"
+    SEARCH_QUERY_NOT_FOUND = "search.query_not_found"
     EXTERNAL_SEARCH_NOT_FOUND = "external_search.not_found"
     SOURCE_UNKNOWN = "source.unknown"
     SOURCE_RATE_LIMITED = "source.rate_limited"

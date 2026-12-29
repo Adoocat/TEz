@@ -13,6 +13,7 @@ type ExternalSearchView = components["schemas"]["ExternalSearchView"];
 type TagView = components["schemas"]["TagView"];
 type LibraryPaperRow = components["schemas"]["LibraryPaperRow"];
 type IntegrityReport = components["schemas"]["IntegrityReport"];
+type SavedSearchView = components["schemas"]["SavedSearchView"];
 type FulltextPaper = components["schemas"]["FulltextPaper"];
 type PaperDetail = components["schemas"]["PaperDetail"];
 type AttachmentView = components["schemas"]["AttachmentView"];
@@ -108,6 +109,9 @@ export interface FakeBackend {
   /** What GET /integrity answers (Task 64), by review id ("" for the library). */
   integrity: Record<string, IntegrityReport>;
   integrityChecks: number;
+  /** Saved API searches (Task 62); PATCH and /seen change them in place. */
+  savedSearches: SavedSearchView[];
+  seenQueries: string[];
   /** What the next POST /pdfs answers, in order; "added" when empty. */
   pdfReplies: (
     | { status: "added" | "duplicate" }
@@ -162,6 +166,8 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
     paperCitations: {},
     integrity: {},
     integrityChecks: 0,
+    savedSearches: [],
+    seenQueries: [],
     notes: [],
     noteFailures: [],
     suggestions: [],
@@ -352,6 +358,34 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
       }
       if (route === "GET /searches") return json(backend.searchHistory);
       if (route === "GET /searches/external") return json(backend.externalSearches);
+      if (route === "GET /searches/saved") return json(backend.savedSearches);
+      const savedQuery = /^\/searches\/queries\/([^/]+)(\/seen)?$/.exec(path);
+      if (savedQuery?.[1]) {
+        const queryId = savedQuery[1];
+        let found = backend.savedSearches.find((s) => s.query_id === queryId);
+        if (savedQuery[2]) {
+          backend.seenQueries.push(queryId);
+          if (found) found.new_count = 0;
+          return json(found);
+        }
+        const update = body as Partial<{
+          name: string;
+          saved: boolean;
+          alert_enabled: boolean;
+          frequency_days: number;
+        }>;
+        if (!found) {
+          found = savedSearch({ query_id: queryId, name: update.name ?? queryId });
+          backend.savedSearches.push(found);
+        }
+        if (update.name !== undefined) found.name = update.name;
+        if (update.alert_enabled !== undefined) found.alert_enabled = update.alert_enabled;
+        if (update.frequency_days !== undefined) found.frequency_days = update.frequency_days;
+        if (update.saved === false) {
+          backend.savedSearches = backend.savedSearches.filter((s) => s.query_id !== queryId);
+        }
+        return json(found);
+      }
       if (route === "POST /searches/external") {
         const { review_id, source, query, name } = body as {
           review_id: string;
@@ -890,6 +924,7 @@ export function resultRow(overrides: Partial<SearchResultRow> = {}): SearchResul
     in_library: false,
     in_review: false,
     sources: [{ source: "openalex", rank: 1, match_method: "new", match_score: null }],
+    new: false,
     ...overrides,
   };
 }
@@ -1305,6 +1340,23 @@ export function assetView(overrides: Partial<AssetView> = {}): AssetView {
       citekey: null,
     },
     created_at: "2026-11-27T10:00:00Z",
+    ...overrides,
+  };
+}
+
+export function savedSearch(overrides: Partial<SavedSearchView> = {}): SavedSearchView {
+  return {
+    query_id: "query-1",
+    review_id: "review-1",
+    name: "Wading birds",
+    query: "wading birds",
+    filters: {},
+    sources: ["openalex"],
+    alert_enabled: false,
+    frequency_days: 7,
+    last_run_at: null,
+    latest_search_id: "search-1",
+    new_count: 0,
     ...overrides,
   };
 }

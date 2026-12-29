@@ -128,6 +128,7 @@ def make_library(path: Path, papers: int, *, seed: int = 2026, review: bool = Fa
     # Made-up papers have made-up DOIs: queue no citation look-up for them (Task 59).
     os.environ["TEZ_FOLLOW_CITATIONS"] = "false"
     os.environ["TEZ_CHECK_RETRACTIONS"] = "false"
+    os.environ["TEZ_RUN_ALERTS"] = "false"
     rng = random.Random(seed)
     library = open_library(path, create=True)
     try:

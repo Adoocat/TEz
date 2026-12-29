@@ -83,6 +83,7 @@ export default async function globalSetup() {
         // Papers kept in the library would look up their citations on the web (Task 59).
         TEZ_FOLLOW_CITATIONS: "false",
         TEZ_CHECK_RETRACTIONS: "false",
+        TEZ_RUN_ALERTS: "false",
       },
     },
   );

@@ -28,6 +28,7 @@ import { PdfDrop } from "@/features/files/PdfDrop";
 import { useJobEvents } from "@/features/jobs/useJobEvents";
 import { useOpenRequests } from "@/features/open/useOpenRequests";
 import { GraphSidebar } from "@/features/graph/GraphSidebar";
+import { SearchSidebar } from "@/features/search/SavedSearches";
 import { LibraryInspector } from "@/features/library/LibraryInspector";
 import { LibrarySidebar } from "@/features/library/LibrarySidebar";
 import { MatrixInspector } from "@/features/matrix/MatrixInspector";
@@ -217,6 +218,7 @@ function sidebarFor(pathname: string) {
   if (pathname.startsWith("/library")) return <LibrarySidebar />;
   if (pathname.startsWith("/notes")) return <NotesSidebar />;
   if (pathname.startsWith("/graph")) return <GraphSidebar />;
+  if (pathname.startsWith("/search")) return <SearchSidebar />;
   return null;
 }
 

@@ -37,6 +37,7 @@ from tez.modules.prisma.router import router as prisma_router
 from tez.modules.quality.router import router as quality_router
 from tez.modules.reviews.router import router as reviews_router
 from tez.modules.screening.router import router as screening_router
+from tez.modules.search import alerts as search_alerts
 from tez.modules.search.live import SearchRegistry
 from tez.modules.search.providers.registry import ProviderFactory, open_providers
 from tez.modules.search.router import router as search_router
@@ -81,6 +82,9 @@ def create_app(
             # The weekly retraction check (Task 64): due papers are checked once the app opens.
             if settings.check_retractions:
                 integrity_service.weekly(library.db)
+            # New-paper alerts (Task 62): one that fell due while the app was closed runs now.
+            if settings.run_alerts:
+                search_alerts.queue_due(library.db)
         try:
             yield
         finally:

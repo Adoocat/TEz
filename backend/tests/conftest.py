@@ -12,6 +12,7 @@ from tez.main import create_app
 # test running the worker would otherwise send to OpenAlex (Task 59). Tests of it turn it on.
 os.environ["TEZ_FOLLOW_CITATIONS"] = "false"
 os.environ["TEZ_CHECK_RETRACTIONS"] = "false"
+os.environ["TEZ_RUN_ALERTS"] = "false"
 
 TOKEN = "test-token-0123456789"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}

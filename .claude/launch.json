@@ -24,7 +24,8 @@
       ],
       "env": {
         "TEZ_DEV_LIBRARY": "backend/.dev/Demo Library",
-        "TEZ_CHECK_RETRACTIONS": "false"
+        "TEZ_CHECK_RETRACTIONS": "false",
+        "TEZ_RUN_ALERTS": "false"
       },
       "port": 1420
     }

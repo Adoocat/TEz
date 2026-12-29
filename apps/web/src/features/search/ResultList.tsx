@@ -19,9 +19,18 @@ interface ResultListProps {
   selectedId: string | null;
   onToggle: (paperId: string) => void;
   onSelect: (paperId: string) => void;
+  // Mark papers no earlier search returned: for an alert's run (Task 62).
+  showNew?: boolean;
 }
 
-export function ResultList({ rows, checked, selectedId, onToggle, onSelect }: ResultListProps) {
+export function ResultList({
+  rows,
+  checked,
+  selectedId,
+  onToggle,
+  onSelect,
+  showNew = false,
+}: ResultListProps) {
   const { t } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- only skips memoizing this component
@@ -63,6 +72,7 @@ export function ResultList({ rows, checked, selectedId, onToggle, onSelect }: Re
                 selected={selectedId === row.paper_id}
                 onToggle={onToggle}
                 onSelect={onSelect}
+                showNew={showNew}
               />
             </li>
           );
@@ -79,12 +89,14 @@ const ResultRow = memo(function ResultRow({
   selected,
   onToggle,
   onSelect,
+  showNew,
 }: {
   row: SearchResultRow;
   checked: boolean;
   selected: boolean;
   onToggle: (paperId: string) => void;
   onSelect: (paperId: string) => void;
+  showNew: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const reasons = mergeReasons(row);
@@ -136,6 +148,7 @@ const ResultRow = memo(function ResultRow({
               {t("search.openAccess")}
             </Badge>
           )}
+          {showNew && row.new && <Badge className="text-primary">{t("search.new")}</Badge>}
           {row.in_library && (
             <Badge>
               <Library aria-hidden className="size-3" />
