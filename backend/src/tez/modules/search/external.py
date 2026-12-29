@@ -3,13 +3,16 @@
 The user runs the query at the database, exports the results and imports the file (Task 15).
 Each import is one more `search_run` of the saved search, so PRISMA counts every one of
 them, and an import can say how many of its records no earlier import found (Task 27).
+Once the last search is older than the review's threshold, the saved search is due for a new
+export (Task 63). Nothing here goes to the network: the user searches the site themselves.
 """
 
 from collections.abc import Sequence
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tez.core.db import Database
+from tez.core.db import Database, utcnow
 from tez.core.errors import ErrorCode, TezError
 from tez.modules.reviews import service as reviews_service
 from tez.modules.search.models import SearchQuery
@@ -17,9 +20,25 @@ from tez.modules.search.repository import SearchRepository
 from tez.modules.search.schemas import ExternalSearchCreate, ExternalSearchView, SinceLastImport
 
 
-def _view(repository: SearchRepository, query: SearchQuery) -> ExternalSearchView:
+def days_since(moment: datetime, now: datetime) -> int:
+    """Whole days from `moment` to `now`; never below zero (a search dated later today)."""
+    return max((now - moment).days, 0)
+
+
+def reminder_due(days: int, threshold: int | None) -> bool:
+    """A saved search is due once its last search is `threshold` days old; None: never."""
+    return threshold is not None and days >= threshold
+
+
+def _view(
+    repository: SearchRepository,
+    query: SearchQuery,
+    threshold: int | None = None,
+    now: datetime | None = None,
+) -> ExternalSearchView:
     runs = repository.runs_of_query(query.id)
     last = runs[-1] if runs else None
+    days = days_since(last.executed_at if last else query.created_at, now or utcnow())
     return ExternalSearchView(
         id=query.id,
         review_id=query.review_id,
@@ -30,28 +49,37 @@ def _view(repository: SearchRepository, query: SearchQuery) -> ExternalSearchVie
         imports=len(runs),
         last_searched_at=last.executed_at if last else None,
         last_retrieved=last.retrieved_count if last else None,
+        days_since_search=days,
+        reminder_due=reminder_due(days, threshold),
     )
 
 
 def save(db: Database, body: ExternalSearchCreate) -> ExternalSearchView:
     """Save the search; the same database and query in a review stay one saved search."""
-    if not reviews_service.review_exists(db, body.review_id):
-        raise TezError(ErrorCode.REVIEW_NOT_FOUND, {"review_id": body.review_id}, status=404)
+    threshold = reviews_service.get_review(db, body.review_id).external_reminder_days
     with db.write_session() as session:
         repository = SearchRepository(session)
         for query in repository.external_queries(body.review_id):
             if query.external_source == body.source and query.query_text == body.query:
-                return _view(repository, query)
+                return _view(repository, query, threshold)
         query = repository.add_query(
             body.review_id, body.name or body.query, body.query, external_source=body.source
         )
-        return _view(repository, query)
+        return _view(repository, query, threshold)
 
 
-def list_saved(db: Database, review_id: str) -> list[ExternalSearchView]:
+def list_saved(
+    db: Database, review_id: str, now: datetime | None = None
+) -> list[ExternalSearchView]:
+    """The review's saved external searches, each marked due by the review's threshold."""
+    threshold = reviews_service.get_review(db, review_id).external_reminder_days
+    moment = now or utcnow()
     with db.session() as session:
         repository = SearchRepository(session)
-        return [_view(repository, query) for query in repository.external_queries(review_id)]
+        return [
+            _view(repository, query, threshold, moment)
+            for query in repository.external_queries(review_id)
+        ]
 
 
 def _get(session: Session, saved_search_id: str, review_id: str | None) -> SearchQuery:

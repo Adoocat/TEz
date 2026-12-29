@@ -1,9 +1,10 @@
 // Saved API searches and new-paper alerts (Task 62). "Save query" names the open search's
 // query; its alert runs it again in the worker every N days (weekly by default). The search
 // sidebar lists saved searches with the number of new papers not yet looked at; opening one
-// shows its latest results, where new papers are marked and wait for "Add to review".
+// shows its latest results, where new papers are marked and wait for "Add to review". Below
+// them, saved external searches due for a new export (Task 63): one opens its import dialog.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Bookmark } from "lucide-react";
+import { BellRing, Bookmark, Clock } from "lucide-react";
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +16,7 @@ import { useActiveReview } from "@/features/reviews/store";
 import { unwrap } from "@/lib/api/query";
 import { cn } from "@/lib/cn";
 
+import { useExternalSearches } from "./api";
 import { useSearchView } from "./store";
 
 export type SavedSearchView = components["schemas"]["SavedSearchView"];
@@ -71,7 +73,7 @@ export function SearchSidebar() {
   const review = useActiveReview();
   const saved = useSavedSearches(review?.id);
   const seen = useMarkSeen(review?.id ?? "");
-  const { activeSearchId, openSearch, setTab } = useSearchView();
+  const { activeSearchId, openSearch, setTab, importExternal } = useSearchView();
   if (!review) return null;
 
   return (
@@ -116,7 +118,53 @@ export function SearchSidebar() {
           </li>
         ))}
       </ul>
+      <ExternalReminders reviewId={review.id} onImport={importExternal} />
     </nav>
+  );
+}
+
+/** Saved external searches whose last search is older than the review's threshold. */
+function ExternalReminders({
+  reviewId,
+  onImport,
+}: {
+  reviewId: string;
+  onImport: (savedSearchId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const external = useExternalSearches(reviewId);
+  const due = external.data?.filter((search) => search.reminder_due) ?? [];
+  if (due.length === 0) return null;
+
+  return (
+    <section aria-label={t("search.external.reminders")} className="pt-3">
+      <h2 className="px-2 text-label text-fg-muted uppercase">{t("search.external.reminders")}</h2>
+      <ul>
+        {due.map((search) => (
+          <li key={search.id}>
+            <button
+              type="button"
+              className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-ui hover:bg-hovered"
+              onClick={() => {
+                onImport(search.id);
+              }}
+            >
+              <Clock aria-hidden className="mt-0.5 size-3.5 shrink-0 text-warning" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">
+                  {search.name === search.query
+                    ? search.source
+                    : `${search.source} · ${search.name}`}
+                </span>
+                <span className="block text-meta text-fg-muted">
+                  {t("search.external.lastSearched", { count: search.days_since_search })}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

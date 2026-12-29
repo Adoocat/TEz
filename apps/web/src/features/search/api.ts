@@ -123,6 +123,25 @@ export function useExternalSearches(reviewId: string) {
   });
 }
 
+/** How old a saved external search's last search may get before it is due (Task 63). */
+export function useSetExternalReminder(reviewId: string) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (days: number | null) =>
+      unwrap(
+        await api.PUT("/reviews/{review_id}/external-reminder", {
+          params: { path: { review_id: reviewId } },
+          body: { days },
+        }),
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["reviews"] });
+      await queryClient.invalidateQueries({ queryKey: searchKeys.external(reviewId) });
+    },
+  });
+}
+
 export function useSaveExternalSearch(reviewId: string) {
   const api = useApi();
   const queryClient = useQueryClient();
