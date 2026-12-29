@@ -25,7 +25,12 @@ beforeEach(() => {
   useJobsStore.setState({ jobs: {} });
   useLayoutStore.setState({ sidebarOpen: true, inspectorOpen: false });
   useActiveReviewStore.setState({ activeReviewId: "review-1" });
-  useSearchView.setState({ activeSearchId: null, selectedPaperId: null, tab: "results" });
+  useSearchView.setState({
+    activeSearchId: null,
+    selectedPaperId: null,
+    tab: "results",
+    importingExternalId: null,
+  });
   window.location.hash = "#/search";
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
   vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);

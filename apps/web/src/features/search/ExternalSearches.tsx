@@ -1,7 +1,9 @@
 // Saved searches of databases without an open API (Task 27): the database and the query the
 // user runs on its site. "Open site" opens it in the browser and copies the query; each new
-// export is imported against the saved search, which says how many records are new.
-import { Copy, ExternalLink, FileUp } from "lucide-react";
+// export is imported against the saved search, which says how many records are new. Once the
+// last search is older than the review's threshold, the search is due for a new export and
+// the search sidebar reminds the user (Task 63).
+import { Clock, Copy, ExternalLink, FileUp } from "lucide-react";
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,10 +17,21 @@ import {
   knownDatabases,
 } from "@/features/imports/databases";
 import { ImportDialog } from "@/features/imports/ImportDialog";
+import { useReviews } from "@/features/reviews/api";
 
-import { useExternalSearches, useSaveExternalSearch, type ExternalSearchView } from "./api";
+import {
+  useExternalSearches,
+  useSaveExternalSearch,
+  useSetExternalReminder,
+  type ExternalSearchView,
+} from "./api";
+import { useSearchView } from "./store";
 
 const OTHER = "other";
+
+// The reminder thresholds offered, in days; "off" is none.
+export const reminderChoices = [14, 30, 60, 90, 180] as const;
+const OFF = "off";
 
 export function ExternalSearches({
   reviewId,
@@ -29,11 +42,12 @@ export function ExternalSearches({
 }) {
   const { t } = useTranslation();
   const saved = useExternalSearches(reviewId);
-  const [importing, setImporting] = useState<string | null>(null);
+  const { importingExternalId, importExternal } = useSearchView();
 
   return (
     <div className="min-h-0 flex-1 space-y-4 overflow-auto px-4 pb-4">
       <p className="max-w-prose text-meta text-fg-muted">{t("search.external.intro")}</p>
+      <ReminderSetting reviewId={reviewId} />
       <SaveForm reviewId={reviewId} />
       {saved.isSuccess && saved.data.length === 0 && (
         <p className="text-ui text-fg-muted">{t("search.external.empty")}</p>
@@ -48,7 +62,7 @@ export function ExternalSearches({
               key={search.id}
               search={search}
               onImport={() => {
-                setImporting(search.id);
+                importExternal(search.id);
               }}
             />
           ))}
@@ -56,14 +70,50 @@ export function ExternalSearches({
       )}
       <ImportDialog
         reviewId={reviewId}
-        open={importing !== null}
-        savedSearchId={importing}
+        open={importingExternalId !== null}
+        savedSearchId={importingExternalId}
         onOpenChange={(open) => {
-          if (!open) setImporting(null);
+          if (!open) importExternal(null);
         }}
         onShowResults={onShowResults}
       />
     </div>
+  );
+}
+
+/** The review's threshold: remind once a saved search's last search is this many days old. */
+function ReminderSetting({ reviewId }: { reviewId: string }) {
+  const { t } = useTranslation();
+  const reviews = useReviews();
+  const setReminder = useSetExternalReminder(reviewId);
+  const review = reviews.data?.find((r) => r.id === reviewId);
+  if (!review) return null;
+  const days = review.external_reminder_days ?? null;
+  const choices: number[] = Array.from(reminderChoices);
+  if (days !== null && !choices.includes(days)) choices.push(days);
+  choices.sort((x, y) => x - y);
+
+  return (
+    <label className="flex items-center gap-2 text-meta text-fg-muted">
+      <Clock aria-hidden className="size-3.5" />
+      {t("search.external.remindAfter")}
+      <select
+        className="h-7 rounded-sm border border-line bg-surface px-1 text-fg"
+        value={days === null ? OFF : String(days)}
+        disabled={setReminder.isPending}
+        onChange={(event) => {
+          const value = event.target.value;
+          setReminder.mutate(value === OFF ? null : Number(value));
+        }}
+      >
+        <option value={OFF}>{t("search.external.reminderOff")}</option>
+        {choices.map((choice) => (
+          <option key={choice} value={choice}>
+            {t("search.external.reminderDays", { count: choice })}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -184,6 +234,12 @@ function SavedSearch({ search, onImport }: { search: ExternalSearchView; onImpor
               records: (search.last_retrieved ?? 0).toLocaleString(i18n.language),
             })}
       </p>
+      {search.reminder_due && (
+        <p className="flex items-center gap-1 text-meta text-warning">
+          <Clock aria-hidden className="size-3.5" />
+          {t("search.external.due", { count: search.days_since_search })}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {site && (
           <Button

@@ -7,11 +7,21 @@ row whose `supersedes_id` points at the decision it replaces.
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import JSON, ForeignKey, ForeignKeyConstraint, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from tez.core.db import Base, CreatedMixin, TimestampMixin, UtcDateTime, enum_type
+
+DEFAULT_EXTERNAL_REMINDER_DAYS = 30
 
 
 class ReviewMethod(StrEnum):
@@ -68,6 +78,11 @@ class Review(TimestampMixin, Base):
     # kept: every number in the diagram is derived (CLAUDE.md rule 4).
     prisma_labels: Mapped[dict[str, str]] = mapped_column(
         JSON, default=dict, server_default=sql_text("'{}'")
+    )
+    # Remind the user to import a new export of a saved external search once its last
+    # search at the database is this many days old (Task 63). None: no reminder.
+    external_reminder_days: Mapped[int | None] = mapped_column(
+        Integer, default=DEFAULT_EXTERNAL_REMINDER_DAYS, server_default="30"
     )
 
 

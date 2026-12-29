@@ -354,6 +354,10 @@ class ExternalSearchView(BaseModel):
     # The day the search last ran at the source, and what that import held.
     last_searched_at: datetime | None
     last_retrieved: int | None
+    # Whole days since the last search at the database, or since saving if never imported.
+    days_since_search: int
+    # Old enough for the review's reminder (Task 63): time to import a new export.
+    reminder_due: bool = False
 
 
 class SinceLastImport(BaseModel):

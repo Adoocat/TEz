@@ -11,6 +11,7 @@ from tez.modules.reviews.schemas import (
     CriterionCreate,
     CriterionUpdate,
     CriterionView,
+    ExternalReminderUpdate,
     ReviewCreate,
     ReviewOverview,
     ReviewView,
@@ -46,6 +47,14 @@ def delete_review(review_id: str, library: LibraryDep) -> None:
 @router.post("/{review_id}/restore")
 def restore_review(review_id: str, library: LibraryDep) -> ReviewView:
     return service.restore_review(library.db, review_id)
+
+
+@router.put("/{review_id}/external-reminder")
+def set_external_reminder(
+    review_id: str, body: ExternalReminderUpdate, library: LibraryDep
+) -> ReviewView:
+    """Remind to import a saved external search again once its last search is this old."""
+    return service.set_external_reminder(library.db, review_id, body.days)
 
 
 @router.get("/{review_id}/overview")

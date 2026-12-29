@@ -2585,6 +2585,94 @@
         }
       }
     },
+    "/reviews/{review_id}/external-reminder": {
+      "put": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Set External Reminder",
+        "description": "Remind to import a saved external search again once its last search is this old.",
+        "operationId": "set_external_reminder_reviews__review_id__external_reminder_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalReminderUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No library is open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reviews/{review_id}/overview": {
       "get": {
         "tags": [
@@ -15266,6 +15354,29 @@
         ],
         "title": "ExportResult"
       },
+      "ExternalReminderUpdate": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "days"
+        ],
+        "title": "ExternalReminderUpdate"
+      },
       "ExternalSearchCreate": {
         "properties": {
           "review_id": {
@@ -15363,6 +15474,15 @@
               }
             ],
             "title": "Last Retrieved"
+          },
+          "days_since_search": {
+            "type": "integer",
+            "title": "Days Since Search"
+          },
+          "reminder_due": {
+            "type": "boolean",
+            "title": "Reminder Due",
+            "default": false
           }
         },
         "type": "object",
@@ -15375,7 +15495,8 @@
           "created_at",
           "imports",
           "last_searched_at",
-          "last_retrieved"
+          "last_retrieved",
+          "days_since_search"
         ],
         "title": "ExternalSearchView"
       },
@@ -19585,6 +19706,18 @@
               }
             ],
             "title": "Deleted At"
+          },
+          "external_reminder_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Reminder Days",
+            "default": 30
           }
         },
         "type": "object",
