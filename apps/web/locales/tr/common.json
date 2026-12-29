@@ -499,6 +499,7 @@
         "acm": "Sonuçları işaretleyin → Export citations → BibTeX → Download.",
         "scholar": "Her sonucun altındaki ❞ → BibTeX; açılan metni bir .bib dosyasına alt alta yapıştırın. Yavaş gidin: hızlı tıklamada Google robot doğrulaması açar.",
         "trdizin": "Her yayının sayfasını açın, alttaki Ris düğmesiyle indirin. RIS'i seçin: BibTeX dosyasında özet yok.",
+        "dergipark": "DergiPark'ta oturum açın (dışa aktarma hesap ister), aramayı yapın, sonuçların üstündeki Dışa aktar'ı seçin ve kaynakça dosyası olarak RIS ya da BibTeX alın. CSV ve Excel dışa aktarımları ön ayarları sınanınca gelecek.",
         "yoktez": "Site dosya olarak dışa aktarmıyor, yalnız biçimli atıfı panoya kopyalıyor; tezleri elle ekleyin."
       },
       "remindAfter": "Yeni dışa aktarımı içe aktarmayı hatırlat:",
