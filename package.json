@@ -14,6 +14,8 @@
     "format": "prettier --write . && uv run --project backend ruff format backend && uv run --project backend ruff check --fix backend",
     "gen:api": "node scripts/gen-api.mjs",
     "build:backend": "node scripts/build-backend.mjs",
+    "build:desktop": "node scripts/build-desktop.mjs",
+    "trial:installer": "node scripts/installer-trial.mjs",
     "e2e": "pnpm --filter @tez/web e2e",
     "gen:tokens": "node scripts/gen-tokens.mjs"
   },
