@@ -26,6 +26,8 @@ export const databases: readonly Database[] = [
   { key: "acm", name: "ACM DL", site: "https://dl.acm.org/search/advanced" },
   { key: "scholar", name: "Google Scholar", site: "https://scholar.google.com/" },
   { key: "trdizin", name: "TR Dizin", site: "https://search.trdizin.gov.tr/" },
+  // Its search API is closed to tools other than the assistants it names (ADR 0042).
+  { key: "dergipark", name: "DergiPark", site: "https://dergipark.org.tr/tr/search" },
   { key: "yoktez", name: "YÖK Tez", site: "https://tez.yok.gov.tr/UlusalTezMerkezi/" },
 ];
 
