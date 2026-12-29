@@ -94,6 +94,13 @@ export default async function globalSetup() {
   const api = `http://127.0.0.1:${String(API_PORT)}`;
   const token = await waitForToken(child);
   await waitForHealth(api, token);
+  // A new library opens the setup wizard (Task 76) over everything; the specs start past it.
+  const setUp = await fetch(`${api}/settings`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ setup_done: true }),
+  });
+  if (!setUp.ok) throw new Error(`cannot mark the library as set up: ${String(setUp.status)}`);
   process.env.TEZ_E2E_API = api;
   process.env.TEZ_E2E_TOKEN = token;
   process.env.TEZ_E2E_FIXTURES = fixtures;
