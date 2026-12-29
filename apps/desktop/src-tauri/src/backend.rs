@@ -132,6 +132,9 @@ fn backend_command(library: &Path) -> Command {
 pub fn library_path(app: &AppHandle) -> PathBuf {
     if cfg!(debug_assertions) {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../backend/.dev/TEz Library")
+    } else if let Some(chosen) = std::env::var_os("TEZ_LIBRARY").filter(|v| !v.is_empty()) {
+        // The same variable as the `tez` command's: a trial or a script picks the library.
+        PathBuf::from(chosen)
     } else {
         // Until the welcome screen lets the user choose (docs/progress.md, open question 1).
         app.path()

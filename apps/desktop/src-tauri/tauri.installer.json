@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "externalBin": ["binaries/tez-backend"],
+    "resources": {
+      "../../../backend/dist/tez-backend/_internal/": "_internal/",
+      "binaries/tez.exe": "bin/tez.exe"
+    }
+  }
+}

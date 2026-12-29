@@ -139,6 +139,18 @@ Everything taken from a PDF stays tied to the place it came from: a quote with i
 
 ## Getting started
 
+### Installing on Windows
+
+Run `TEz_<version>_x64-setup.exe`. It installs for your user only, in `%LOCALAPPDATA%\TEz`, and needs no administrator rights. The installer is not signed yet, so Windows SmartScreen may warn: choose *More info → Run anyway*. It also:
+- puts the `tez` command on your PATH (open a new terminal to use it);
+- adds TEz to *Open with* for PDF, BibTeX and RIS files, without making it the default program;
+- adds *Open with TEz* to folders;
+- registers `tez://` links.
+
+Uninstalling (Settings → Apps) takes all of this away. Your library folder is never touched.
+
+To build from source instead, read on.
+
 ### Requirements
 
 | Tool | Version | Used for |
@@ -237,7 +249,7 @@ Commands that need the window open it: `tez` brings TEz forward, `tez .` or `tez
 | `--lang tr\|en` | Output language (default: system language) |
 | `--quiet` | Errors only |
 
-If the library is open in a window, commands go through that window's API and their results appear there at once; otherwise the command opens the library itself. Exit codes: `0` done, `1` failed, `2` partly done. Global options go before the command (`tez --json list`). In development, run it as `uv run --project backend tez …`, or build the console program with `cargo build --bin tez` in `apps/desktop/src-tauri`. In Windows PowerShell 5.1, piping its output needs `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first.
+If the library is open in a window, commands go through that window's API and their results appear there at once; otherwise the command opens the library itself. Exit codes: `0` done, `1` failed, `2` partly done. Global options go before the command (`tez --json list`). In development, run it as `uv run --project backend tez …`, or build the console program with `cargo build --bin tez-cli` in `apps/desktop/src-tauri`. In Windows PowerShell 5.1, piping its output needs `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first.
 
 ## Architecture
 
@@ -292,6 +304,10 @@ pnpm check py web  only some groups: py, api, web, rust, format
 pnpm e2e           end-to-end tests (Playwright) against a real backend and a temporary library;
                    the sources answer from files there (TEZ_SOURCE_FIXTURES, ADR 0043)
 pnpm build:backend bundle the backend with PyInstaller (backend/dist/) and smoke-test it
+pnpm build:desktop the Windows installer (TEz_<version>_x64-setup.exe in
+                   apps/desktop/src-tauri/target/release/bundle/nsis/); --skip-backend reuses the bundle
+pnpm trial:installer  install that installer for the current user, try it, uninstall it, and check
+                   that the PATH and registry are back as they were (changes them while it runs)
 pnpm gen:api       regenerate the typed API client after changing the backend's API
 pnpm gen:tokens    regenerate the CSS variables after changing docs/design/tokens.json
 pnpm format        apply Prettier and ruff formatting

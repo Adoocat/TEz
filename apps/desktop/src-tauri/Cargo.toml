@@ -5,7 +5,7 @@ description = "TEz desktop shell"
 license = "MIT"
 edition = "2021"
 publish = false
-# The app; `src/bin/tez.rs` is the `tez` console program beside it (Task 72).
+# The app; `tez-cli` is the `tez` console program beside it (Task 72).
 default-run = "tez-desktop"
 
 [lib]
@@ -31,3 +31,9 @@ windows = { version = "0.62", features = [
   "Win32_System_JobObjects",
   "Win32_System_Threading",
 ] }
+
+# Built as tez-cli.exe and installed as bin\tez.exe: in target\release a "tez.exe" would be the
+# same file as the app's TEz.exe on Windows, whose file names ignore case (Task 73).
+[[bin]]
+name = "tez-cli"
+path = "src/bin/tez.rs"

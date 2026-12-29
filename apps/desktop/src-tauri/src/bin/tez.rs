@@ -13,13 +13,14 @@
 //!   with `0`.
 //! - `tez --version` answers here, without starting Python.
 //!
-//! In the installed app, `tez`, `TEz` and `tez-backend` sit side by side (Task 73). A debug
-//! build runs the backend from the source tree with uv, as the desktop app does.
+//! In the installed app `tez` is in `bin\` (the only folder put on the PATH), one level
+//! below `TEz` and `tez-backend` (Task 73); in a cargo build folder they sit side by side. A
+//! debug build runs the backend from the source tree with uv, as the desktop app does.
 
 use std::env;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::{Command, ExitCode, Stdio};
 
 /// The backend's terminal commands (`tez.cli.main`).
 const HEADLESS: &[&str] = &[
@@ -70,10 +71,23 @@ fn exe_name(stem: &str) -> String {
     }
 }
 
+/// `stem` in this program's folder, or in the folder above it (the installed `bin\`).
 fn beside_me(stem: &str) -> Option<PathBuf> {
-    let me = env::current_exe().ok()?;
-    let path = me.with_file_name(exe_name(stem));
-    path.is_file().then_some(path)
+    find_beside(&env::current_exe().ok()?, stem)
+}
+
+/// `stem` next to `me` or one folder up, never `me` itself: Windows file names ignore case,
+/// so `TEz.exe` next to `tez.exe` is `tez.exe`, and starting it would start this program again.
+fn find_beside(me: &Path, stem: &str) -> Option<PathBuf> {
+    let myself = me.canonicalize().ok();
+    let here = me.parent()?;
+    let found = [Some(here), here.parent()]
+        .into_iter()
+        .flatten()
+        .map(|folder| folder.join(exe_name(stem)))
+        .filter(|path| path.is_file())
+        .find(|path| path.canonicalize().ok() != myself);
+    found
 }
 
 fn fail(message: &str) -> ExitCode {
@@ -117,6 +131,10 @@ fn open_window(args: &[String]) -> ExitCode {
     match Command::new(app)
         .args(absolute(args, &cwd))
         .current_dir(&cwd)
+        // Not the terminal's handles: a script waiting on `tez` would wait for the window.
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
         .spawn()
     {
         Ok(_) => ExitCode::SUCCESS,
@@ -179,6 +197,25 @@ mod tests {
         ] {
             assert_eq!(route(args(line)), Route::Window(args(line)), "{line:?}");
         }
+    }
+
+    #[test]
+    fn the_app_is_found_one_folder_up_and_never_this_program() {
+        let root = env::temp_dir().join(format!("tez-find-{}", std::process::id()));
+        let bin = root.join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let me = bin.join(exe_name("tez"));
+        std::fs::write(&me, b"console").unwrap();
+        std::fs::write(root.join(exe_name("TEz")), b"app").unwrap();
+        std::fs::write(root.join(exe_name("tez-backend")), b"backend").unwrap();
+
+        // On Windows bin\TEz.exe is this very file; the app is the one a folder up.
+        let app = find_beside(&me, "TEz").map(|p| std::fs::read(p).unwrap());
+        let backend = find_beside(&me, "tez-backend").map(|p| std::fs::read(p).unwrap());
+        std::fs::remove_dir_all(&root).unwrap();
+
+        assert_eq!(app.as_deref(), Some(&b"app"[..]));
+        assert_eq!(backend.as_deref(), Some(&b"backend"[..]));
     }
 
     #[test]
