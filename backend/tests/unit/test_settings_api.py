@@ -41,7 +41,13 @@ def client(library: Library, store: MemorySecretStore) -> Generator[TestClient]:
 def test_defaults(client: TestClient) -> None:
     body = client.get("/settings", headers=AUTH).json()
 
-    assert body == {"language": None, "theme": "system", "sources_email": None, "grobid_url": None}
+    assert body == {
+        "language": None,
+        "theme": "system",
+        "sources_email": None,
+        "grobid_url": None,
+        "setup_done": False,
+    }
 
 
 def test_changes_persist_across_restarts(tmp_path: Path, store: MemorySecretStore) -> None:
@@ -63,7 +69,13 @@ def test_changes_persist_across_restarts(tmp_path: Path, store: MemorySecretStor
     with TestClient(second) as c:
         body = c.get("/settings", headers=AUTH).json()
 
-    assert body == {"language": "en", "theme": "dark", "sources_email": None, "grobid_url": None}
+    assert body == {
+        "language": "en",
+        "theme": "dark",
+        "sources_email": None,
+        "grobid_url": None,
+        "setup_done": False,
+    }
 
 
 def test_patch_changes_only_what_is_sent(client: TestClient) -> None:
@@ -76,6 +88,7 @@ def test_patch_changes_only_what_is_sent(client: TestClient) -> None:
         "theme": "dark",
         "sources_email": "a@b.org",
         "grobid_url": None,
+        "setup_done": False,
     }
 
 
@@ -89,6 +102,7 @@ def test_null_resets_to_the_default(client: TestClient) -> None:
         "theme": "system",
         "sources_email": None,
         "grobid_url": None,
+        "setup_done": False,
     }
 
 
@@ -179,3 +193,41 @@ def test_secrets_work_without_a_library(store: MemorySecretStore) -> None:
     client = TestClient(create_app(token=TOKEN, settings=Settings(), secret_store=store))
 
     assert client.get("/secrets", headers=AUTH).status_code == 200
+
+
+# --- Task 76: the setup wizard ---------------------------------------------------------------
+
+
+def test_the_setup_wizard_is_shown_until_it_is_done(client: TestClient) -> None:
+    assert client.get("/settings", headers=AUTH).json()["setup_done"] is False
+
+    done = client.patch("/settings", json={"setup_done": True}, headers=AUTH)
+
+    assert done.status_code == 200
+    assert client.get("/settings", headers=AUTH).json()["setup_done"] is True
+
+
+def test_api_keys_from_the_wizard_never_reach_the_library_files(
+    client: TestClient, library: Library, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Task 76 acceptance (rule 7): the keys go to the OS keyring only.
+    with caplog.at_level(logging.DEBUG):
+        client.patch(
+            "/settings",
+            json={"sources_email": "me@uni.edu.tr", "setup_done": True},
+            headers=AUTH,
+        )
+        assert (
+            client.put(
+                "/secrets/semantic_scholar_api_key", json={"value": SECRET}, headers=AUTH
+            ).status_code
+            == 204
+        )
+        client.get("/secrets", headers=AUTH)
+        client.get("/settings", headers=AUTH)
+
+    library.close()  # releases the lock file, so every file can be read
+    for file in library.path.rglob("*"):
+        if file.is_file():
+            assert SECRET.encode() not in file.read_bytes(), file
+    assert SECRET not in caplog.text

@@ -2603,6 +2603,11 @@ export interface components {
             sources_email?: string | null;
             /** Grobid Url */
             grobid_url?: string | null;
+            /**
+             * Setup Done
+             * @default false
+             */
+            setup_done: boolean;
         };
         /** AssetCreate */
         AssetCreate: {
@@ -4992,6 +4997,8 @@ export interface components {
             sources_email?: string | null;
             /** Grobid Url */
             grobid_url?: string | null;
+            /** Setup Done */
+            setup_done?: boolean | null;
         };
         /** SideDecision */
         SideDecision: {

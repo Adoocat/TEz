@@ -11,6 +11,7 @@ _KEYS = {
     "theme": "ui.theme",
     "sources_email": "sources.email",
     "grobid_url": "grobid.url",
+    "setup_done": "ui.setup_done",
 }
 
 

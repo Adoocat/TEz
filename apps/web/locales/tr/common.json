@@ -1622,5 +1622,52 @@
     "openShort": "Aç",
     "openRecent": "{{name}} kütüphanesini aç",
     "forget": "{{name}} kütüphanesini listeden kaldır"
+  },
+  "setup": {
+    "progress": "Kurulum · adım {{step}} / {{total}}",
+    "next": "İleri",
+    "back": "Geri",
+    "finish": "Bitti",
+    "skipAll": "Kurulumu atla",
+    "steps": {
+      "appearance": {
+        "title": "Dil ve tema",
+        "help": "TEz'in görünüşü. Sonra Ayarlar'dan değiştirebilirsiniz."
+      },
+      "email": {
+        "title": "Arama kaynakları için e-postanız",
+        "help": "İsteğe bağlı. Crossref ve Unpaywall e-posta taşıyan isteklere daha hızlı yanıt verir (\"polite pool\"). Yalnız onlara gönderilir."
+      },
+      "keys": {
+        "title": "API anahtarları",
+        "help": "İsteğe bağlı. Anahtarlar kaynakların hız sınırlarını yükseltir. İşletim sisteminin anahtar zincirinde saklanır, kütüphaneye asla yazılmaz."
+      },
+      "grobid": {
+        "title": "GROBID",
+        "help": "İsteğe bağlı. Bu bilgisayardaki bir GROBID sunucusu PDF'lerden kaynakça ve bölümleri okur. Çalıştırmıyorsanız boş bırakın."
+      },
+      "system": {
+        "title": "Bu bilgisayarda TEz",
+        "help": "Burada ayarlanacak bir şey yok: kurulumun eklediği şeyler ve kullanımı."
+      }
+    },
+    "system": {
+      "command": {
+        "title": "tez komutu",
+        "help": "Yeni bir terminalde: tez search, tez import, tez list… (tez --help hepsini listeler)."
+      },
+      "openWith": {
+        "title": "TEz ile aç",
+        "help": "Bir PDF, BibTeX ya da RIS dosyasına veya bir klasöre sağ tıklayıp Birlikte aç → TEz'i seçin."
+      },
+      "links": {
+        "title": "tez:// bağlantıları",
+        "help": "Notlarınızdaki tez://reader/… gibi bağlantılar TEz'i o yerde açar."
+      },
+      "browser": {
+        "title": "Tarayıcıda çalışıyor",
+        "help": "Bu, TEz'in web modu (tez serve). Masaüstü uygulaması tez komutunu, Birlikte aç'ı ve tez:// bağlantılarını ekler."
+      }
+    }
   }
 }
