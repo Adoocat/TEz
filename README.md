@@ -285,6 +285,7 @@ pnpm check         lint, type check and tests for Python, TypeScript and Rust (a
 pnpm check py web  only some groups: py, api, web, rust, format
 pnpm e2e           end-to-end tests (Playwright) against a real backend and a temporary library;
                    the sources answer from files there (TEZ_SOURCE_FIXTURES, ADR 0043)
+pnpm build:backend bundle the backend with PyInstaller (backend/dist/) and smoke-test it
 pnpm gen:api       regenerate the typed API client after changing the backend's API
 pnpm gen:tokens    regenerate the CSS variables after changing docs/design/tokens.json
 pnpm format        apply Prettier and ruff formatting
