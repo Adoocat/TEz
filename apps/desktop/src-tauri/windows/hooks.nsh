@@ -13,11 +13,14 @@
 !define TEZ_CLASSES "Software\Classes"
 
 !macro TEZ_PATH_EDIT ACTION
-  ; PowerShell edits the user's Path and tells running programs (WM_SETTINGCHANGE). Adding
-  ; inserts ";$INSTDIR\bin" before any trailing ";", and removing takes out exactly that, so
-  ; uninstalling gives back the Path as it was, character for character.
-  nsExec::Exec `powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$d = '$INSTDIR\bin'; $$p = [string][Environment]::GetEnvironmentVariable('Path', 'User'); $$has = ($$p.Split(';') -contains $$d); if ('${ACTION}' -eq 'add') { if ($$has) { exit 0 }; if ($$p -eq '') { $$n = $$d } elseif ($$p.EndsWith(';')) { $$n = $$p.TrimEnd(';') + ';' + $$d + ';' } else { $$n = $$p + ';' + $$d } } else { if (-not $$has) { exit 0 }; if ($$p -eq $$d) { $$n = '' } elseif ($$p.StartsWith($$d + ';')) { $$n = $$p.Substring($$d.Length + 1) } else { $$i = $$p.IndexOf(';' + $$d); $$n = $$p.Remove($$i, $$d.Length + 1) } }; [Environment]::SetEnvironmentVariable('Path', $$n, 'User')"`
+  ; The user's Path is read and written as it is stored: unexpanded (%USERPROFILE%\... stays so)
+  ; and with its own value type. Adding inserts ";$INSTDIR\bin" before any trailing ";", and
+  ; removing takes out exactly that (or deletes a Path that only ever held it), so uninstalling
+  ; gives back the Path as it was, character for character.
+  nsExec::Exec `powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$d = '$INSTDIR\bin'; $$k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment'); $$kind = 'ExpandString'; if ($$k.GetValueNames() -contains 'Path') { $$kind = $$k.GetValueKind('Path') }; $$p = [string]$$k.GetValue('Path', '', 'DoNotExpandEnvironmentNames'); $$has = ($$p.Split(';') -contains $$d); if ('${ACTION}' -eq 'add') { if ($$has) { exit 0 }; if ($$p -eq '') { $$n = $$d } elseif ($$p.EndsWith(';')) { $$n = $$p.TrimEnd(';') + ';' + $$d + ';' } else { $$n = $$p + ';' + $$d } } else { if (-not $$has) { exit 0 }; if ($$p -eq $$d) { $$k.DeleteValue('Path'); exit 0 } elseif ($$p.StartsWith($$d + ';')) { $$n = $$p.Substring($$d.Length + 1) } else { $$i = $$p.IndexOf(';' + $$d); $$n = $$p.Remove($$i, $$d.Length + 1) } }; $$k.SetValue('Path', $$n, $$kind)"`
   Pop $0
+  ; Running programs (Explorer, new terminals) pick up the change: WM_SETTINGCHANGE "Environment".
+  SendMessage 0xFFFF 0x001A 0 "STR:Environment" /TIMEOUT=5000
 !macroend
 
 !macro TEZ_OPEN_WITH EXT

@@ -65,9 +65,20 @@ function reg(key, value) {
   return done.status === 0 ? done.stdout.trim() : null;
 }
 
+/** The user's Path as stored (`reg` does not expand %VARS%), with its type, or null. */
 function userPath() {
-  const out = reg("HKCU\\Environment", "Path") ?? "";
-  return /REG_(?:EXPAND_)?SZ\s+(.*)$/m.exec(out)?.[1] ?? "";
+  const out = reg("HKCU\\Environment", "Path");
+  const found = out && /(REG_(?:EXPAND_)?SZ)\s+(.*)$/m.exec(out);
+  return found ? { type: found[1], value: found[2] } : null;
+}
+
+/** What installing should make of `before`: ";<bin>" added, before a trailing ";". */
+function withBin(before) {
+  if (!before?.value) return { type: before?.type ?? "REG_EXPAND_SZ", value: bin };
+  const value = before.value.endsWith(";")
+    ? `${before.value.replace(/;+$/, "")};${bin};`
+    : `${before.value};${bin}`;
+  return { type: before.type, value };
 }
 
 const KEYS = [
@@ -132,7 +143,13 @@ check("install_exit_0", installed.status === 0, installed.status);
 for (const file of ["TEz.exe", "tez-backend.exe", "_internal", "bin\\tez.exe", "uninstall.exe"]) {
   check(`file ${file}`, existsSync(path.join(dir, file)));
 }
-const parts = userPath().split(";");
+const during = userPath();
+const expected = withBin(before.path);
+check("path_is_the_old_one_plus_bin", JSON.stringify(during) === JSON.stringify(expected), {
+  expected,
+  found: during,
+});
+const parts = (during?.value ?? "").split(";");
 check("path_has_bin", parts.includes(bin));
 check(
   "path_has_only_bin",
@@ -186,7 +203,10 @@ check(
 );
 rmSync(dir, { recursive: true, force: true });
 const after = snapshot();
-check("path_restored", after.path === before.path);
+check("path_restored", JSON.stringify(after.path) === JSON.stringify(before.path), {
+  before: before.path,
+  after: after.path,
+});
 for (const [name, value] of Object.entries(after.keys)) {
   check(
     `restored ${name.replace(`${classes}\\`, "")}`,
