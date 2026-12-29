@@ -1622,5 +1622,52 @@
     "openShort": "Open",
     "openRecent": "Open {{name}}",
     "forget": "Remove {{name}} from the list"
+  },
+  "setup": {
+    "progress": "Setting up · step {{step}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Done",
+    "skipAll": "Skip setup",
+    "steps": {
+      "appearance": {
+        "title": "Language and theme",
+        "help": "How TEz looks. You can change this later in Settings."
+      },
+      "email": {
+        "title": "Your email for the search sources",
+        "help": "Optional. Crossref and Unpaywall answer faster to requests that carry an email (their “polite pool”). It is sent to them and nowhere else."
+      },
+      "keys": {
+        "title": "API keys",
+        "help": "Optional. Keys raise the sources' rate limits. They are kept in your operating system's keychain, never in the library."
+      },
+      "grobid": {
+        "title": "GROBID",
+        "help": "Optional. A GROBID server on this computer reads references and sections out of PDFs. Leave it empty if you do not run one."
+      },
+      "system": {
+        "title": "TEz on this computer",
+        "help": "Nothing to set here: what the installer added, and how to use it."
+      }
+    },
+    "system": {
+      "command": {
+        "title": "The tez command",
+        "help": "In a new terminal: tez search, tez import, tez list… (tez --help lists them)."
+      },
+      "openWith": {
+        "title": "Open with TEz",
+        "help": "Right-click a PDF, BibTeX or RIS file, or a folder, and choose Open with → TEz."
+      },
+      "links": {
+        "title": "tez:// links",
+        "help": "Links such as tez://reader/… in your notes open TEz at that place."
+      },
+      "browser": {
+        "title": "Running in a browser",
+        "help": "This is TEz's web mode (tez serve). The desktop app adds the tez command, Open with and tez:// links."
+      }
+    }
   }
 }

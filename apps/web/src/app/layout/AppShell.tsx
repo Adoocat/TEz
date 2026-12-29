@@ -39,6 +39,7 @@ import { ReviewPicker } from "@/features/reviews/ReviewPicker";
 import { SearchInspector } from "@/features/search/SearchInspector";
 import { useSettings, useUpdateSettings } from "@/features/settings/api";
 import { SettingsNav } from "@/features/settings/SettingsNav";
+import { SetupWizard } from "@/features/setup/SetupWizard";
 import { ShortcutOverlay } from "@/features/shortcuts/ShortcutOverlay";
 import { PreferencesSync } from "@/features/settings/PreferencesSync";
 import { cn } from "@/lib/cn";
@@ -103,6 +104,7 @@ export function AppShell() {
       <PreferencesSync />
       <PdfDrop />
       <ShortcutOverlay />
+      <SetupWizard />
       <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] bg-canvas text-fg">
         {focused ? <div /> : <TopBar />}
         <div className="flex min-h-0">

@@ -47,7 +47,12 @@ describe("Task 8 acceptance: language and theme", () => {
       expect(document.documentElement.dataset.theme).toBe("dark");
     });
     expect(screen.getByRole("radio", { name: "Dark" })).toBeChecked();
-    expect(backend.settings).toEqual({ language: "en", theme: "dark", sources_email: null });
+    expect(backend.settings).toEqual({
+      language: "en",
+      theme: "dark",
+      sources_email: null,
+      setup_done: true,
+    });
   });
 
   it("paints the last choice from this device before the backend answers", () => {

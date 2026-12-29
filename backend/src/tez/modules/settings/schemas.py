@@ -29,6 +29,8 @@ class AppSettings(BaseModel):
     sources_email: Email | None = None
     # GROBID's address (Task 56); none: everything that needs it is hidden.
     grobid_url: GrobidUrl | None = None
+    # The setup wizard (Task 76) was finished or skipped in this library: it shows once.
+    setup_done: bool = False
 
 
 class SettingsPatch(BaseModel):
@@ -40,6 +42,7 @@ class SettingsPatch(BaseModel):
     theme: Theme | None = None
     sources_email: Email | None = None
     grobid_url: GrobidUrl | None = None
+    setup_done: bool | None = None
 
 
 class SecretStatus(BaseModel):

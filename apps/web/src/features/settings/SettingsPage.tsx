@@ -66,7 +66,7 @@ function ErrorText({ error }: { error: unknown }) {
   );
 }
 
-function GeneralSection() {
+export function GeneralSection() {
   const { t } = useTranslation();
   const settings = useSettings();
   const update = useUpdateSettings();
@@ -129,7 +129,7 @@ function SourcesSection() {
 // GROBID on this computer only (rule 1): the PDFs go to it.
 const LOCAL_URL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?\/?$/;
 
-function GrobidField({ initial }: { initial: string }) {
+export function GrobidField({ initial }: { initial: string }) {
   const { t } = useTranslation();
   const update = useUpdateSettings();
   const [url, setUrl] = useState(initial);
@@ -167,7 +167,7 @@ function GrobidField({ initial }: { initial: string }) {
   );
 }
 
-function EmailField({ initial }: { initial: string }) {
+export function EmailField({ initial }: { initial: string }) {
   const { t } = useTranslation();
   const update = useUpdateSettings();
   const [email, setEmail] = useState(initial);
@@ -206,7 +206,7 @@ function EmailField({ initial }: { initial: string }) {
   );
 }
 
-function SecretList() {
+export function SecretList() {
   const secrets = useSecrets();
   if (!secrets.data) return <ErrorText error={secrets.error} />;
   return (

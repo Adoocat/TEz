@@ -131,7 +131,14 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
   const searchStreams = new Map<string, ReadableStreamDefaultController<Uint8Array>>();
 
   const backend: FakeBackend = {
-    settings: { language: null, theme: "system", sources_email: null, ...initial },
+    settings: {
+      language: null,
+      theme: "system",
+      sources_email: null,
+      // Set up already, so the wizard (Task 76) stays out of other tests' way.
+      setup_done: true,
+      ...initial,
+    },
     secrets: new Map(),
     requests: [],
     reviews: [],

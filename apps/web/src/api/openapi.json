@@ -13381,6 +13381,11 @@
               }
             ],
             "title": "Grobid Url"
+          },
+          "setup_done": {
+            "type": "boolean",
+            "title": "Setup Done",
+            "default": false
           }
         },
         "type": "object",
@@ -20920,6 +20925,17 @@
               }
             ],
             "title": "Grobid Url"
+          },
+          "setup_done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setup Done"
           }
         },
         "additionalProperties": false,
