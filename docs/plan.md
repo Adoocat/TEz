@@ -455,13 +455,61 @@ Sıra ADR 0019'dan. Her biri ayrı PR, ayrı onay ve ADR'dir. Koşulları uygun 
 
 Aşama 4'e bilerek alınmayanlar: kart ve zaman çizelgesi görünümleri (tasarım 4.3), sütun gizleme ve sıralama; işletim sistemi zamanlayıcısıyla arka planda uyarı (Aşama 5); tablolardan hücre verisi çıkarma ve OCR (Docling, paket boyutu kararıyla).
 
+## Aşama 5 görevleri
+
+Dec 29, 2026 · Onaylandı (ADR 0044). Kapsam: TEz bugüne kadar yalnız geliştirme ortamında çalıştı. Aşama 5 onu **kurulup her gün kullanılabilen** bir uygulamaya çevirir: Windows kurulum paketi, ilk açılış, yedek, tanılama, güncelleme ve Zotero köprüsü. Sonunda macOS ve Linux paketleri gelir. Her adım yine tek PR'dır ve numaralar devam eder.
+
+**Alınan kararlar (Dec 29, 2026):**
+
+- Kod imzalama: önce imzasız. SmartScreen'deki "Yine de çalıştır" adımı README'de anlatılır. Açık kaynak için ücretsiz imzalamaya (SignPath Foundation) sonra başvurulur; ücretli sertifika alınmaz.
+- Güncelleme: açılışta GitHub Releases'teki imzalı güncelleme bilgisi okunur ve ayarlardan kapatılabilir. Kütüphaneden bir şey gönderilmez. Güncelleme kullanıcı onayıyla kurulur. GitHub, Görev 80'in ADR'siyle 1. kuraldaki ağ listesine eklenir.
+- Zotero: Zotero 7'nin bilgisayardaki salt-okunur yerel API'si. Zotero açık olmalı ve ayarlarında yerel API açılmalı. `zotero.sqlite` okunmaz.
+- macOS ve Linux: Windows bittikten sonra CI'da imzasız `.dmg` ve AppImage derlenir. Elle denemeyi Mac'i ya da Linux'u olan bir lab arkadaşı yapar.
+- Uyarılar yine yalnız uygulama açıkken çalışır. Arka plan servisi ya da işletim sistemi zamanlayıcısı yok (1. kural); yeni olan, işletim sistemi bildirimi göstermeleri.
+
+### A. Paket
+
+- [ ] **71 · Arka uç paketi:** PyInstaller onedir. Pakete migration'lar, CSL stilleri, citeproc verisi ve HTTP önbelleği girer. `pnpm build:backend` betiği (Python) yazılır. *Kabul:* derlenen ikili `serve --token-stdin` ile açılır, `/health` yanıt verir ve kaynak dosyalarıyla (ADR 0043) bir arama yapar. Boyut ve ilk açılış süresi progress'e yazılır.
+- [ ] **72 · `tez` konsol programı:** küçük bir Rust ikilisi. Başsız komutları arka uca iletir (açık örneğin API'si ya da kilitle doğrudan DB). Pencere komutlarını (`tez <dosya>`) açık TEz'e gönderir (single-instance); TEz açık değilse başlatır. Görev 23'ten kalan `list`, `jobs`, `backup` ve `prisma` komutları da burada eklenir. *Kabul:* `tez --help`, `tez list --json` ve `tez makale.pdf` çalışır; çıkış kodları belgelenir.
+- [ ] **73 · Windows kurulum paketi:** NSIS, kullanıcı başına kurulum. Pakete arka uç ve `tez.exe` girer. Kurulum `tez`'i PATH'e ekler, "Open with TEz" kaydını yapar (PDF, `.bib`, `.ris`, klasör) ve `tez://` adresini kaydeder. Kaldırma bunları geri alır ve kütüphaneye dokunmaz. *Kabul:* temiz Windows'ta (Windows Sandbox) kur → aç → yeni terminalde `tez --version` → sağ tıkla aç → kaldır; kütüphane yerinde kalır.
+- [ ] **74 · Windows CI ve sürüm iş akışı:** `ci.yml`'e Windows işi eklenir (testler ve paket derlemesi). `release.yml` `v*` etiketi gelince kurulum paketini derler ve SHA-256'sıyla birlikte taslak GitHub Release'e koyar. *Kabul:* deneme etiketiyle taslak sürüm oluşur.
+
+### B. İlk açılış
+
+- [ ] **75 · Karşılama ekranı ve kütüphane seçici:** tasarım 4.1, açık soru 1. Kütüphane oluşturulur ya da açılır, son açılanlar listelenir, yedekten geri yüklenir. Kütüphane değiştirmek uygulamayı yeniden başlatmayı gerektirmez (arka uç yeniden başlar); son açılan hatırlanır. *Kabul:* kilitli ya da bozuk kütüphane anlaşılır hata verir (5. kural). Geri yüklenen kütüphane açılır.
+- [ ] **76 · Kurulum sihirbazı:** tasarım 4.1. Adımlar: dil ve tema; kaynaklar için e-posta (polite pool); API anahtarları (keyring'e, 7. kural); isteğe bağlı GROBID adresi; sistem entegrasyonunun durumu. *Kabul:* sihirbaz bir kez çıkar ve her adımı atlanabilir. Anahtarlar veritabanında ve logda yok (testle).
+
+### C. Günlük kullanım
+
+- [ ] **77 · Otomatik yedek:** her N günde bir ve kapanışta yedek alınır, son *n* yedek tutulur. Durum çubuğunda "son yedek" görünür, yedekten geri yükleme arayüzden yapılır. *Kabul:* tutma kuralı testleri; geri yüklenen yedek manifestle doğrulanır.
+- [ ] **78 · Tanılama paketi:** loglar, sürümler, ayarlar ve son işlerin durumu tek zip'te. *Kabul:* zip'te sır, kütüphane içeriği ya da makale başlığı yok (testle); Ayarlar'dan tek tıkla çıkar.
+- [ ] **79 · Masaüstü kaydetme ve bildirim:** dışa aktarmalarda ve diyagramlarda "Farklı kaydet" (Tauri dialog + fs). Uyarılar, hatırlatmalar ve geri çekilmeler için işletim sistemi bildirimi gelir, ama uygulama açıkken. *Kabul:* tarayıcı modunda indirme olarak kalır; bildirim ayarlardan kapatılır.
+- [ ] **80 · Otomatik güncelleme:** Tauri updater, GitHub Releases'te imzalı güncelleme bilgisi (updater anahtarı CI sırrında). Açılışta denetlenir, ayarlardan kapatılır, kurulum kullanıcı onayıyla yapılır. ADR ve CLAUDE.md ağ listesi güncellemesi bu görevde. *Kabul:* eski sürüm yenisini bulup kurar; denetim kapalıyken hiç istek yapılmaz.
+- [ ] **81 · Kod imzalama:** önce imzasız. README'de SmartScreen adımı anlatılır; SignPath Foundation başvurusu için gerekenler ADR'ye yazılır. *Kabul:* ADR ve kurulum rehberindeki adım.
+
+### D. Zotero
+
+- [ ] **82 · Zotero'dan içe aktarma:** Zotero 7 yerel API'si (bilgisayarda, salt okunur). Koleksiyonlar, etiketler, notlar ve ekli PDF'ler gelir. Zotero kapalıysa ya da yerel API kapalıysa ne yapılacağı söylenir. *Kabul:* kaydedilmiş yanıtlarla testler; aynı içe aktarmayı tekrarlamak kopya üretmez; PDF'ler `files/`'a kopyalanır.
+- [ ] **83 · Zotero'ya dışa aktarma:** kütüphane ya da koleksiyon, PDF'leriyle birlikte Zotero'nun içe aktarabileceği bir dosyaya yazılır. *Kabul:* Zotero'da içe aktarılan dosyada başlık, yazar, DOI, etiket ve PDF eki var (elle deneme notu).
+
+### E. macOS ve Linux
+
+- [ ] **84 · macOS paketi:** CI'da imzasız `.dmg`. Job Object yerine stdin kapanınca kapanan bekçi kullanılır. *Kabul:* CI derler; elle denemeyi bir lab arkadaşı yapar (not progress'e).
+- [ ] **85 · Linux paketi:** CI'da AppImage. Aynı bekçi ve `PR_SET_PDEATHSIG`. *Kabul:* aynı.
+
+### F. Kapanış
+
+- [ ] **86 · Kapanış:** temiz bir Windows'ta baştan sona deneme: kurulum → sihirbaz → kütüphane → arama → eleme → okuma → matris → yedek → güncelleme. Aşama 3 ve 4'ten kalan masaüstü (WebView2) denemeleri de burada yapılır. README'ye lab arkadaşları için "Kurulum" bölümü eklenir. *Kabul:* deneme notu ve bulunan kusurlar progress'te; kurulumdan ilk aramaya 15 dakikanın altında.
+
+Aşama 5'e bilerek alınmayanlar: arka planda uyarı (servis ya da işletim sistemi zamanlayıcısı), tarayıcı bağlayıcısı (Aşama 6 sonrası), ücretli kod imzalama, macOS notarization.
+
 ## Sonraki aşamalar
 
 Dec 23, 2026 · Onaylandı (ADR 0038). Özgün plandaki sıra: 5 = yapay zekâ, 6 = kurulum paketi ve sistem entegrasyonu. Karar: **5 ile 6'nın yeri değişti.** Gerekçe: CLAUDE.md'deki hedef "önce kişisel kullanım, sonra lab arkadaşları". Riskler tablosundaki en büyük risk de aracın tezi geciktirmesi. Uygulama bugün yalnız geliştirme ortamında (`pnpm dev`) çalışıyor. Kurulabilir bir Windows paketi gerçek kullanımı ve lab arkadaşlarının geri bildirimini YZ'den önce başlatır. YZ en açık uçlu aşama; gerçek kullanım verisiyle daha iyi tasarlanır.
 
 | Aşama | Kapsam (ana hatlar) | Görevlendirme |
 | --- | --- | --- |
-| 5 · Kurulum ve günlük kullanım | Windows kurulum paketi (PyInstaller onedir + Tauri, NSIS), karşılama ekranı ve kütüphane seçici (açık soru 1), kurulum sihirbazı (tasarım 4.1), `tez` PATH'te, "Open with TEz", `tez://` kaydı, otomatik yedek, tanılama paketi (log dışa aktarma), Windows CI, otomatik güncelleme, kod imzalama kararı. Zotero içe/dışa aktarma. Sonra macOS ve Linux | Aşama 4 bitince ayrıntılı görev listesi |
+| 5 · Kurulum ve günlük kullanım *(görevleri yukarıda, ADR 0044)* | Windows kurulum paketi (PyInstaller onedir + Tauri, NSIS), karşılama ekranı ve kütüphane seçici (açık soru 1), kurulum sihirbazı (tasarım 4.1), `tez` PATH'te, "Open with TEz", `tez://` kaydı, otomatik yedek, tanılama paketi (log dışa aktarma), Windows CI, otomatik güncelleme, kod imzalama kararı. Zotero içe/dışa aktarma. Sonra macOS ve Linux | Aşama 4 bitince ayrıntılı görev listesi |
 | 6 · Yapay zekâ | Sağlayıcıdan bağımsız LLM arayüzü (kapalı / yerel Ollama / bulut, varsayılan kapalı), sqlite-vec ile anlamsal arama, kaynaklı cevaplar (alıntı birebir doğrulanır, 2. kural), matris hücresi önerileri ve onay kuyruğu, eleme ön skoru, araştırma boşlukları. Tez köprüsü: notlar ve matris satırlarından bölüm taslağı (tasarım 5.10), Markdown/Word çıktısı | Aşama 5 bitince ayrıntılı görev listesi |
 
 Yedinci bir aşama gerekmiyor: tasarımda bu iki aşamaya sığmayan büyük bir özellik kalmadı. Tarayıcı bağlayıcısı (ADR 0019) Aşama 6 sonrası ayrı bir karar olarak kalıyor.
