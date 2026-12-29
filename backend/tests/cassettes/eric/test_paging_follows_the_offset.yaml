@@ -1,0 +1,130 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.ies.ed.gov
+    method: GET
+    uri: https://api.ies.ed.gov/eric/?fields=id%2Ctitle%2Cauthor%2Cdescription%2Csource%2Csourceid%2Cpublicationdateyear%2Cpublicationtype%2Clanguage%2Curl%2Ce_fulltextauth%2Cisbn%2Cpeerreviewed&format=json&rows=2&search=teacher+AND+burnout&start=0
+  response:
+    body:
+      string: "{\n  \"response\":{\"numFound\":3534,\"start\":0,\"numFoundExact\":true,\"docs\":[\n
+        \     {\n        \"id\":\"EJ253341\",\n        \"title\":\"The Burnout Phenomenon.\",\n
+        \       \"author\":[\"Paine, Whiton Stewart\"],\n        \"description\":\"Defines
+        the term \\\"burnout,\\\" why it happens, and its effects. Techniques for
+        identifying burnout in oneself, how to protect against burnout, and how to
+        improve the organization's defense against burnout are discussed. (CT)\",\n
+        \       \"e_fulltextauth\":0,\n        \"source\":\"VocEd\",\n        \"sourceid\":\"v56
+        n8 p30-33 Nov-Dec 1981\",\n        \"publicationtype\":[\"Journal Articles\",\n
+        \         \"Guides - Non-Classroom\",\n          \"Reports - General\"],\n
+        \       \"publicationdateyear\":1981,\n        \"language\":[\"English\"],\n
+        \       \"peerreviewed\":\"F\"},\n      {\n        \"id\":\"EJ679286\",\n
+        \       \"title\":\"Diversity-Related Burnout among Teachers.\",\n        \"author\":[\"Tatar,
+        Moshe\",\n          \"Horenczyk, Gabriel\"],\n        \"description\":\"Surveyed
+        Israeli teachers to determine whether diversity related burnout was empirically
+        distinguishable from general teacher burnout and explore the extent to which
+        diversity related burnout was predicted by variables related to school cultural
+        heterogeneity, organizational culture, and teacher background and attitudes.
+        Diversity related burnout was empirically distinguishable from, albeit correlated
+        with, general burnout. Teacher background, organizational culture, and school
+        cultural heterogeneity predicted diversity related burnout. (SM)\",\n        \"e_fulltextauth\":0,\n
+        \       \"source\":\"Teaching and Teacher Education\",\n        \"sourceid\":\"v19
+        n4 p397-408 May 2003\",\n        \"publicationtype\":[\"Journal Articles\",\n
+        \         \"Reports - Research\"],\n        \"publicationdateyear\":2003,\n
+        \       \"language\":[\"English\"],\n        \"peerreviewed\":\"T\"}]\n  }}\n"
+    headers:
+      access-control-allow-origin:
+      - '*'
+      connection:
+      - keep-alive
+      content-length:
+      - '1798'
+      content-type:
+      - text/plain;charset=utf-8
+      date:
+      - Tue, 29 Dec 2026 09:48:28 GMT
+      via:
+      - 1.1 1a21c2db594c5ab74e7c555a7e1f51f8.cloudfront.net (CloudFront)
+      x-amz-apigw-id:
+      - JJE85FkyIAMEOsA=
+      x-amz-cf-id:
+      - CXgroPj7quf0c6lXjw2VcVF-H0ZIZGTFx8mubVxuu8RzVAl-w7VI-g==
+      x-amz-cf-pop:
+      - IST50-P2
+      x-amzn-requestid:
+      - c116b855-a907-4b63-a3c1-035eb927cec4
+      x-amzn-trace-id:
+      - Root=1-6b3381eb-0d3265ed1892628033f5e583
+      x-cache:
+      - Miss from cloudfront
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.ies.ed.gov
+    method: GET
+    uri: https://api.ies.ed.gov/eric/?fields=id%2Ctitle%2Cauthor%2Cdescription%2Csource%2Csourceid%2Cpublicationdateyear%2Cpublicationtype%2Clanguage%2Curl%2Ce_fulltextauth%2Cisbn%2Cpeerreviewed&format=json&rows=1&search=teacher+AND+burnout&start=2
+  response:
+    body:
+      string: "{\n  \"response\":{\"numFound\":3534,\"start\":2,\"numFoundExact\":true,\"docs\":[\n
+        \     {\n        \"id\":\"ED229369\",\n        \"title\":\"Teacher Burnout:
+        Assumptions, Myths, and Issues.\",\n        \"author\":[\"Farber, Barry A.\"],\n
+        \       \"description\":\"Based primarily on data collected on a sample of
+        nearly 700 public school teachers, a study critically examined several key
+        issues in the field of teacher burnout, coming to the conclusions that: (1)
+        Teacher stress and teacher burnout are distinct and separate concepts; (2)
+        The problem of teacher burnout has reached serious proportions; (3) Teachers
+        are \\\"wornout\\\" rather than burned out; (4) There still remains a significant
+        number of dedicated and committed teachers; (5) A significant factor in the
+        burnout process is the lack of administrative and parental support for teachers;
+        (6) Suburban and urban schools differ in regard to the extent and pattern
+        of teacher burnout; (7) The usual solutions to teacher burnout are doomed
+        to be ineffective; and (8) A full understanding of the  consequences of teacher
+        burnout has yet to be realized. (Author/JD)\",\n        \"e_fulltextauth\":1,\n
+        \       \"publicationtype\":[\"Speeches/Meeting Papers\",\n          \"Information
+        Analyses\"],\n        \"publicationdateyear\":1982,\n        \"language\":[\"English\"],\n
+        \       \"peerreviewed\":\"F\"}]\n  }}\n"
+    headers:
+      access-control-allow-origin:
+      - '*'
+      connection:
+      - keep-alive
+      content-length:
+      - '1315'
+      content-type:
+      - text/plain;charset=utf-8
+      date:
+      - Tue, 29 Dec 2026 09:48:29 GMT
+      via:
+      - 1.1 1a21c2db594c5ab74e7c555a7e1f51f8.cloudfront.net (CloudFront)
+      x-amz-apigw-id:
+      - JJE9JF-eoAMEhUA=
+      x-amz-cf-id:
+      - DgQdRuuLkjBnhrZWCMVkuzt5W8Y7ps8eHEChrBjpKTlf7gjWNg0L5A==
+      x-amz-cf-pop:
+      - IST50-P2
+      x-amzn-requestid:
+      - 5b286d98-ddc0-4a7c-a433-e9042ccf9988
+      x-amzn-trace-id:
+      - Root=1-6b3381ed-6ef254ad1e375a5d6b7bbd88
+      x-cache:
+      - Miss from cloudfront
+    status:
+      code: 200
+      message: OK
+version: 1

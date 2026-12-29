@@ -1,0 +1,47 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.ies.ed.gov
+    method: GET
+    uri: https://api.ies.ed.gov/eric/?fields=id%2Ctitle%2Cauthor%2Cdescription%2Csource%2Csourceid%2Cpublicationdateyear%2Cpublicationtype%2Clanguage%2Curl%2Ce_fulltextauth%2Cisbn%2Cpeerreviewed&format=json&rows=3&search=%22zqxjvbnmtezyok%22+AND+%22kwpzrtyunfound%22&start=0
+  response:
+    body:
+      string: "{\n  \"response\":{\"numFound\":0,\"start\":0,\"numFoundExact\":true,\"docs\":[]\n
+        \ }}\n"
+    headers:
+      access-control-allow-origin:
+      - '*'
+      connection:
+      - keep-alive
+      content-length:
+      - '75'
+      content-type:
+      - text/plain;charset=utf-8
+      date:
+      - Tue, 29 Dec 2026 09:48:30 GMT
+      via:
+      - 1.1 2464b8ea4409b0c050e508a56b64c30a.cloudfront.net (CloudFront)
+      x-amz-apigw-id:
+      - JJE9RH-TIAMEWhg=
+      x-amz-cf-id:
+      - E4xigIUN3RLf4AfZU6n--Ixd6DooNTyJtO7Mri-umP0eZKE1i9sLDw==
+      x-amz-cf-pop:
+      - IST50-P2
+      x-amzn-requestid:
+      - b0a2a34c-b76c-43e2-9533-f3c06145a66d
+      x-amzn-trace-id:
+      - Root=1-6b3381ee-5f77480801db1ee60a23a1b7
+      x-cache:
+      - Miss from cloudfront
+    status:
+      code: 200
+      message: OK
+version: 1
