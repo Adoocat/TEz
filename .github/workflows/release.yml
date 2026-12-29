@@ -1,0 +1,57 @@
+# A `v*` tag builds the Windows installer, tries it on the runner (install, use, uninstall) and
+# puts it with its SHA-256 in a draft GitHub Release. Publishing the draft stays a manual step.
+# The tag must carry the app's version (tauri.conf.json): v0.1.0, or v0.1.0-rc.1 for a prerelease.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # the draft release
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag against the app version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }} # through the environment, never pasted into the script
+        run: |
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $tag = $env:TAG
+          if ($tag -notmatch "^v$([regex]::Escape($version))(-[0-9A-Za-z.]+)?$") {
+            throw "tag $tag does not match the app version $version"
+          }
+      - uses: ./.github/actions/setup-windows
+      - run: pnpm build:desktop
+        shell: pwsh
+      - run: pnpm trial:installer
+        shell: pwsh
+      - name: Draft the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $tag = $env:TAG
+          $setup = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          $sums = "$($setup.FullName).sha256"
+          [IO.File]::WriteAllText($sums, "$hash  $($setup.Name)`n")
+          $notes = @"
+          Windows installer for TEz $tag (per-user, no administrator needed).
+
+          The installer is not code-signed yet: Windows SmartScreen may warn; choose *More info → Run anyway*.
+
+          SHA-256 of ``$($setup.Name)``: ``$hash``
+          "@
+          $flags = @('--draft', '--title', "TEz $tag", '--notes', $notes)
+          if ($tag.Contains('-')) { $flags += '--prerelease' }
+          gh release create $tag $setup.FullName $sums @flags

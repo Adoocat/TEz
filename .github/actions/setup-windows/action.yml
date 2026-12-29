@@ -1,0 +1,31 @@
+# Tools for building TEz on a Windows runner: Node + pnpm, uv + the backend's packages, Rust.
+# Shared by ci.yml (windows job) and release.yml.
+name: Set up a Windows build
+description: Node, pnpm, uv, Rust and the project's dependencies, with caches
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6 # version from package.json "packageManager"
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - uses: astral-sh/setup-uv@v10.3.3 # this action publishes no moving major tag
+      with:
+        enable-cache: true
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        components: rustfmt, clippy
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          apps/desktop/src-tauri/target
+        key: cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+        restore-keys: cargo-${{ runner.os }}-
+    - run: uv sync --locked --project backend --group build
+      shell: pwsh
+    - run: pnpm install --frozen-lockfile
+      shell: pwsh
