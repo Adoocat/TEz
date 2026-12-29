@@ -118,6 +118,27 @@ MESSAGES: dict[str, dict[Language, str]] = {
         "tr": "Yazılacak dosya; verilmezse çıktıya yazılır.",
         "en": "File to write; standard output if not given.",
     },
+    "help.list": {
+        "tr": "Kütüphanedeki makaleleri listeler (en yeni önce).",
+        "en": "List the library's papers, newest first.",
+    },
+    "help.list.collection": {
+        "tr": "Yalnızca bu koleksiyondakiler.",
+        "en": "Only the papers in this collection.",
+    },
+    "help.list.limit": {"tr": "En çok bu kadar satır.", "en": "At most this many rows."},
+    "help.jobs": {
+        "tr": "Son arka plan işlerini ve durumlarını gösterir.",
+        "en": "Show the recent background jobs and where they stand.",
+    },
+    "help.backup": {
+        "tr": "Kütüphanenin yedeğini alır (backups/ klasörüne tek zip).",
+        "en": "Back the library up (one zip in its backups/ folder).",
+    },
+    "help.prisma": {
+        "tr": "Review'ın PRISMA 2020 sayılarını gösterir (kararlardan türetilir).",
+        "en": "Show the review's PRISMA 2020 counts (derived from the decisions).",
+    },
     # --- output -------------------------------------------------------------------------
     "out.via_api": {
         "tr": "Açık TEz penceresi üzerinden çalışılıyor.",
@@ -165,6 +186,29 @@ MESSAGES: dict[str, dict[Language, str]] = {
         "tr": "{count} kaynak yazıldı: {path}",
         "en": "{count} references written: {path}",
     },
+    "out.list_done": {
+        "tr": "{total} makaleden {shown} tanesi gösterildi.",
+        "en": "Showing {shown} of {total} papers.",
+    },
+    "out.jobs_none": {"tr": "Henüz iş yok.", "en": "No jobs yet."},
+    "out.backup_done": {
+        "tr": "Yedek alındı ({size} MB): {path}",
+        "en": "Backup saved ({size} MB): {path}",
+    },
+    "out.prisma.databases": {"tr": "Veritabanları:", "en": "Databases:"},
+    "out.prisma.other": {"tr": "Diğer yöntemler:", "en": "Other methods:"},
+    "out.prisma.branch": {
+        "tr": "  {identified} bulundu · {duplicates} tekrar · {screened} elendi · {excluded} "
+        "hariç · {sought} tam metin istendi · {not_retrieved} erişilemedi · {assessed} "
+        "değerlendirildi · {reports} rapor hariç",
+        "en": "  {identified} identified · {duplicates} duplicates · {screened} screened · "
+        "{excluded} excluded · {sought} sought · {not_retrieved} not retrieved · {assessed} "
+        "assessed · {reports} reports excluded",
+    },
+    "out.prisma.included": {
+        "tr": "{title}: {included} çalışma dahil edildi.",
+        "en": "{title}: {included} studies included.",
+    },
     # --- errors (codes from the backend; anything else falls back to the code) -----------
     "error.library.not_found": {
         "tr": "Kütüphane bulunamadı: {path}",
@@ -173,6 +217,10 @@ MESSAGES: dict[str, dict[Language, str]] = {
     "error.library.locked": {
         "tr": "Kütüphane başka bir işlem tarafından kullanılıyor (pid {pid}).",
         "en": "The library is in use by another process (pid {pid}).",
+    },
+    "error.cli.backup_failed": {
+        "tr": "Yedek alınamadı (iş {job_id}); TEz penceresindeki İşler ekranına bakın.",
+        "en": "The backup failed (job {job_id}); see the Jobs screen in the TEz window.",
     },
     "error.cli.library_busy": {
         "tr": "Kütüphane başka bir terminal komutu tarafından kullanılıyor (pid {pid}); "

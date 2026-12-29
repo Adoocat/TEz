@@ -8,6 +8,7 @@ return the API's own response models, so the commands cannot tell them apart.
 
 import asyncio
 import json
+import time
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from datetime import date
@@ -18,15 +19,20 @@ import httpx2
 from pydantic import BaseModel, TypeAdapter
 
 from tez.core.errors import ErrorCode, TezError
+from tez.modules.backup import service as backup_service
 from tez.modules.export import service as export_service
 from tez.modules.export.schemas import ExportResult
 from tez.modules.files import service as files_service
 from tez.modules.files.schemas import PdfPathResult
 from tez.modules.importers import service as import_service
 from tez.modules.importers.schemas import ImportOutcome, ImportRequest
+from tez.modules.jobs import service as jobs_service
+from tez.modules.jobs.schemas import JobView
 from tez.modules.library import organize
-from tez.modules.library.schemas import ChangeCount, CollectionView
+from tez.modules.library.schemas import ChangeCount, CollectionView, LibraryPaperRow
 from tez.modules.library.service import Library, find_instance, open_library
+from tez.modules.prisma import service as prisma_service
+from tez.modules.prisma.schemas import PrismaCounts
 from tez.modules.reviews import service as reviews_service
 from tez.modules.reviews.schemas import ReviewView
 from tez.modules.search import queries
@@ -40,6 +46,16 @@ from tez.modules.settings.secrets import KeyringSecretStore, SecretStore
 
 ProgressListener = Callable[[SourceProgress], None]
 Model = TypeVar("Model", bound=BaseModel)
+
+# How long `tez backup` waits for the open app's worker, and how often it looks.
+BACKUP_TIMEOUT = 600.0
+BACKUP_POLL = 0.5
+
+
+class BackupDone(BaseModel):
+    path: str
+    size: int
+
 
 # Replaced in tests: no command may reach the network or the OS keyring there.
 PROVIDERS: ProviderFactory = open_providers
@@ -81,6 +97,14 @@ class Access(Protocol):
     def export(
         self, fmt: str, review_id: str | None, collection_id: str | None, included: bool = False
     ) -> ExportResult: ...
+
+    def papers(self, collection_id: str | None) -> list[LibraryPaperRow]: ...
+
+    def jobs(self) -> list[JobView]: ...
+
+    def backup(self) -> BackupDone: ...
+
+    def prisma(self, review_id: str) -> PrismaCounts: ...
 
     def close(self) -> None: ...
 
@@ -161,6 +185,20 @@ class DirectAccess:
             collection_id=collection_id,
         )
 
+    def papers(self, collection_id: str | None) -> list[LibraryPaperRow]:
+        return organize.list_papers(self.library.db, collection_id=collection_id)
+
+    def jobs(self) -> list[JobView]:
+        return jobs_service.list_jobs(self.library.db)
+
+    def backup(self) -> BackupDone:
+        """Here, in this process: the worker belongs to the app, which is not running."""
+        path = backup_service.create_backup(self.library.path)
+        return BackupDone(path=str(path), size=path.stat().st_size)
+
+    def prisma(self, review_id: str) -> PrismaCounts:
+        return prisma_service.counts(self.library.db, review_id)
+
     def close(self) -> None:
         self.library.close()
 
@@ -170,8 +208,16 @@ class ApiAccess:
 
     mode: Literal["api", "direct"] = "api"
 
-    def __init__(self, url: str, token: str, *, transport: httpx2.BaseTransport | None = None):
+    def __init__(
+        self,
+        url: str,
+        token: str,
+        *,
+        library: Path | None = None,
+        transport: httpx2.BaseTransport | None = None,
+    ):
         self.url = url
+        self.library = library
         self._client = httpx2.Client(
             base_url=url,
             headers={"Authorization": f"Bearer {token}"},
@@ -265,6 +311,34 @@ class ApiAccess:
             params["collection_id"] = collection_id
         return self._call("GET", "/export", ExportResult, params=params)
 
+    def papers(self, collection_id: str | None) -> list[LibraryPaperRow]:
+        params = {"collection_id": collection_id} if collection_id else {}
+        return self._call("GET", "/papers", list[LibraryPaperRow], params=params)
+
+    def jobs(self) -> list[JobView]:
+        return self._call("GET", "/jobs", list[JobView])
+
+    def backup(self) -> BackupDone:
+        """The app's worker makes it; this waits for the job, then reads where it went."""
+        job_id = str(self._call("POST", "/backups", dict[str, Any])["job_id"])
+        deadline = time.monotonic() + BACKUP_TIMEOUT
+        while True:
+            job = self._call("GET", f"/jobs/{job_id}", JobView)
+            if job.status == "done":
+                break
+            if job.status in ("failed", "cancelled"):
+                code = job.error.code if job.error else ErrorCode.CLI_BACKUP_FAILED.value
+                raise CliFailure(code, {"job_id": job_id})
+            if time.monotonic() > deadline:
+                raise CliFailure(ErrorCode.CLI_BACKUP_FAILED.value, {"job_id": job_id})
+            time.sleep(BACKUP_POLL)
+        newest = self._call("GET", "/backups", list[dict[str, Any]])[0]
+        folder = Path(self.library).absolute() / "backups" if self.library else Path()
+        return BackupDone(path=str(folder / str(newest["file_name"])), size=int(newest["size"]))
+
+    def prisma(self, review_id: str) -> PrismaCounts:
+        return self._call("GET", f"/reviews/{review_id}/prisma", PrismaCounts)
+
     def close(self) -> None:
         self._client.close()
 
@@ -281,7 +355,7 @@ def connect(library: Path) -> Access:
     if instance.api is None:
         # Another headless command holds it: it has no API to share.
         raise CliFailure(ErrorCode.CLI_LIBRARY_BUSY.value, {"pid": instance.pid})
-    return ApiAccess(instance.api.url, instance.api.token)
+    return ApiAccess(instance.api.url, instance.api.token, library=path)
 
 
 def to_json(value: Any) -> str:
