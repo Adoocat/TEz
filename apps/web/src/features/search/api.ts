@@ -20,6 +20,7 @@ export const sourceNames = [
   "crossref",
   "pubmed",
   "europepmc",
+  "doaj",
 ] as const;
 // The sources a theses-only search can ask (Task 28); the backend refuses the others.
 export const thesisFilterSources: readonly string[] = ["openalex", "crossref"];

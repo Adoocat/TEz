@@ -1,0 +1,54 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - doaj.org
+    method: GET
+    uri: https://doaj.org/api/search/articles/%22zqxjvbnmtezyok%22%20AND%20%22kwpzrtyunfound%22?page=1&pageSize=3
+  response:
+    body:
+      string: '{"total": 0, "page": 1, "pageSize": 3, "timestamp": "2026-12-29T09:35:45.653963Z",
+        "query": "\"zqxjvbnmtezyok\" AND \"kwpzrtyunfound\"", "results": [], "last":
+        "https://doaj.org/api/v4/search/articles/%22zqxjvbnmtezyok%22%20AND%20%22kwpzrtyunfound%22?page=1&pageSize=3"}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cf-cache-status:
+      - DYNAMIC
+      cf-ray:
+      - a717d105da3f1485-AMS
+      connection:
+      - keep-alive
+      content-length:
+      - '270'
+      content-type:
+      - application/json
+      date:
+      - Tue, 29 Dec 2026 09:35:45 GMT
+      link:
+      - <https://doaj.org/api/v4/search/articles/%22zqxjvbnmtezyok%22%20AND%20%22kwpzrtyunfound%22?page=1&pageSize=3>;
+        rel=last
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=%2FvtbpDCT8QVDUB%2BVGbp0MSgcK%2Fei%2FfAPk9JypGW2KZPqhwiWa59534NRCWB3Zwu5V%2B4L2LW%2Fq4R%2BK%2B0avbTMFsc3cV4WOEeNdvX7gFCzEnt0SSGhGFcN61Me"}]}'
+      server:
+      - cloudflare
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      - Cookie
+      x-total-count:
+      - '0'
+    status:
+      code: 200
+      message: OK
+version: 1
