@@ -12,6 +12,7 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
+import sqlalchemy.exc
 from pydantic import ValidationError
 
 from tez import __version__
@@ -84,8 +85,9 @@ def create_library(path: Path) -> None:
 def open_library(path: Path, *, kind: InstanceKind = "app", create: bool = False) -> Library:
     """Open a library exclusively, bringing its schema up to date.
 
-    Raises `TezError` with `library.not_found`, `library.locked` (with who holds it) or
-    `library.too_new`. With `create`, a missing or empty folder becomes a new library.
+    Raises `TezError` with `library.not_found`, `library.locked` (with who holds it),
+    `library.too_new` or `library.corrupt` (the database cannot be read). With `create`, a
+    missing or empty folder becomes a new library.
     """
     path = path.absolute()
     if create and (not path.exists() or (path.is_dir() and not any(path.iterdir()))):
@@ -112,6 +114,15 @@ def open_library(path: Path, *, kind: InstanceKind = "app", create: bool = False
             version=__version__,
         )
         _write_instance(path, instance)
+    except (sqlite3.DatabaseError, sqlalchemy.exc.DatabaseError) as error:
+        db.close()
+        lock.release()
+        # Rule 5: a damaged file is reported, not crashed on. Restoring a backup is the cure.
+        logger.error("library database unreadable", extra={"library": str(path)}, exc_info=True)
+        reason = str(getattr(error, "orig", None) or error)
+        raise TezError(
+            ErrorCode.LIBRARY_CORRUPT, {"path": str(path), "reason": reason}, status=409
+        ) from error
     except BaseException:
         db.close()
         lock.release()

@@ -36,7 +36,8 @@
   "backend": {
     "starting": "Starting the backend…",
     "failedTitle": "TEz could not start",
-    "reload": "Try again"
+    "reload": "Try again",
+    "chooseLibrary": "Choose another library"
   },
   "jobs": {
     "title": "Jobs",
@@ -122,7 +123,8 @@
     },
     "grobid": "GROBID address (optional)",
     "grobidHelp": "GROBID reads a paper's sections and references. Run it on this computer (for example with Docker) and give its address; papers are sent only there. Empty: everything that needs it is hidden.",
-    "grobidInvalid": "Only an address on this computer: http://localhost:8070 or http://127.0.0.1:8070."
+    "grobidInvalid": "Only an address on this computer: http://localhost:8070 or http://127.0.0.1:8070.",
+    "changeLibrary": "Change library…"
   },
   "errors": {
     "unknown": "Something unexpected went wrong.",
@@ -239,7 +241,9 @@
     "grobid.failed": "GROBID could not read this paper.",
     "smart_collection.not_found": "This smart collection no longer exists.",
     "smart_collection.filter_unreadable": "This smart collection was saved by a newer TEz and cannot be read here.",
-    "search.query_not_found": "That saved search no longer exists."
+    "search.query_not_found": "That saved search no longer exists.",
+    "library.corrupt": "This library's database cannot be read ({{reason}}). Restore it from a backup: “Choose another library” → “Restore from backup”.",
+    "library.restore_failed": "The backup could not be restored: {{reason}}"
   },
   "reviews": {
     "active": "Active review",
@@ -1597,5 +1601,26 @@
     },
     "includedRetracted_one": "{{count}} included study was retracted or is under an expression of concern.",
     "includedRetracted_other": "{{count}} included studies were retracted or are under an expression of concern."
+  },
+  "welcome": {
+    "title": "Welcome to TEz",
+    "local": "Your library stays on this computer: papers, PDFs and notes never leave it unless you export them.",
+    "create": "New library",
+    "createHelp": "Pick an empty folder, or one to put a “TEz Library” folder in.",
+    "open": "Open a library",
+    "openHelp": "A folder that already holds a TEz library.",
+    "restore": "Restore from backup",
+    "restoreHelp": "A TEz-backup-….zip, unpacked into a new folder.",
+    "pickNew": "Folder for the new library",
+    "pickExisting": "Library folder",
+    "pickBackup": "TEz backup (.zip)",
+    "pickRestoreTarget": "New folder for the restored library",
+    "restoring": "Restoring the backup…",
+    "recent": "Recent libraries",
+    "noRecent": "None yet.",
+    "missing": "not found",
+    "openShort": "Open",
+    "openRecent": "Open {{name}}",
+    "forget": "Remove {{name}} from the list"
   }
 }

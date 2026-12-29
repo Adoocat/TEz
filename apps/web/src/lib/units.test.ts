@@ -115,6 +115,7 @@ describe("platform", () => {
   });
 
   it("maps the desktop shell's backend status", () => {
+    expect(fromShell({ status: "choose_library" })).toEqual({ status: "choose_library" });
     expect(fromShell({ status: "ready", port: 5123, token: "t" })).toEqual({
       status: "ready",
       connection: { baseUrl: "http://127.0.0.1:5123", token: "t" },

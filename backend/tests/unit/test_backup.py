@@ -233,4 +233,8 @@ def test_the_restore_command_restores_and_migrates(
     with pytest.raises(SystemExit) as again:
         main(["restore", str(backup), str(tmp_path / "restored")])
     assert again.value.code == 3
-    assert "library.not_empty" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "library.not_empty" in err
+    # The desktop app's welcome screen reads the code and params from this line (Task 75).
+    line = next(x for x in err.splitlines() if x.startswith("TEZ_ERROR "))
+    assert json.loads(line.removeprefix("TEZ_ERROR "))["code"] == "library.not_empty"

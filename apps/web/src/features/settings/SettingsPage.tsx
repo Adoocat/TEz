@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router";
 
+import { useBackend } from "@/app/backend";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
@@ -279,6 +280,7 @@ function SecretRow({ name, configured }: { name: SecretName; configured: boolean
 
 function LibrarySection() {
   const { t } = useTranslation();
+  const { platform } = useBackend();
   const library = useLibraryInfo();
   if (!library.data) return <ErrorText error={library.error} />;
   return (
@@ -289,6 +291,15 @@ function LibrarySection() {
         <dt className="text-fg-muted">{t("settings.librarySchema")}</dt>
         <dd className="font-mono text-code">{library.data.schema_revision}</dd>
       </dl>
+      {platform.libraries && (
+        <Button
+          onClick={() => {
+            void platform.libraries?.close();
+          }}
+        >
+          {t("settings.changeLibrary")}
+        </Button>
+      )}
     </Field>
   );
 }
