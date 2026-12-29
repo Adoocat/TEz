@@ -498,7 +498,16 @@
         "scholar": "Under each result, ❞ → BibTeX; paste the text into one .bib file, one record after another. Go slowly: Google shows a robot check if you click fast.",
         "trdizin": "Open each publication's page and download it with the Ris button at the bottom. Choose RIS: the BibTeX file has no abstract.",
         "yoktez": "The site exports no file, only formatted citations to the clipboard; add theses by hand."
-      }
+      },
+      "remindAfter": "Remind me to import a new export:",
+      "reminderOff": "Never",
+      "reminderDays_one": "After {{count}} day",
+      "reminderDays_other": "After {{count}} days",
+      "due_one": "Last searched {{count}} day ago: time to import a new export.",
+      "due_other": "Last searched {{count}} days ago: time to import a new export.",
+      "reminders": "Import reminders",
+      "lastSearched_one": "Last searched {{count}} day ago",
+      "lastSearched_other": "Last searched {{count}} days ago"
     },
     "thesesOnly": "Theses only",
     "thesesOnlyHint": "Only OpenAlex and Crossref can be asked for theses; the other sources sit this search out.",

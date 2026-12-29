@@ -58,6 +58,7 @@ def _view(review: Review) -> ReviewView:
         protocol=review.protocol_md,
         created_at=review.created_at,
         deleted_at=review.deleted_at,
+        external_reminder_days=review.external_reminder_days,
     )
 
 
@@ -102,6 +103,16 @@ def create_review(db: Database, body: ReviewCreate) -> ReviewView:
             research_questions_md=_questions_md(body.research_questions),
             protocol_md=body.protocol,
         )
+        return _view(review)
+
+
+def set_external_reminder(db: Database, review_id: str, days: int | None) -> ReviewView:
+    """How old a saved external search's last search may get before it is due (Task 63)."""
+    with db.write_session() as session:
+        review = ReviewsRepository(session).get_review(review_id)
+        if review is None:
+            raise _not_found(review_id)
+        review.external_reminder_days = days
         return _view(review)
 
 

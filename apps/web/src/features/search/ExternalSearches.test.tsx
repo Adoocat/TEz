@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,7 +25,12 @@ beforeEach(() => {
   useJobsStore.setState({ jobs: {} });
   useLayoutStore.setState({ sidebarOpen: true, inspectorOpen: true });
   useActiveReviewStore.setState({ activeReviewId: null });
-  useSearchView.setState({ activeSearchId: null, selectedPaperId: null });
+  useSearchView.setState({
+    activeSearchId: null,
+    selectedPaperId: null,
+    tab: "results",
+    importingExternalId: null,
+  });
   window.location.hash = "#/search";
 });
 
@@ -162,5 +167,86 @@ describe("saved external searches", () => {
     const sent = lastRequest(backend, "/imports");
     expect(sent.log).toMatchObject({ saved_search_id: "external-1" });
     expect(sent.log).not.toHaveProperty("source");
+  });
+});
+
+// Task 63: which searches are due is the backend's (tests/unit/test_external_reminders.py).
+describe("import reminders", () => {
+  function dueSearches(backend: FakeBackend) {
+    backend.externalSearches = [
+      externalSearch({
+        imports: 1,
+        last_searched_at: "2026-10-12T00:00:00Z",
+        last_retrieved: 412,
+        days_since_search: 45,
+        reminder_due: true,
+      }),
+      externalSearch({
+        id: "external-2",
+        source: "ERIC",
+        name: "teacher education",
+        query: "teacher education",
+        imports: 1,
+        last_searched_at: "2026-12-20T00:00:00Z",
+        days_since_search: 3,
+      }),
+    ];
+  }
+
+  it("lists only due searches in the sidebar, and one opens its import dialog", async () => {
+    const { backend, user } = setUp();
+    dueSearches(backend);
+
+    const reminders = await screen.findByRole("region", { name: "Import reminders" });
+    // One button: getByRole fails if the search that is not due were listed too.
+    const due = within(reminders).getByRole("button");
+    expect(due).toHaveTextContent("Scopus · Scopus main query");
+    expect(due).toHaveTextContent("Last searched 45 days ago");
+
+    await user.click(due);
+
+    const dialog = await screen.findByRole("dialog", { name: "Import exported results" });
+    // The search screen moved to the external tab behind the dialog.
+    expect(screen.getByRole("radio", { name: "External databases", hidden: true })).toBeChecked();
+    await user.upload(
+      within(dialog).getByLabelText("Choose file"),
+      new File([RIS], "scopus.ris", { type: "application/x-research-info-systems" }),
+    );
+    expect(await within(dialog).findByLabelText("Saved external search")).toHaveValue("external-1");
+  });
+
+  it("marks the due search in its list", async () => {
+    const { backend, user } = setUp();
+    dueSearches(backend);
+    await openTab(user);
+
+    expect(
+      await screen.findByText("Last searched 45 days ago: time to import a new export."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/time to import a new export/)).toHaveLength(1);
+  });
+
+  it("sets the review's threshold, or turns the reminder off", async () => {
+    const { backend, user } = setUp();
+    await openTab(user);
+    const threshold = await screen.findByLabelText("Remind me to import a new export:");
+    expect(threshold).toHaveValue("30");
+
+    await user.selectOptions(threshold, "After 90 days");
+    expect(lastRequest(backend, "/reviews/review-1/external-reminder")).toEqual({ days: 90 });
+    await waitFor(() => {
+      expect(threshold).toHaveValue("90");
+    });
+
+    await user.selectOptions(threshold, "Never");
+    expect(lastRequest(backend, "/reviews/review-1/external-reminder")).toEqual({ days: null });
+  });
+
+  it("shows no reminders when nothing is due", async () => {
+    const { backend } = setUp();
+    backend.externalSearches = [externalSearch()];
+
+    expect(await screen.findByRole("navigation", { name: "Saved searches" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Import reminders" })).not.toBeInTheDocument();
   });
 });
