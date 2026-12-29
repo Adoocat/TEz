@@ -23,6 +23,8 @@ getrandom = "0.3"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-deep-link = "2"
 tauri-plugin-opener = "2"
+# 2.8: 2.9 needs Tauri 2.13, and the npm packages must match the crates' minor versions.
+tauri-plugin-dialog = "~2.8"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [

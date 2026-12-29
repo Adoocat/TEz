@@ -65,6 +65,24 @@ def test_running_sidecar_is_discoverable_by_the_cli(tmp_path: Path) -> None:
     assert not (library / ".tez" / "instance.json").exists()
 
 
+def test_broken_library_is_reported_not_crashed_on(tmp_path: Path) -> None:
+    # Task 75 acceptance (rule 5): a damaged database gives a code the UI can explain.
+    library = tmp_path / "TEz Library"
+    library.mkdir()
+    (library / "library.sqlite").write_bytes(b"this is not a database" * 100)
+
+    with run_sidecar(TOKEN, "--library", str(library)) as sidecar:
+        kind, data = sidecar.first_line()
+        assert sidecar.proc.wait(timeout=EXIT_TIMEOUT_S) == EXIT_LIBRARY_ERROR
+
+    assert kind == "TEZ_ERROR"
+    assert data["code"] == "library.corrupt"
+    assert data["params"]["path"] == str(library)
+    assert data["params"]["reason"]
+    # Not left locked: another try (after a restore, say) can open the folder.
+    assert find_instance(library) is None
+
+
 def test_missing_library_without_create_is_reported(tmp_path: Path) -> None:
     library = tmp_path / "nowhere"
 

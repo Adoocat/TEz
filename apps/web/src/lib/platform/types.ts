@@ -10,6 +10,8 @@ export interface BackendError {
 }
 
 export type BackendState =
+  /** Desktop only: no library is open, so the welcome screen picks one (Task 75). */
+  | { status: "choose_library" }
   | { status: "starting" }
   | { status: "ready"; connection: BackendConnection }
   | { status: "failed"; error: BackendError };
@@ -26,6 +28,39 @@ export type OpenRequest =
   | { kind: "link"; url: string }
   | { kind: "missing"; path: string }
   | { kind: "unsupported"; path: string };
+
+export interface RecentLibrary {
+  path: string;
+  /** False when the folder was moved or deleted, or its drive is not connected. */
+  exists: boolean;
+}
+
+export interface LibraryList {
+  /** The library open (or opening) now. */
+  current: string | null;
+  recent: RecentLibrary[];
+}
+
+/**
+ * Choosing the library, in the desktop app (Task 75). Opening one restarts the backend, not
+ * the app; the outcome arrives through `connectBackend` like any other start.
+ */
+export interface LibraryManager {
+  list(): Promise<LibraryList>;
+  /** With `create`, a missing or empty folder becomes a library (inside a busy one, a new
+   * "TEz Library" folder). */
+  open(path: string, options?: { create?: boolean }): Promise<void>;
+  /** Stop serving and go back to the welcome screen. */
+  close(): Promise<void>;
+  /** Take a library off the recent list; the folder itself is untouched. */
+  forget(path: string): Promise<void>;
+  /** Unpack a backup into a new library folder and open it; rejects with a `BackendError`. */
+  restore(backup: string, folder: string): Promise<void>;
+  /** The system folder picker; null when cancelled. */
+  pickFolder(title: string): Promise<string | null>;
+  /** The system file picker for a TEz backup (.zip); null when cancelled. */
+  pickBackup(title: string): Promise<string | null>;
+}
 
 /** Everything that differs between the desktop app (Tauri) and a plain browser. */
 export interface Platform {
@@ -49,4 +84,6 @@ export interface Platform {
    * saved as UTF-8; bytes (an Excel file) as they are.
    */
   saveFile(fileName: string, content: string | Uint8Array, mimeType: string): Promise<void>;
+  /** Choosing the library; absent in a browser, where `tez serve` was given one. */
+  libraries?: LibraryManager;
 }

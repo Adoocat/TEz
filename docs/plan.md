@@ -476,7 +476,7 @@ Dec 29, 2026 · Onaylandı (ADR 0044). Kapsam: TEz bugüne kadar yalnız gelişt
 
 ### B. İlk açılış
 
-- [ ] **75 · Karşılama ekranı ve kütüphane seçici:** tasarım 4.1, açık soru 1. Kütüphane oluşturulur ya da açılır, son açılanlar listelenir, yedekten geri yüklenir. Kütüphane değiştirmek uygulamayı yeniden başlatmayı gerektirmez (arka uç yeniden başlar); son açılan hatırlanır. *Kabul:* kilitli ya da bozuk kütüphane anlaşılır hata verir (5. kural). Geri yüklenen kütüphane açılır.
+- [x] **75 · Karşılama ekranı ve kütüphane seçici:** tasarım 4.1, açık soru 1. Kütüphane oluşturulur ya da açılır, son açılanlar listelenir, yedekten geri yüklenir. Kütüphane değiştirmek uygulamayı yeniden başlatmayı gerektirmez (arka uç yeniden başlar); son açılan hatırlanır. *Kabul:* kilitli ya da bozuk kütüphane anlaşılır hata verir (5. kural). Geri yüklenen kütüphane açılır.
 - [ ] **76 · Kurulum sihirbazı:** tasarım 4.1. Adımlar: dil ve tema; kaynaklar için e-posta (polite pool); API anahtarları (keyring'e, 7. kural); isteğe bağlı GROBID adresi; sistem entegrasyonunun durumu. *Kabul:* sihirbaz bir kez çıkar ve her adımı atlanabilir. Anahtarlar veritabanında ve logda yok (testle).
 
 ### C. Günlük kullanım

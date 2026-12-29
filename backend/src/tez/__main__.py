@@ -174,6 +174,9 @@ def _restore(backup: Path, folder: Path) -> int:
     except TezError as error:
         details = ", ".join(f"{key} {value}" for key, value in error.params.items())
         print(f"tez-backend: {error.code.value}: {details}", file=sys.stderr)
+        # For the desktop app's restore (Task 75): the code and params, to say it in the UI.
+        message = {"code": error.code.value, "params": error.params}
+        print("TEZ_ERROR " + json.dumps(message, default=str), file=sys.stderr, flush=True)
         return EXIT_LIBRARY_ERROR
     print(
         f"restored {restored.papers} papers and {restored.files} files "

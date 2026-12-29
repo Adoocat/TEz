@@ -3,18 +3,29 @@
 // code subscribes, so subscribe first, then ask for the current state (ADR 0001).
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
-import type { BackendError, BackendState, OpenRequest, Platform } from "./types";
+import type {
+  BackendError,
+  BackendState,
+  LibraryList,
+  LibraryManager,
+  OpenRequest,
+  Platform,
+} from "./types";
 import { copyToClipboard, saveTextFile } from "./files";
 
 type ShellStatus =
+  | { status: "choose_library" }
   | { status: "starting" }
   | { status: "ready"; port: number; token: string }
   | { status: "failed"; code: string; params: Record<string, unknown> };
 
 export function fromShell(status: ShellStatus): BackendState {
   switch (status.status) {
+    case "choose_library":
+      return { status: "choose_library" };
     case "starting":
       return { status: "starting" };
     case "ready":
@@ -32,6 +43,29 @@ export function fromShell(status: ShellStatus): BackendState {
 export function isTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
+
+// apps/desktop/src-tauri/src/lib.rs: libraries, open_library, close_library, forget_library,
+// restore_library. The pickers are the dialog plugin's (capabilities: dialog:allow-open).
+const tauriLibraries: LibraryManager = {
+  list: () => invoke<LibraryList>("libraries"),
+  open: (path, options) => invoke("open_library", { path, create: options?.create ?? false }),
+  close: () => invoke("close_library"),
+  forget: (path) => invoke("forget_library", { path }),
+  restore: (backup, folder) => invoke("restore_library", { backup, folder }),
+  async pickFolder(title) {
+    const chosen = await openDialog({ directory: true, multiple: false, title });
+    return typeof chosen === "string" ? chosen : null;
+  },
+  async pickBackup(title) {
+    const chosen = await openDialog({
+      directory: false,
+      multiple: false,
+      title,
+      filters: [{ name: "TEz backup", extensions: ["zip"] }],
+    });
+    return typeof chosen === "string" ? chosen : null;
+  },
+};
 
 export const tauriPlatform: Platform = {
   kind: "tauri",
@@ -76,4 +110,5 @@ export const tauriPlatform: Platform = {
   openExternal: (url) => openUrl(url),
   copyText: copyToClipboard,
   saveFile: saveTextFile,
+  libraries: tauriLibraries,
 };

@@ -29,6 +29,7 @@ class ErrorCode(StrEnum):
     LIBRARY_NOT_FOUND = "library.not_found"
     LIBRARY_NOT_EMPTY = "library.not_empty"
     LIBRARY_LOCKED = "library.locked"
+    LIBRARY_CORRUPT = "library.corrupt"
     LIBRARY_TOO_NEW = "library.too_new"
     LIBRARY_NOT_OPEN = "library.not_open"
     COLLECTION_CYCLE = "collection.cycle"

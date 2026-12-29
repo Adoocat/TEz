@@ -36,7 +36,8 @@
   "backend": {
     "starting": "Arka uç başlatılıyor…",
     "failedTitle": "TEz başlatılamadı",
-    "reload": "Yeniden dene"
+    "reload": "Yeniden dene",
+    "chooseLibrary": "Başka bir kütüphane seç"
   },
   "jobs": {
     "title": "İşler",
@@ -122,7 +123,8 @@
     },
     "grobid": "GROBID adresi (isteğe bağlı)",
     "grobidHelp": "GROBID bir makalenin bölümlerini ve kaynakçasını okur. Bu bilgisayarda çalıştırın (örneğin Docker ile) ve adresini girin; makaleler yalnız oraya gönderilir. Boşsa ona bağlı her şey gizlenir.",
-    "grobidInvalid": "Yalnız bu bilgisayardaki bir adres: http://localhost:8070 ya da http://127.0.0.1:8070."
+    "grobidInvalid": "Yalnız bu bilgisayardaki bir adres: http://localhost:8070 ya da http://127.0.0.1:8070.",
+    "changeLibrary": "Kütüphaneyi değiştir…"
   },
   "errors": {
     "unknown": "Beklenmeyen bir hata oluştu.",
@@ -239,7 +241,9 @@
     "grobid.failed": "GROBID bu makaleyi okuyamadı.",
     "smart_collection.not_found": "Bu akıllı koleksiyon artık yok.",
     "smart_collection.filter_unreadable": "Bu akıllı koleksiyon daha yeni bir TEz'le kaydedilmiş, burada okunamıyor.",
-    "search.query_not_found": "Bu kayıtlı arama artık yok."
+    "search.query_not_found": "Bu kayıtlı arama artık yok.",
+    "library.corrupt": "Bu kütüphanenin veritabanı okunamıyor ({{reason}}). Bir yedekten geri yükleyin: “Başka bir kütüphane seç” → “Yedekten geri yükle”.",
+    "library.restore_failed": "Yedek geri yüklenemedi: {{reason}}"
   },
   "reviews": {
     "active": "Etkin review",
@@ -1597,5 +1601,26 @@
     },
     "includedRetracted_one": "Dahil edilen {{count}} çalışma geri çekilmiş ya da endişe bildirimi almış.",
     "includedRetracted_other": "Dahil edilen {{count}} çalışma geri çekilmiş ya da endişe bildirimi almış."
+  },
+  "welcome": {
+    "title": "TEz'e hoş geldiniz",
+    "local": "Kütüphaneniz bu bilgisayarda kalır: makaleler, PDF'ler ve notlar siz dışa aktarmadıkça bilgisayardan çıkmaz.",
+    "create": "Yeni kütüphane",
+    "createHelp": "Boş bir klasör seçin ya da içine “TEz Library” klasörü açılacak bir klasör.",
+    "open": "Kütüphane aç",
+    "openHelp": "İçinde TEz kütüphanesi olan bir klasör.",
+    "restore": "Yedekten geri yükle",
+    "restoreHelp": "Bir TEz-backup-….zip, yeni bir klasöre açılır.",
+    "pickNew": "Yeni kütüphanenin klasörü",
+    "pickExisting": "Kütüphane klasörü",
+    "pickBackup": "TEz yedeği (.zip)",
+    "pickRestoreTarget": "Geri yüklenen kütüphane için yeni klasör",
+    "restoring": "Yedek geri yükleniyor…",
+    "recent": "Son açılan kütüphaneler",
+    "noRecent": "Henüz yok.",
+    "missing": "bulunamadı",
+    "openShort": "Aç",
+    "openRecent": "{{name}} kütüphanesini aç",
+    "forget": "{{name}} kütüphanesini listeden kaldır"
   }
 }
