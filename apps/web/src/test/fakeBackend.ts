@@ -260,6 +260,13 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
         backend.reviews.push(created);
         return json(created, 201);
       }
+      const reminderOf = /^\/reviews\/([^/]+)\/external-reminder$/.exec(path)?.[1];
+      if (reminderOf !== undefined && request.method === "PUT") {
+        const found = backend.reviews.find((r) => r.id === reminderOf);
+        if (!found) return json({ error: { code: "review.not_found", params: {} } }, 404);
+        found.external_reminder_days = (body as { days: number | null }).days;
+        return json(found);
+      }
       const criteriaOf = /^\/reviews\/([^/]+)\/criteria(?:\/(.+))?$/.exec(path);
       if (criteriaOf) {
         const reviewId = criteriaOf[1] ?? "";
@@ -787,6 +794,7 @@ export function review(overrides: Partial<ReviewView> = {}): ReviewView {
     research_questions: [],
     protocol: null,
     created_at: "2026-11-04T10:00:00+00:00",
+    external_reminder_days: 30,
     ...overrides,
   };
 }
@@ -974,6 +982,8 @@ export function externalSearch(overrides: Partial<ExternalSearchView> = {}): Ext
     imports: 0,
     last_searched_at: null,
     last_retrieved: null,
+    days_since_search: 0,
+    reminder_due: false,
     ...overrides,
   };
 }

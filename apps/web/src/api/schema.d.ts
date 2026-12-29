@@ -459,6 +459,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reviews/{review_id}/external-reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set External Reminder
+         * @description Remind to import a saved external search again once its last search is this old.
+         */
+        put: operations["set_external_reminder_reviews__review_id__external_reminder_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reviews/{review_id}/overview": {
         parameters: {
             query?: never;
@@ -3258,6 +3278,11 @@ export interface components {
             /** Citekeys */
             citekeys: string[];
         };
+        /** ExternalReminderUpdate */
+        ExternalReminderUpdate: {
+            /** Days */
+            days: number | null;
+        };
         /**
          * ExternalSearchCreate
          * @description A search the user runs on a database's own site, kept so it can be run again.
@@ -3298,6 +3323,13 @@ export interface components {
             last_searched_at: string | null;
             /** Last Retrieved */
             last_retrieved: number | null;
+            /** Days Since Search */
+            days_since_search: number;
+            /**
+             * Reminder Due
+             * @default false
+             */
+            reminder_due: boolean;
         };
         /** FileAuthor */
         FileAuthor: {
@@ -4604,6 +4636,11 @@ export interface components {
             created_at: string;
             /** Deleted At */
             deleted_at?: string | null;
+            /**
+             * External Reminder Days
+             * @default 30
+             */
+            external_reminder_days: number | null;
         };
         /** RowView */
         RowView: {
@@ -7308,6 +7345,68 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewView"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_external_reminder_reviews__review_id__external_reminder_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExternalReminderUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

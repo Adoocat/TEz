@@ -3,7 +3,13 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-from tez.modules.reviews.models import CriterionKind, ReviewMethod, ReviewStatus, ScreeningStage
+from tez.modules.reviews.models import (
+    DEFAULT_EXTERNAL_REMINDER_DAYS,
+    CriterionKind,
+    ReviewMethod,
+    ReviewStatus,
+    ScreeningStage,
+)
 
 ResearchQuestion = Annotated[str, StringConstraints(max_length=1000)]
 
@@ -40,6 +46,19 @@ class ReviewView(BaseModel):
     created_at: datetime
     # Set while the review is in the trash.
     deleted_at: datetime | None = None
+    # Days after the last search of a saved external search before it is due again (Task 63);
+    # None: no reminder.
+    external_reminder_days: int | None = DEFAULT_EXTERNAL_REMINDER_DAYS
+
+
+# A reminder after a day at the soonest, a year at the latest.
+EXTERNAL_REMINDER_DAYS = (1, 365)
+
+
+class ExternalReminderUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    days: int | None = Field(ge=EXTERNAL_REMINDER_DAYS[0], le=EXTERNAL_REMINDER_DAYS[1])
 
 
 class StageProgress(BaseModel):
