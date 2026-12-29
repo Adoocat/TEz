@@ -111,6 +111,21 @@ describe("saved external searches", () => {
     expect(await screen.findByText("Query copied. Paste it on the site.")).toBeInTheDocument();
   });
 
+  // Task 68: DergiPark comes through the file road, not its search API (ADR 0042).
+  it("offers DergiPark with its export guide and search page", async () => {
+    const openExternal = vi.fn(() => Promise.resolve());
+    const { backend, user } = setUp({ ...readyPlatform, openExternal });
+    backend.externalSearches = [externalSearch({ source: "DergiPark", query: "öğretmen" })];
+    await openTab(user);
+
+    await user.selectOptions(await screen.findByLabelText("Database"), "DergiPark");
+    expect(screen.getByText(/pick a citation file, RIS or BibTeX/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Open site" }));
+
+    expect(openExternal).toHaveBeenCalledWith("https://dergipark.org.tr/tr/search");
+    expect(await navigator.clipboard.readText()).toBe("öğretmen");
+  });
+
   it("only copies the query of a database it has no address for", async () => {
     const openExternal = vi.fn(() => Promise.resolve());
     const { backend, user } = setUp({ ...readyPlatform, openExternal });

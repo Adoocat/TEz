@@ -1,0 +1,109 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.ies.ed.gov
+    method: GET
+    uri: https://api.ies.ed.gov/eric/?fields=id%2Ctitle%2Cauthor%2Cdescription%2Csource%2Csourceid%2Cpublicationdateyear%2Cpublicationtype%2Clanguage%2Curl%2Ce_fulltextauth%2Cisbn%2Cpeerreviewed&format=json&rows=3&search=%28%22teacher+education%22+AND+%28title%3Aonline+OR+description%3Aonline%29+NOT+mathematics%29+AND+publicationdateyear%3A%5B2020+TO+2024%5D&start=0
+  response:
+    body:
+      string: "{\n  \"response\":{\"numFound\":1713,\"start\":0,\"numFoundExact\":true,\"docs\":[\n
+        \     {\n        \"id\":\"EJ1258034\",\n        \"title\":\"Online Initial
+        Teacher Education: A Systematic Review of the Literature\",\n        \"author\":[\"Dyment,
+        Janet E.\",\n          \"Downing, Jillian Jane\"],\n        \"description\":\"This
+        paper presents a systematic review of the literature on online initial teacher
+        education. This review is timely given the growing numbers of online students
+        studying teacher education in Australia and beyond. The paper begins with
+        a presentation of the search protocol including search terms, databases, and
+        inclusion/exclusion criteria that resulted in 492 refereed articles being
+        included in the review. Analysis of title and abstract of these articles allowed
+        insight into a variety of factors and trends, including journal of publication,
+        year of publication, research approach, and key focal areas. Two &quot;well-established&quot;
+        research focal areas emerged: technological pedagogical innovations and student
+        experiences of studying teacher education online. Two &quot;emerging&quot;
+        research focal areas were teacher educator experiences of teaching online
+        and online teacher education in traditionally experiential specialisations,
+        such as drama and outdoor education. When all the articles are considered
+        holistically, a fragmented and siloed research approach is revealed, evidenced
+        by a large number of journals publishing articles on multiple focal areas,
+        leading to considerable repetition among the evidences presented across the
+        articles. As such, this paper highlights the need for a more coherent and
+        organised approach to research in online teacher education and its dissemination
+        to all stakeholders.\",\n        \"e_fulltextauth\":0,\n        \"source\":\"Asia-Pacific
+        Journal of Teacher Education\",\n        \"sourceid\":\"v48 n3 p316-333 2020\",\n
+        \       \"publicationtype\":[\"Journal Articles\",\n          \"Information
+        Analyses\"],\n        \"publicationdateyear\":2020,\n        \"url\":\"http://dx.doi.org/10.1080/1359866X.2019.1631254\",\n
+        \       \"language\":[\"English\"],\n        \"peerreviewed\":\"T\"},\n      {\n
+        \       \"id\":\"EJ1383748\",\n        \"title\":\"Reimagining Online Teacher
+        Education: A Collaborative Autoethnography\",\n        \"author\":[\"Moody,
+        Stephanie M.\",\n          \"Holtz, Emily\",\n          \"Matthews, Sharon
+        D.\"],\n        \"description\":\"Over the past two years teacher education
+        programs across the world have faced unprecedented and unexpected challenges
+        that have led to a rapid reconfiguration of in-person teacher training to
+        online formats. For many, this meant reimagining how practice-based teacher
+        education could be envisioned in an online space and without field experiences
+        in P-12 schools. This collaborative autoethnography critically examined how
+        two teacher educators conceptualized the shift to online education, and their
+        attempts to construct meaningful experiences. Our conclusions highlight virtual
+        modeling and enactments as powerful tools to foster content and pedagogical
+        knowledge, decomposition, collaboration, feedback, and reflection. We posit
+        that carefully crafted practice-based learning opportunities, regardless of
+        delivery mode, benefit preservice teachers.\",\n        \"e_fulltextauth\":1,\n
+        \       \"source\":\"Teacher Educators' Journal\",\n        \"sourceid\":\"v15
+        n2 p53-72 Fall 2022\",\n        \"publicationtype\":[\"Journal Articles\",\n
+        \         \"Reports - Evaluative\"],\n        \"publicationdateyear\":2022,\n
+        \       \"language\":[\"English\"],\n        \"peerreviewed\":\"T\"},\n      {\n
+        \       \"id\":\"EJ1304290\",\n        \"title\":\"Can We Prepare Culturally
+        and Linguistically Responsive Teachers Online? A Cross-Case Analysis of Online
+        and On-Campus Courses\",\n        \"author\":[\"Walker, Dana\",\n          \"Mahon,
+        Elizabeth\",\n          \"Dray, Barbara\"],\n        \"description\":\"Using
+        a cross-case analysis of online, on-campus and online university teacher preparation
+        courses, this study critically examines the constraints and affordances of
+        online teacher education in preparing teachers for culturally and linguistically
+        diverse (CLD) urban schools. The results of the study indicate that while
+        there was no significant difference between online and on-campus courses in
+        terms of teacher acquisition of knowledge related to CLD instruction and assessment,
+        questions remain about whether online teacher preparation can promote critical
+        self-reflection, culturally responsive teaching practices, and collaboration
+        within schools, when teacher learning is not supported and situated in schools
+        and communities in an ongoing and structured way.\",\n        \"e_fulltextauth\":0,\n
+        \       \"source\":\"Urban Education\",\n        \"sourceid\":\"v56 n7 p1015-1041
+        Sep 2021\",\n        \"publicationtype\":[\"Journal Articles\",\n          \"Reports
+        - Research\"],\n        \"publicationdateyear\":2021,\n        \"url\":\"http://dx.doi.org/10.1177/0042085917735970\",\n
+        \       \"language\":[\"English\"],\n        \"peerreviewed\":\"T\"}]\n  }}\n"
+    headers:
+      access-control-allow-origin:
+      - '*'
+      connection:
+      - keep-alive
+      content-length:
+      - '4922'
+      content-type:
+      - text/plain;charset=utf-8
+      date:
+      - Tue, 29 Dec 2026 09:48:27 GMT
+      via:
+      - 1.1 466af72b9002493588eb0be1ea9d7422.cloudfront.net (CloudFront)
+      x-amz-apigw-id:
+      - JJE8hG1RoAMEecg=
+      x-amz-cf-id:
+      - 9UqY1d6Vg-u2YnKZxVLs0LbB4811xLTqwUC4FTuOTZr5zMyWmJaRWg==
+      x-amz-cf-pop:
+      - IST50-P2
+      x-amzn-requestid:
+      - 6532766a-0a28-4b2d-90f4-fcb45e276d48
+      x-amzn-trace-id:
+      - Root=1-6b3381e9-30f9936553f961894af7b1c1
+      x-cache:
+      - Miss from cloudfront
+    status:
+      code: 200
+      message: OK
+version: 1

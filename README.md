@@ -58,7 +58,7 @@ TEz follows a review from start to finish:
 
 ### Search and import
 
-- **Federated search** across **OpenAlex, Semantic Scholar, arXiv, Crossref, PubMed, Europe PMC and DOAJ** at once. Each source gets the query translated into its own syntax, shows its live state (searching, rate-limited, partial, failed), and keeps its raw response for reproducibility.
+- **Federated search** across **OpenAlex, Semantic Scholar, arXiv, Crossref, PubMed, Europe PMC, DOAJ and ERIC** at once. Each source gets the query translated into its own syntax, shows its live state (searching, rate-limited, partial, failed), and keeps its raw response for reproducibility.
 - **Deduplication:** identifiers first (DOI, arXiv, PMID/PMCID, ISBN), then fuzzy title with year and first-author checks. A preprint and its published version are linked, not merged.
 - **Databases without an open API** come in through their exports (BibTeX, RIS) and count in PRISMA like any other source. **Import presets** know each database's quirks and are switched on only after a real export has been tested: **Google Scholar** and **TR Dizin** today; Scopus, Web of Science, JSTOR, EBSCO, ProQuest, PsycInfo, IEEE Xplore and ACM DL as soon as their samples arrive.
 - **Saved external searches:** store the query of a database you search on its website, open the site with the query copied, and on the next import see only what is new since the last one.
@@ -131,7 +131,7 @@ Everything taken from a PDF stays tied to the place it came from: a quote with i
 
 | | |
 | --- | --- |
-| **Local-first** | Your library (database, PDFs, snapshots, backups) is a folder on your machine. The network is used only for OpenAlex, Semantic Scholar, arXiv, Crossref, PubMed, Europe PMC, DOAJ and Unpaywall. API keys live in the operating system's keychain. |
+| **Local-first** | Your library (database, PDFs, snapshots, backups) is a folder on your machine. The network is used only for OpenAlex, Semantic Scholar, arXiv, Crossref, PubMed, Europe PMC, DOAJ, ERIC and Unpaywall. API keys live in the operating system's keychain. |
 | **Traceable** | Searches, results and screening decisions are append-only records. Every number in PRISMA is derived from them, never typed in or stored. Each search keeps its exact query and raw response. |
 | **For every field** | Nothing assumes computer science: PRISMA 2020 is the default method, and sources, presets and checklists cover health, education, social sciences, law and the humanities as well. |
 | **Robust** | A broken PDF, a failing source or a malformed export is caught, logged and flagged; the rest keeps working. |
@@ -226,7 +226,7 @@ tez export --format bibtex --review "My review" -o refs.bib
 | Option | Meaning |
 | --- | --- |
 | `--library <folder>` | Library to use (default: `TEZ_LIBRARY`, or `Documents/TEz Library`) |
-| `--sources` | `openalex` (`oa`), `semantic_scholar` (`s2`), `arxiv`, `crossref` (`cr`), `pubmed` (`pm`), `europepmc` (`epmc`), `doaj` |
+| `--sources` | `openalex` (`oa`), `semantic_scholar` (`s2`), `arxiv`, `crossref` (`cr`), `pubmed` (`pm`), `europepmc` (`epmc`), `doaj`, `eric` |
 | `--json` | Stable JSON output for scripts (English field names) |
 | `--lang tr\|en` | Output language (default: system language) |
 | `--quiet` | Errors only |
@@ -249,7 +249,7 @@ flowchart LR
         DB[("library.sqlite<br/>WAL + FTS5")]
         Files["files/ · snapshots/ · backups/"]
     end
-    Sources["OpenAlex · Semantic Scholar · arXiv<br/>Crossref · PubMed · Europe PMC · DOAJ · Unpaywall"]
+    Sources["OpenAlex · Semantic Scholar · arXiv<br/>Crossref · PubMed · Europe PMC · DOAJ · ERIC · Unpaywall"]
 
     UI -- "HTTP + SSE" --> API
     CLI -- "open window's API<br/>or the library directly" --> API
