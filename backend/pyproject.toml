@@ -29,6 +29,9 @@ tez = "tez.cli.main:main"
 tez-backend = "tez.__main__:main"
 
 [dependency-groups]
+build = [
+    "pyinstaller>=6.22.3",
+]
 dev = [
     "pre-commit>=4.7",
     "pytest>=9.2",
@@ -63,7 +66,7 @@ select = [
 allowed-confusables = ["ı", "İ"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "packaging"]
 strict = ["src/tez"]
 pythonVersion = "3.12"
 venvPath = "."
