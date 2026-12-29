@@ -258,6 +258,54 @@ def to_europepmc(query: str) -> str:
     return _join(parts)
 
 
+# PubMed tags DOAJ has a field for; any other tag is dropped and its term searched as is.
+_DOAJ_FIELDS = {
+    "ti": ("title",),
+    "title": ("title",),
+    "tiab": ("title", "abstract"),
+    "title/abstract": ("title", "abstract"),
+    "ab": ("abstract",),
+    "abstract": ("abstract",),
+    "au": ("bibjson.author.name",),
+    "author": ("bibjson.author.name",),
+    "ta": ("bibjson.journal.title",),
+    "journal": ("bibjson.journal.title",),
+    "ot": ("bibjson.keywords",),
+    "keyword": ("bibjson.keywords",),
+}
+# Characters with a meaning in an Elasticsearch query string. DOAJ refuses wildcards, regular
+# expressions and fuzzy search, so `*`, `?` and `~` are dropped; a term with any other of them
+# is searched as a phrase, which reads them as text ("COVID-19", "10.1000/x").
+_DOAJ_DROPPED = str.maketrans("", "", "*?~\\")
+_DOAJ_RESERVED = re.compile(r'[+\-=&|><!(){}\[\]^":/]')
+
+
+_STRUCTURE = {"AND", "OR", "NOT", "(", ")"}
+
+
+def _doaj_operand(text: str) -> str:
+    if text in _STRUCTURE or text.startswith('"') or not _DOAJ_RESERVED.search(text):
+        return text
+    return f'"{text}"'
+
+
+def to_doaj(query: str) -> str:
+    """DOAJ takes an Elasticsearch query string: AND/OR/NOT, quotes, parentheses and
+    `field:term`. A PubMed tag becomes its field (`asthma [tiab]` becomes
+    `(title:asthma OR abstract:asthma)`)."""
+    rendered: list[str] = []
+    for text, tag in _tagged(query.translate(_DOAJ_DROPPED)):
+        operand = _doaj_operand(text)
+        fields = _DOAJ_FIELDS.get(tag.lower(), ()) if tag else ()
+        if len(fields) == 1:
+            rendered.append(f"{fields[0]}:{operand}")
+        elif fields:
+            rendered.append("(" + " OR ".join(f"{field}:{operand}" for field in fields) + ")")
+        else:
+            rendered.append(operand)
+    return _join(rendered)
+
+
 def to_keywords(query: str) -> str:
     """Plain words, for sources without boolean logic. Exclusions cannot be expressed."""
     return " ".join(

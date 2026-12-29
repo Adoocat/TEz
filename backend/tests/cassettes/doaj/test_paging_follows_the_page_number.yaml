@@ -1,0 +1,252 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - doaj.org
+    method: GET
+    uri: https://doaj.org/api/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=1&pageSize=2
+  response:
+    body:
+      string: '{"total": 31, "page": 1, "pageSize": 2, "timestamp": "2026-12-29T09:36:24.252286Z",
+        "query": "\"\u00f6\u011fretmen adaylar\u0131\" AND tutum", "results": [{"last_updated":
+        "2025-08-20T02:13:20Z", "bibjson": {"identifier": [{"id": "2148-7456", "type":
+        "eissn"}], "journal": {"volume": "2", "number": "2", "country": "TR", "issns":
+        ["2148-7456"], "publisher": "izzet kara", "language": ["EN"], "title": "International
+        Journal of Assessment Tools in Education"}, "month": "7", "end_page": "78",
+        "keywords": ["\u00f6\u011fretmen adaylar\u0131", "\u00f6zel yetenek s\u0131nav\u0131",
+        "tutum", "school experience", "pre-service teacher", "aptitude examination",
+        "attitude"], "year": "2016", "start_page": "66", "subject": [{"code": "L",
+        "scheme": "LCC", "term": "Education"}], "author": [{"name": "Feryal Beykal
+        Orhun"}], "link": [{"content_type": "pdf", "type": "fulltext", "url": "https://dergipark.org.tr/tr/download/article-file/208021"}],
+        "abstract": "The aim of this study is to investigate the attitudes of pre-service
+        teachers who enter to university by aptitude examination towards school experience
+        course. Research was conducted with pre-service teachers who attended school
+        experience course from the department of music teaching (n=34), art teaching
+        (n=67) and physical teaching (n=42). In the study, whether the attitude scale
+        scores of students differ or not by several variables were investigated. T-test
+        and one way ANOVA techniques were used to analysis the data. According to
+        analysis results, it can be said that the students\u2019 attitudes towards
+        school experience was positive in general. Furthermore, although there was
+        no significant differences between the attitude scores according to gender,
+        age, type of high school which they have graduated and gap between the high
+        school and university in each department, higher attitude scores by some variables
+        were emerged.", "title": "An investigation for attitudes of pre-service teachers
+        who enter the university by aptitude examinations towards school experience
+        course"}, "id": "023526632f354c938111567bf7efeb1d", "created_date": "2025-02-16T20:42:00Z"},
+        {"last_updated": "2025-08-20T03:52:08Z", "bibjson": {"identifier": [{"id":
+        "2146-7455", "type": "eissn"}, {"id": "10.19126/suje.408342", "type": "doi"}],
+        "journal": {"volume": "7", "number": "4", "country": "TR", "issns": ["2146-7455"],
+        "publisher": "Sakarya University", "language": ["EN"], "title": "Sakarya University
+        Journal of Education"}, "month": "12", "end_page": "781", "keywords": ["graduate
+        education", "candidate teachers", "attitude", "lisans\u00fcst\u00fc e\u011fitim",
+        "\u00f6\u011fretmen adaylar\u0131", "tutum"], "year": "2017", "start_page":
+        "769", "subject": [{"code": "L", "scheme": "LCC", "term": "Education"}], "author":
+        [{"name": "Meryem Demir"}, {"name": "\u015eenol Be\u015foluk"}], "link": [{"content_type":
+        "pdf", "type": "fulltext", "url": "https://dergipark.org.tr/en/download/article-file/445083"}],
+        "abstract": "Bu \u00e7al\u0131\u015fman\u0131n amac\u0131, fen bilgisi \u00f6\u011fretmen
+        adaylar\u0131n\u0131n lisans\u00fcst\u00fc e\u011fitime ili\u015fkin tutumlar\u0131n\u0131n
+        cinsiyet, mezun olunan lise t\u00fcr\u00fc, aile gelir durumu, s\u0131n\u0131f
+        d\u00fczeyi, anne ve baban\u0131n \u00f6\u011frenim durumu de\u011fi\u015fkenleri
+        a\u00e7\u0131s\u0131ndan incelenmesidir. \u00c7al\u0131\u015fman\u0131n \u00f6rneklemini
+        2016-2017 akademik y\u0131l\u0131nda iki farkl\u0131 devlet \u00fcniversitesinden
+        uygun \u00f6rnekleme y\u00f6ntemi ile se\u00e7ilmi\u015f Fen Bilgisi E\u011fitimi
+        Ana Bilim Dal\u0131\u2019nda \u00f6\u011frenim g\u00f6rmekte olan 201 kad\u0131n,
+        34 erkek olmak \u00fczere toplam 235 fen bilgisi \u00f6\u011fretmen aday\u0131
+        olu\u015fturmaktad\u0131r. \u00c7al\u0131\u015fman\u0131n \u00f6rnekleminin
+        belirlenmesinde uygun \u00f6rnekleme y\u00f6ntemi kullan\u0131lm\u0131\u015ft\u0131r.
+        \u00c7al\u0131\u015fmada nicel ara\u015ft\u0131rma y\u00f6ntemlerinden tarama
+        y\u00f6ntemi kullan\u0131lm\u0131\u015ft\u0131r. Ara\u015ft\u0131rmada veri
+        toplama arac\u0131 olarak 30 maddeden olu\u015fan Lisans\u00fcst\u00fc E\u011fitime
+        \u0130li\u015fkin Tutum \u00d6l\u00e7e\u011fi (\u0130zgi, 2016) kullan\u0131lm\u0131\u015ft\u0131r.
+        Ara\u015ft\u0131rma verileri ki\u015fisel bilgi formunun ve lisans\u00fcst\u00fc
+        e\u011fitime y\u00f6nelik tutum \u00f6l\u00e7e\u011finin fen bilgisi \u00f6\u011fretmen
+        adaylar\u0131na uygulanmas\u0131 sonucunda toplanm\u0131\u015ft\u0131r. \u0130statistiksel
+        analizler uygulanm\u0131\u015f ve bulgulara ula\u015f\u0131lm\u0131\u015ft\u0131r.
+        Ara\u015ft\u0131rma sonucunda fen bilgisi \u00f6\u011fretmen adaylar\u0131n\u0131n
+        lisans\u00fcst\u00fc e\u011fitime y\u00f6nelik tutumlar\u0131n\u0131n y\u00fcksek
+        oldu\u011fu g\u00f6r\u00fclm\u00fc\u015ft\u00fcr. Ara\u015ft\u0131r\u0131lan
+        de\u011fi\u015fkenler aras\u0131nda anlaml\u0131 farkl\u0131l\u0131k g\u00f6r\u00fclmemi\u015ftir.",
+        "title": "Fen Bilgisi \u00d6\u011fretmen Adaylar\u0131n\u0131n Lisans\u00fcst\u00fc
+        E\u011fitime Y\u00f6nelik Tutumlar\u0131n\u0131n \u0130ncelenmesi"}, "id":
+        "02e2a58e85264d08b56f76f3aff0a85a", "created_date": "2025-05-02T13:38:38Z"}],
+        "next": "https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=2&pageSize=2",
+        "last": "https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=16&pageSize=2"}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cf-cache-status:
+      - DYNAMIC
+      cf-ray:
+      - a717d1f6a88866e2-AMS
+      connection:
+      - keep-alive
+      content-length:
+      - '5382'
+      content-type:
+      - application/json
+      date:
+      - Tue, 29 Dec 2026 09:36:24 GMT
+      link:
+      - <https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=2&pageSize=2>;
+        rel=next, <https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=16&pageSize=2>;
+        rel=last
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=kenHo2bWakhz%2F8h5SanhLiPxwb5R5yglj8bxaoPjgjwlUIicgkuXrhelnApv6m5l%2BuWHlx3HGSQUi9un2jes5axsaB%2B8q1XpKGSnAf43lKxxghuzbWtJJjTx"}]}'
+      server:
+      - cloudflare
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      - Cookie
+      x-total-count:
+      - '31'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - doaj.org
+    method: GET
+    uri: https://doaj.org/api/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=2&pageSize=2
+  response:
+    body:
+      string: '{"total": 31, "page": 2, "pageSize": 2, "timestamp": "2026-12-29T09:36:24.462537Z",
+        "query": "\"\u00f6\u011fretmen adaylar\u0131\" AND tutum", "results": [{"last_updated":
+        "2026-12-17T20:15:00Z", "bibjson": {"identifier": [{"id": "2602-2249", "type":
+        "eissn"}], "journal": {"volume": "2", "number": "1", "country": "TR", "issns":
+        ["2602-2249"], "publisher": "Anadolu University, Eskisehir", "language": ["EN"],
+        "title": "Anadolu \u00dcniversitesi E\u011fitim Fak\u00fcltesi dergisi"},
+        "month": "1", "end_page": "51", "keywords": ["early childhood education",
+        "pre-service teachers", "attitudes towards teaching", "okul \u00f6ncesi e\u011fitim",
+        "\u00f6\u011fretmen adaylar\u0131", "\u00f6\u011fretmenli\u011fe kar\u015f\u0131
+        tutum"], "year": "2018", "start_page": "38", "subject": [{"code": "L7-991",
+        "scheme": "LCC", "term": "Education (General)"}, {"code": "LB5-3640", "scheme":
+        "LCC", "term": "Theory and practice of education"}], "author": [{"name": "Zeynep
+        Temiz", "affiliations": ["Y\u00dcZ\u00dcNC\u00dc YIL \u00dcN\u0130VERS\u0130TES\u0130"]}],
+        "link": [{"content_type": "pdf", "type": "fulltext", "url": "https://dergipark.org.tr/tr/download/article-file/412239"}],
+        "abstract": "Bu \u00e7al\u0131\u015fman\u0131n amac\u0131 \u00f6\u011fretmen
+        adaylar\u0131n\u0131n\u00f6\u011fretmenlik mesle\u011fine kar\u015f\u0131
+        alg\u0131lar\u0131n\u0131 nitel perspektiften incelemektir.   \u00d6zellikle,
+        \u00f6\u011fretmen adaylar\u0131n\u0131n bu mesle\u011fise\u00e7medeki motivasyonlar\u0131,
+        mesleki doyumlar\u0131, kariyerlerine \u00f6\u011fretmen olarakdevam edip
+        etmeyeceklerison olarak e\u011fitim hayatlar\u0131 boyunca mesleklerine olantutumlar\u0131n\u0131n
+        nas\u0131l de\u011fi\u015fti\u011fini ara\u015ft\u0131rmay\u0131 hedeflemi\u015ftir.
+        Ara\u015ft\u0131rmaya, ODT\u00dcE\u011fitim Fak\u00fcltesi Okul \u00d6ncesi
+        E\u011fitim Program\u0131nda e\u011fitim g\u00f6ren toplam 20 \u00f6\u011fretmenaday\u0131   (18
+        kad\u0131n ve 2 erkek) kat\u0131lm\u0131\u015ft\u0131r.\u0130kinci, 4.,   6.   ve
+        8. yar\u0131y\u0131lda e\u011fitim g\u00f6ren be\u015fer \u00f6\u011frencig\u00f6n\u00fcll\u00fcl\u00fck
+        esas\u0131na g\u00f6re   kat\u0131lm\u0131\u015ft\u0131r.\u00d6\u011fretmen
+        adaylar\u0131 ile yap\u0131lan yar\u0131 yap\u0131land\u0131r\u0131lm\u0131\u015f
+        g\u00f6r\u00fc\u015fmeler ses kay\u0131tcihaz\u0131na kaydedilmi\u015f ard\u0131ndan
+        de\u015fifre edilip nitel veri analizi kullan\u0131larakanaliz edilmi\u015ftir.
+        \u00c7al\u0131\u015fman\u0131n bulgular\u0131 g\u00f6stermi\u015ftir ki \u00f6\u011fretmen
+        adaylar\u0131n\u0131n\u00e7o\u011funlu\u011fu \u00f6\u011fretmenlik mesle\u011fini
+        kendi ki\u015filik \u00f6zelliklerine uygun bulduklar\u0131i\u00e7in se\u00e7mi\u015flerdir.
+        Fakat di\u011ferleri i\u00e7in \u00f6\u011fretmen olmak hayalini kurduklar\u0131
+        birkariyer de\u011fildir ve onlar\u0131 bu se\u00e7imi \u00dcniversite Giri\u015f
+        S\u0131nav\u0131nda elde ettikleripuan zorlam\u0131\u015ft\u0131r. \u00d6\u011fretmen
+        adaylar\u0131ndan kendi istekleriyle bu b\u00f6l\u00fcm\u00fc se\u00e7enler\u00f6\u011fretmenli\u011fin
+        do\u011fal getirilerinden mesleki doyum elde edebilmektedirler.\u00d6rne\u011fin
+        \u00e7ocuklar\u0131n \u2018\u00d6\u011fretmenim\u2019 \u015feklinde hitap
+        etmesi onlar\u0131n mesleki doyunelde etmelerine yetmektedir. Son olarak \u00f6\u011fretmen
+        adaylar\u0131 okul \u00f6ncesi e\u011fitimb\u00f6l\u00fcm\u00fcnde e\u011fitim
+        g\u00f6rmenin onlara \u00e7ok geni\u015f kariyer olanaklar\u0131 sunaca\u011f\u0131nainanmaktad\u0131rlar.",
+        "title": "Okul \u00d6ncesi E\u011fitim \u00d6\u011fretmen Adaylar\u0131n\u0131n
+        Gelecekteki Mesleklerine Kar\u015f\u0131 Alg\u0131lar\u0131"}, "created_date":
+        "2022-02-18T07:06:32Z", "id": "03c04c59c3ab41c79fc804b52a95ee1e"}, {"last_updated":
+        "2026-06-09T18:58:05Z", "bibjson": {"identifier": [{"id": "2147-2858", "type":
+        "eissn"}, {"id": "10.19128/turje.181085", "type": "doi"}], "journal": {"volume":
+        "3", "number": "3", "country": "TR", "issns": ["2147-2858"], "publisher":
+        "Mehmet Tekerek", "language": ["EN", "TR"], "title": "Turkish Journal of Education"},
+        "month": "07", "end_page": "39", "keywords": ["Sosyal Bilgiler", "\u00f6\u011fretmen
+        adaylar\u0131", "Bar\u0131\u015f e\u011fitimi", "g\u00fcn\u00fcm\u00fcz d\u00fcnya
+        sorunlar\u0131"], "year": "2014", "start_page": "25", "subject": [{"code":
+        "L", "scheme": "LCC", "term": "Education"}, {"code": "L7-991", "scheme": "LCC",
+        "term": "Education (General)"}], "author": [{"name": "Ozlem Bektas Oztaskin"}],
+        "link": [{"content_type": "application/pdf", "type": "fulltext", "url": "https://dergipark.org.tr/tr/download/article-file/160531"}],
+        "abstract": "Bu \u00e7al\u0131\u015fmada Sosyal Bilgiler \u00f6\u011fretmen
+        adaylar\u0131n\u0131n \u201cbar\u0131\u015fa y\u00f6nelik tutumlar\u0131\u201d
+        ve \u201cg\u00fcn\u00fcm\u00fcz d\u00fcnya sorunlar\u0131na y\u00f6nelik tutumlar\u0131\u201d
+        aras\u0131nda anlaml\u0131 bir ili\u015fkinin olup olmad\u0131\u011f\u0131
+        ortaya \u00e7\u0131kar\u0131lmaya \u00e7al\u0131\u015f\u0131lm\u0131\u015ft\u0131r.
+        Ara\u015ft\u0131rmada Erzincan \u00dcniversitesi E\u011fitim Fak\u00fcltesi
+        Sosyal Bilgiler \u00d6\u011fretmenli\u011fi b\u00f6l\u00fcm\u00fcnden 148
+        kad\u0131n (% 51,6) ve 158 erkek (% 48,4) toplam 306 Sosyal Bilgiler \u00f6\u011fretmen
+        aday\u0131 yeralm\u0131\u015ft\u0131r. \u00c7al\u0131\u015fmada korelasyonel
+        ara\u015ft\u0131rma y\u00f6ntemi kullan\u0131lm\u0131\u015ft\u0131r. Veriler
+        SPSS 20.0 istatistik program\u0131 kullan\u0131larak, Mann-Whitney U testi
+        ve Spearman Brown S\u0131ra Farklar\u0131 korelasyon katsay\u0131s\u0131 kullan\u0131larak
+        \u00e7\u00f6z\u00fcmlenmi\u015ftir. Veri toplama arac\u0131 olarak Ery\u0131lmaz
+        (2008) taraf\u0131ndan geli\u015ftirilen \u201cBar\u0131\u015fa Y\u00f6nelik
+        Tutumlar \u00d6l\u00e7e\u011fi\u201d ve K\u0131l\u0131\u00e7o\u011flu, Karaku\u015f
+        ve \u00d6zt\u00fcrk (2012) taraf\u0131ndan geli\u015ftirilen \u201cG\u00fcn\u00fcm\u00fcz
+        D\u00fcnya Sorunlar\u0131na Y\u00f6nelik Tutum \u00d6l\u00e7e\u011fi\u201d
+        kullan\u0131lm\u0131\u015ft\u0131r. Yap\u0131lan analizler sonucunda Sosyal
+        Bilgiler \u00f6\u011fretmen adaylar\u0131n\u0131n \u201cbar\u0131\u015fa y\u00f6nelik
+        tutumlar\u0131\u201d ile \u201cg\u00fcn\u00fcm\u00fcz d\u00fcnya sorunlar\u0131na
+        y\u00f6nelik tutumlar\u0131\u201d aras\u0131nda pozitif y\u00f6nde anlaml\u0131
+        bir ili\u015fki oldu\u011fu belirlenmi\u015ftir. Cinsiyet a\u00e7\u0131s\u0131ndan
+        ise Sosyal Bilgiler \u00f6\u011fretmen adaylar\u0131n\u0131n \u201cbar\u0131\u015fa
+        y\u00f6nelik tutumlar\u0131\u201d ile \u201cg\u00fcn\u00fcm\u00fcz d\u00fcnya
+        sorunlar\u0131na y\u00f6nelik tutumlar\u0131\u201d aras\u0131nda anlaml\u0131
+        bir ili\u015fki tespit edilememi\u015ftir.", "title": "Bar\u0131\u015fa y\u00f6nelik
+        tutumlar ve g\u00fcn\u00fcm\u00fcz d\u00fcnya sorunlar\u0131na y\u00f6nelik
+        tutumlar aras\u0131ndaki ili\u015fkinin incelenmesi"}, "id": "0c623f076c694463a8e13dfa5fbc5be5",
+        "created_date": "2026-06-09T18:58:05Z"}], "prev": "https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=1&pageSize=2",
+        "next": "https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=3&pageSize=2",
+        "last": "https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=16&pageSize=2"}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cf-cache-status:
+      - DYNAMIC
+      cf-ray:
+      - a717d1f80a0966e2-AMS
+      connection:
+      - keep-alive
+      content-length:
+      - '7285'
+      content-type:
+      - application/json
+      date:
+      - Tue, 29 Dec 2026 09:36:24 GMT
+      link:
+      - <https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=3&pageSize=2>;
+        rel=next, <https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=1&pageSize=2>;
+        rel=prev, <https://doaj.org/api/v4/search/articles/%22%C3%B6%C4%9Fretmen%20adaylar%C4%B1%22%20AND%20tutum?page=16&pageSize=2>;
+        rel=last
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=8Oj5mK6xapx1MnRzQaj6mg0adl%2B2B32MxHVfMx3VfabxqBmug8VlvqpNrMrFCFG4U08H5CVNyl7TXlhZHh62lW%2FXv4ltsXa1SvCHaJ1wC2Jh7a9fw374jINx"}]}'
+      server:
+      - cloudflare
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      - Cookie
+      x-total-count:
+      - '31'
+    status:
+      code: 200
+      message: OK
+version: 1

@@ -440,7 +440,7 @@ Dec 23, 2026 · Onaylandı. Kapsam: kritik yol (arama → eleme → okuma → ma
 
 Sıra ADR 0019'dan. Her biri ayrı PR, ayrı onay ve ADR'dir. Koşulları uygun çıkmayan kaynak eklenmez, kararı ADR'ye yazılır.
 
-- [ ] **65 · DOAJ:** açık erişimli dergiler, her alandan. *Kabul:* kaydedilmiş gerçek yanıtlarla sağlayıcı testleri; sorgu çevirisi; tekilleştirmede DOI.
+- [x] **65 · DOAJ:** açık erişimli dergiler, her alandan. *Kabul:* kaydedilmiş gerçek yanıtlarla sağlayıcı testleri; sorgu çevirisi; tekilleştirmede DOI.
 - [ ] **66 · ERIC:** eğitim bilimleri. *Kabul:* aynı.
 - [ ] **67 · CORE:** üniversite açık arşivleri ve tezler; yayın türü eşlemesi (Görev 28). *Kabul:* aynı; "yalnız tezler" filtresi CORE'a da gider.
 - [ ] **68 · DergiPark:** Türk dergileri. Önce kullanım koşulları ve OAI-PMH belgesi kontrol edilir. Uygunsa sağlayıcı olur, değilse dosya yolu ön ayarı olarak eklenir (Görev 26). *Kabul:* ADR'de koşul kararı; seçilen yolun testleri.

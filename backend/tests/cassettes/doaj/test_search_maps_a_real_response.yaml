@@ -1,0 +1,152 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - doaj.org
+    method: GET
+    uri: https://doaj.org/api/search/articles/%28%22systematic%20review%22%20AND%20%28title%3Ateacher%20OR%20abstract%3Ateacher%29%20NOT%20mathematics%29%20AND%20bibjson.year%3A%5B2020%20TO%202024%5D?page=1&pageSize=3
+  response:
+    body:
+      string: '{"total": 296, "page": 1, "pageSize": 3, "timestamp": "2026-12-29T09:35:44.744581Z",
+        "query": "(\"systematic review\" AND (title:teacher OR abstract:teacher) NOT
+        mathematics) AND bibjson.year:[2020 TO 2024]", "results": [{"last_updated":
+        "2026-12-17T20:49:09Z", "bibjson": {"identifier": [{"id": "10.3390/educsci14010113",
+        "type": "doi"}, {"id": "2227-7102", "type": "eissn"}], "journal": {"volume":
+        "14", "number": "1", "country": "CH", "issns": ["2227-7102"], "publisher":
+        "MDPI AG", "language": ["EN"], "title": "Education Sciences"}, "month": "01",
+        "keywords": ["co-teaching", "teacher learning", "professional learning", "professional
+        development"], "year": "2024", "start_page": "113", "subject": [{"code": "L",
+        "scheme": "LCC", "term": "Education"}], "author": [{"name": "Anna Rytivaara",
+        "affiliations": ["Faculty of Education and Psychology, University of Jyv\u00e4skyl\u00e4,
+        P.O. Box 35, 40014 Jyv\u00e4skyl\u00e4, Finland"]}, {"name": "Raisa Ahtiainen",
+        "affiliations": ["Faculty of Educational Sciences, University of Helsinki,
+        Siltavuorenpenger 5, P.O. Box 9, 00014 Helsinki, Finland"]}, {"name": "Iines
+        Palmu", "affiliations": ["Valteri Centre for Learning and Consulting, Kukkum\u00e4entie
+        27, 40600 Jyv\u00e4skyl\u00e4, Finland"]}, {"name": "Henri Pesonen", "affiliations":
+        ["Department of Special Needs Education, University of Oslo, Blindern, Postboks
+        1140, 0318 Oslo, Norway"]}, {"name": "Olli-Pekka Malinen", "affiliations":
+        ["Faculty of Educational Sciences, University of Helsinki, Siltavuorenpenger
+        5, P.O. Box 9, 00014 Helsinki, Finland"]}], "link": [{"content_type": "text/html",
+        "type": "fulltext", "url": "https://www.mdpi.com/2227-7102/14/1/113"}], "abstract":
+        "Research on how teachers learn to co-teach is scarce. In this systematic
+        review, the PRISMA method was used to examine the relationship between teacher
+        learning and co-teaching in professional development programmes. Inclusion
+        criteria was used to identify 567 articles on K\u201312 co-teaching, published
+        in 2009\u20132018. A detailed analysis of nine articles revealed that the
+        linkage between co-teaching and teacher learning remained narrow. Various
+        programmes showed that the existing understanding of co-teaching or teacher
+        learning was not used efficiently. Considerable variation in the programmes
+        regarding the concepts, methods, and practices highlight the importance of
+        conducting future research.", "title": "Learning to Co-Teach: A Systematic
+        Review"}, "id": "006f7c8008624e8eac0aea911d1bef71", "created_date": "2024-01-26T16:10:55Z"},
+        {"last_updated": "2026-12-17T20:34:53Z", "bibjson": {"identifier": [{"id":
+        "1068-2341", "type": "eissn"}, {"id": "10.14507/epaa.28.5023", "type": "doi"}],
+        "journal": {"volume": "28", "number": "0", "country": "US", "issns": ["1068-2341"],
+        "publisher": "Arizona State University", "language": ["EN", "ES", "PT"], "title":
+        "Education Policy Analysis Archives"}, "month": "4", "keywords": ["coaching",
+        "performance", "peer coaching", "instructional improvement", "professional
+        development"], "year": "2020", "subject": [{"code": "L", "scheme": "LCC",
+        "term": "Education"}], "author": [{"name": "Brady L. Ridge", "affiliations":
+        ["Utah State University"]}, {"name": "Alyson L. Lavigne", "affiliations":
+        ["Utah State University"]}], "link": [{"content_type": "html", "type": "fulltext",
+        "url": "https://epaa.asu.edu/ojs/article/view/5023"}], "abstract": "The Every
+        Student Succeeds Act provides an opportunity for policymakers and researchers
+        to revisit what is known about effective teacher evaluation practices to make
+        better-informed decisions moving forward. Principals\u2014responsible for
+        implementing new teacher evaluation reforms and accommodating the demands
+        to spend more time observing and providing feedback to teachers\u2014are overworked.
+        They have little time to provide high-quality feedback, and may lack important
+        content-based expertise. With these considerations in mind, we explore the
+        role of peer observation and feedback as a vehicle to move beyond high-stakes
+        evaluation and re-center efforts on instructional improvement. Our systematic
+        review of extant literature (n\u00a0= 38 documents, 92% peer-reviewed empirical
+        articles) indicates that peer observation and feedback is a promising practice
+        for instructional improvement, but one that lacks sufficient evidence. Policy,
+        thus, can encourage innovation and research around this practice so that peer
+        observation and feedback models can be piloted and the most effective established,
+        as well as strategies to tackle the biggest barriers schools, particularly
+        U.S. schools face in implementing such a practice\u2014time.", "title": "Improving
+        instructional practice through peer observation and feedback: A review of
+        the literature"}, "id": "00881a94c8d74ee09840f0bb47e0093b", "created_date":
+        "2020-06-24T23:19:47Z"}, {"last_updated": "2026-12-17T21:17:58Z", "bibjson":
+        {"identifier": [{"id": "2504-284X", "type": "eissn"}, {"id": "10.3389/feduc.2022.787966",
+        "type": "doi"}], "journal": {"volume": "7", "country": "CH", "issns": ["2504-284X"],
+        "publisher": "Frontiers Media S.A.", "language": ["EN"], "title": "Frontiers
+        in Education"}, "month": "4", "keywords": ["systematic review", "sexuality
+        education", "student teacher", "initial teacher education", "comprehensive
+        sexuality education", "sex education"], "year": "2022", "subject": [{"code":
+        "L7-991", "scheme": "LCC", "term": "Education (General)"}], "author": [{"name":
+        "Aisling Costello", "affiliations": ["School of Languages, Law and Social
+        Sciences, Technological University of Dublin, Dublin, Ireland"]}, {"name":
+        "Catherine Maunsell", "affiliations": ["School of Human Development, Institute
+        of Education, Dublin City University, Dublin, Ireland"]}, {"name": "Claire
+        Cullen", "affiliations": ["Department of Psychology, Faculty of Science &amp;
+        Engineering, Maynooth University, Kildare, Ireland"]}, {"name": "Ashling Bourke",
+        "affiliations": ["School of Human Development, Institute of Education, Dublin
+        City University, Dublin, Ireland"]}], "link": [{"content_type": "HTML", "type":
+        "fulltext", "url": "https://www.frontiersin.org/articles/10.3389/feduc.2022.787966/full"}],
+        "abstract": "Teachers, and their professional learning and development, have
+        been identified as playing an integral role in enabling children and young
+        people\u2019s right to comprehensive sexuality education (CSE). The provision
+        of sexuality education (SE) during initial teacher education (ITE) is upheld
+        internationally, as playing a crucial role in relation to the implementation
+        and quality of school-based SE. This systematic review reports on empirical
+        studies published in English from 1990 to 2019. In accordance with the PRISMA
+        guidelines, five databases were searched: ERIC, Education Research Complete,
+        PsycINFO, Web of Science and MEDLINE. From a possible 1,153 titles and abstracts
+        identified, 15 papers were selected for review. Findings are reported in relation
+        to the WHO Regional Office for Europe and BZgA (2017)Training Matters: Framework
+        of core competencies for sexuality educators. Results revealed that research
+        on SE during ITE is limited and minimal research has focused on student teachers\u2019
+        attitudes on SE. Findings indicate that SE provision received is varied and
+        not reflective of comprehensive SE. Recommendations highlight the need for
+        robust research to inform quality teacher professional development practices
+        to support teachers to develop the knowledge, attitudes and skills necessary
+        to teach comprehensive SE.", "title": "A Systematic Review of the Provision
+        of Sexuality Education to Student Teachers in Initial Teacher Education"},
+        "id": "00bea52207f04953a09eecc6d9e299a8", "created_date": "2022-04-07T07:35:57Z"}],
+        "next": "https://doaj.org/api/v4/search/articles/(%22systematic%20review%22%20AND%20(title:teacher%20OR%20abstract:teacher)%20NOT%20mathematics)%20AND%20bibjson.year:%5B2020%20TO%202024%5D?page=2&pageSize=3",
+        "last": "https://doaj.org/api/v4/search/articles/(%22systematic%20review%22%20AND%20(title:teacher%20OR%20abstract:teacher)%20NOT%20mathematics)%20AND%20bibjson.year:%5B2020%20TO%202024%5D?page=99&pageSize=3"}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cf-cache-status:
+      - DYNAMIC
+      cf-ray:
+      - a717d0ffbb416686-AMS
+      connection:
+      - keep-alive
+      content-length:
+      - '8136'
+      content-type:
+      - application/json
+      date:
+      - Tue, 29 Dec 2026 09:35:44 GMT
+      link:
+      - <https://doaj.org/api/v4/search/articles/(%22systematic%20review%22%20AND%20(title:teacher%20OR%20abstract:teacher)%20NOT%20mathematics)%20AND%20bibjson.year:%5B2020%20TO%202024%5D?page=2&pageSize=3>;
+        rel=next, <https://doaj.org/api/v4/search/articles/(%22systematic%20review%22%20AND%20(title:teacher%20OR%20abstract:teacher)%20NOT%20mathematics)%20AND%20bibjson.year:%5B2020%20TO%202024%5D?page=99&pageSize=3>;
+        rel=last
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=J%2FchL3EovAOjnhlS3slvNOTFl98ATnvS91dLy7ZWRJ85Q9ZCk4eufCi4ejXo4oZYb7gdVGlp5JRhWciFhJ6dVbGnTvhA7a6cT1fFEgGeLNabazIhqFRTDO0L"}]}'
+      server:
+      - cloudflare
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      - Cookie
+      x-total-count:
+      - '296'
+    status:
+      code: 200
+      message: OK
+version: 1
