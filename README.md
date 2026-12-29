@@ -318,6 +318,8 @@ pnpm format        apply Prettier and ruff formatting
 - **API access in development:** every request needs `Authorization: Bearer <token>`; `pnpm dev` prints one at start-up, and the API docs at `http://127.0.0.1:8787/docs` open without it in dev mode.
 - **Settings** come from `TEZ_*` environment variables (`TEZ_LOG_LEVEL`, `TEZ_LOG_FORMAT=json|console`, `TEZ_CORS_ORIGINS`, `TEZ_LIBRARY`).
 - **Migrations:** the app migrates each library itself on start-up, after copying the database to `backups/`. From `backend/`, `uv run alembic upgrade head` updates the development database and `uv run alembic revision --autogenerate --rev-id <NNNN> -m "..."` starts a new migration. See [ADR 0003](docs/adr/0003-database-layer.md).
+- **CI on Windows:** besides the Linux jobs, a `windows` job runs the Python and Rust tests on Windows, then builds the installer and runs `pnpm trial:installer` on the clean runner; the installer is kept as a workflow artifact for a week.
+- **Releases:** push a tag with the app's version (`v0.1.0`, or `v0.1.0-rc.1` for a prerelease). `release.yml` builds and tries the installer, then drafts a GitHub Release with it and its SHA-256; publishing the draft is up to you.
 - **Backups:** `uv run --project backend tez-backend restore <TEz-backup-….zip> <new folder>` restores into a new folder, checked against its checksums.
 
 ### Conventions
