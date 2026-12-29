@@ -525,7 +525,9 @@
       "every_one": "Her gün",
       "every_other": "{{count}} günde bir",
       "newCount_one": "{{count}} yeni makale",
-      "newCount_other": "{{count}} yeni makale"
+      "newCount_other": "{{count}} yeni makale",
+      "checkNow": "Şimdi denetle",
+      "checking": "Kaynaklar şimdi denetleniyor: yeni makaleler burada görünecek."
     },
     "new": "Yeni"
   },

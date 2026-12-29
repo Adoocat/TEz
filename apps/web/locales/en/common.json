@@ -525,7 +525,9 @@
       "every_one": "Every day",
       "every_other": "Every {{count}} days",
       "newCount_one": "{{count}} new paper",
-      "newCount_other": "{{count}} new papers"
+      "newCount_other": "{{count}} new papers",
+      "checkNow": "Check now",
+      "checking": "Checking the sources now: new papers show up here."
     },
     "new": "New"
   },

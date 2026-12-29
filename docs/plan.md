@@ -451,7 +451,7 @@ Sıra ADR 0019'dan. Her biri ayrı PR, ayrı onay ve ADR'dir. Koşulları uygun 
 
 ### E. Kapanış
 
-- [ ] **70 · Kapanış:** uçtan uca deneme yapılır: kayıtlı arama → uyarı → yeni kayıt elemeye → atıf grafiğinde görünür. Demo kütüphanesine atıf kenarları eklenir, README güncellenir. *Kabul:* akış tek oturumda E2E'de tamamlanır.
+- [x] **70 · Kapanış:** uçtan uca deneme yapılır: kayıtlı arama → uyarı → yeni kayıt elemeye → atıf grafiğinde görünür. Demo kütüphanesine atıf kenarları eklenir, README güncellenir. *Kabul:* akış tek oturumda E2E'de tamamlanır.
 
 Aşama 4'e bilerek alınmayanlar: kart ve zaman çizelgesi görünümleri (tasarım 4.3), sütun gizleme ve sıralama; işletim sistemi zamanlayıcısıyla arka planda uyarı (Aşama 5); tablolardan hücre verisi çıkarma ve OCR (Docling, paket boyutu kararıyla).
 

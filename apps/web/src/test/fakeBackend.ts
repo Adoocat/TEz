@@ -112,6 +112,8 @@ export interface FakeBackend {
   /** Saved API searches (Task 62); PATCH and /seen change them in place. */
   savedSearches: SavedSearchView[];
   seenQueries: string[];
+  /** Saved searches whose alert was run with "Check now" (Task 70). */
+  checkedQueries: string[];
   /** What the next POST /pdfs answers, in order; "added" when empty. */
   pdfReplies: (
     | { status: "added" | "duplicate" }
@@ -168,6 +170,7 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
     integrityChecks: 0,
     savedSearches: [],
     seenQueries: [],
+    checkedQueries: [],
     notes: [],
     noteFailures: [],
     suggestions: [],
@@ -366,6 +369,11 @@ export function fakeBackend(initial: Partial<AppSettings> = {}): FakeBackend {
       if (route === "GET /searches") return json(backend.searchHistory);
       if (route === "GET /searches/external") return json(backend.externalSearches);
       if (route === "GET /searches/saved") return json(backend.savedSearches);
+      const checked = /^\/searches\/queries\/([^/]+)\/check$/.exec(path);
+      if (checked?.[1]) {
+        backend.checkedQueries.push(checked[1]);
+        return json({ job_id: `job-check-${checked[1]}` }, 202);
+      }
       const savedQuery = /^\/searches\/queries\/([^/]+)(\/seen)?$/.exec(path);
       if (savedQuery?.[1]) {
         const queryId = savedQuery[1];

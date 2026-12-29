@@ -4,6 +4,7 @@ Secrets never live here: the API token is passed to `create_app` directly and AP
 go to the OS keyring.
 """
 
+from pathlib import Path
 from typing import Literal
 
 from pydantic import field_validator
@@ -31,6 +32,9 @@ class Settings(BaseSettings):
     check_retractions: bool = True
     # Run saved searches' new-paper alerts that are due when the app starts (Task 62).
     run_alerts: bool = True
+    # Sources answer from `<folder>/<source>.json` instead of the network: end-to-end tests
+    # and demos only (ADR 0043). Never set by the app itself.
+    source_fixtures: Path | None = None
 
     @field_validator("log_level", mode="before")
     @classmethod

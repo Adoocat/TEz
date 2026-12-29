@@ -1133,6 +1133,26 @@ export interface paths {
         patch: operations["update_saved_search_searches_queries__query_id__patch"];
         trace?: never;
     };
+    "/searches/queries/{query_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Saved Search
+         * @description Run the saved search's alert now, in the worker ("Check now").
+         */
+        post: operations["check_saved_search_searches_queries__query_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/searches/queries/{query_id}/seen": {
         parameters: {
             query?: never;
@@ -2412,6 +2432,14 @@ export interface components {
             reviewers: string[];
             /** Stages */
             stages: components["schemas"]["StageAgreementView"][];
+        };
+        /**
+         * AlertCheckStarted
+         * @description The queued run of a saved search's alert; its progress comes as job events.
+         */
+        AlertCheckStarted: {
+            /** Job Id */
+            job_id: string;
         };
         /**
          * AnchorCreate
@@ -9707,6 +9735,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedSearchView"];
+                };
+            };
+            /** @description Missing or invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No library is open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_saved_search_searches_queries__query_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                query_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertCheckStarted"];
                 };
             };
             /** @description Missing or invalid token */

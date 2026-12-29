@@ -3,8 +3,9 @@
 // sidebar lists saved searches with the number of new papers not yet looked at; opening one
 // shows its latest results, where new papers are marked and wait for "Add to review". Below
 // them, saved external searches due for a new export (Task 63): one opens its import dialog.
+// "Check now" runs a saved search's alert at once, whatever its due date (Task 70).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Bookmark, Clock } from "lucide-react";
+import { BellRing, Bookmark, Clock, RefreshCw } from "lucide-react";
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -64,6 +65,18 @@ function useMarkSeen(reviewId: string) {
         }),
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: savedKey(reviewId) }),
+  });
+}
+
+function useCheckNow() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: async (queryId: string) =>
+      unwrap(
+        await api.POST("/searches/queries/{query_id}/check", {
+          params: { path: { query_id: queryId } },
+        }),
+      ),
   });
 }
 
@@ -181,6 +194,7 @@ export function SaveQueryControls({
   const { t } = useTranslation();
   const saved = useSavedSearches(reviewId);
   const update = useUpdateSaved(reviewId);
+  const check = useCheckNow();
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState(queryText);
   const current = saved.data?.find((search) => search.query_id === queryId);
@@ -261,6 +275,23 @@ export function SaveQueryControls({
             </option>
           ))}
         </select>
+      )}
+      {check.isSuccess ? (
+        <span role="status" className="text-fg-muted">
+          {t("search.saved.checking")}
+        </span>
+      ) : (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={check.isPending}
+          onClick={() => {
+            check.mutate(queryId);
+          }}
+        >
+          <RefreshCw aria-hidden />
+          {t("search.saved.checkNow")}
+        </Button>
       )}
     </div>
   );
