@@ -46,10 +46,10 @@ MESSAGES: dict[str, dict[Language, str]] = {
     },
     "help.search.sources": {
         "tr": "Virgülle kaynaklar: openalex (oa), semantic_scholar (s2), arxiv, crossref (cr), "
-        "pubmed (pm), europepmc (epmc), doaj. "
+        "pubmed (pm), europepmc (epmc), doaj, eric. "
         "Varsayılan: hepsi.",
         "en": "Comma-separated sources: openalex (oa), semantic_scholar (s2), arxiv, "
-        "crossref (cr), pubmed (pm), europepmc (epmc), doaj. Default: all.",
+        "crossref (cr), pubmed (pm), europepmc (epmc), doaj, eric. Default: all.",
     },
     "help.review": {
         "tr": "Review adı ya da kimliği (tek review varsa gerekmez).",

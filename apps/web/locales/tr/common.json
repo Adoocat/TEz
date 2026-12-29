@@ -377,7 +377,8 @@
       "crossref": "Crossref",
       "pubmed": "PubMed",
       "europepmc": "Europe PMC",
-      "doaj": "DOAJ"
+      "doaj": "DOAJ",
+      "eric": "ERIC"
     },
     "sourceShort": {
       "openalex": "OA",

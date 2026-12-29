@@ -10,6 +10,7 @@ from tez.modules.search.providers.arxiv import ArxivProvider
 from tez.modules.search.providers.base import SearchProvider
 from tez.modules.search.providers.crossref import CrossrefProvider
 from tez.modules.search.providers.doaj import DoajProvider
+from tez.modules.search.providers.eric import EricProvider
 from tez.modules.search.providers.europepmc import EuropePmcProvider
 from tez.modules.search.providers.openalex import OpenAlexProvider
 from tez.modules.search.providers.pubmed import PubMedProvider
@@ -30,6 +31,7 @@ SOURCE_NAMES = (
     PubMedProvider.name,
     EuropePmcProvider.name,
     DoajProvider.name,
+    EricProvider.name,
 )
 
 
@@ -84,6 +86,8 @@ def _build(name: str, http: HttpClient, access: SourceAccess) -> SearchProvider:
         return EuropePmcProvider(http, email=access.email)
     if name == DoajProvider.name:
         return DoajProvider(http)
+    if name == EricProvider.name:
+        return EricProvider(http)
     raise ValueError(f"unknown source: {name}")
 
 

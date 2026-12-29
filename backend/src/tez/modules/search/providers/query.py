@@ -306,6 +306,49 @@ def to_doaj(query: str) -> str:
     return _join(rendered)
 
 
+# PubMed tags ERIC has a field for; any other tag is dropped and its term searched as is. ERIC's
+# thesaurus descriptors (`subject`) stand in for MeSH and author keywords.
+_ERIC_FIELDS = {
+    "ti": ("title",),
+    "title": ("title",),
+    "tiab": ("title", "description"),
+    "title/abstract": ("title", "description"),
+    "ab": ("description",),
+    "abstract": ("description",),
+    "au": ("author",),
+    "author": ("author",),
+    "ta": ("source",),
+    "journal": ("source",),
+    "mesh": ("subject",),
+    "mh": ("subject",),
+    "mesh terms": ("subject",),
+    "ot": ("subject",),
+    "keyword": ("subject",),
+}
+# Solr's special characters other than its wildcards, which ERIC allows: a term with one of
+# them is searched as a phrase.
+_SOLR_RESERVED = re.compile(r'[+\-=&|><!(){}\[\]^"~:\\/]')
+
+
+def _fielded(text: str, fields: tuple[str, ...]) -> str:
+    if len(fields) == 1:
+        return f"{fields[0]}:{text}"
+    if fields:
+        return "(" + " OR ".join(f"{field}:{text}" for field in fields) + ")"
+    return text
+
+
+def to_eric(query: str) -> str:
+    """ERIC takes Solr syntax: AND/OR/NOT, quotes, parentheses, `*` and `field:term`. Two
+    words with no operator mean OR there, so the AND between them is written out."""
+    rendered: list[str] = []
+    for text, tag in _tagged(query):
+        if text not in _STRUCTURE and not text.startswith('"') and _SOLR_RESERVED.search(text):
+            text = f'"{text}"'
+        rendered.append(_fielded(text, _ERIC_FIELDS.get(tag.lower(), ()) if tag else ()))
+    return _join(rendered)
+
+
 def to_keywords(query: str) -> str:
     """Plain words, for sources without boolean logic. Exclusions cannot be expressed."""
     return " ".join(

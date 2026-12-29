@@ -153,7 +153,15 @@ describe("the query form", () => {
       expect(backend.requests.find((r) => r.path === "/searches")?.body).toEqual({
         review_id: "review-1",
         query: "llm",
-        sources: ["openalex", "semantic_scholar", "crossref", "pubmed", "europepmc", "doaj"],
+        sources: [
+          "openalex",
+          "semantic_scholar",
+          "crossref",
+          "pubmed",
+          "europepmc",
+          "doaj",
+          "eric",
+        ],
         year_from: 2020,
         year_to: 2024,
         limit: 1000,
@@ -187,6 +195,7 @@ describe("the query form", () => {
       /^PubMed/,
       /^Europe PMC/,
       /^DOAJ/,
+      /^ERIC/,
     ]) {
       await user.click(screen.getByRole("button", { name }));
     }
